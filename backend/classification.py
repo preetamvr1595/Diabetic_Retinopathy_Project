@@ -12,23 +12,27 @@ def get_model():
     if 'model' in globals() and model is not None:
         return model
 
-    # Avoid OOM on low-memory servers
+    # Avoid OOM on low-memory servers if explicitly requested
     if os.environ.get('LOW_RAM_MODE', 'false').lower() == 'true':
+        print("LOW_RAM_MODE is active. Skipping heavy AI model loading.")
         return None
 
     curr_dir = os.path.dirname(os.path.abspath(__file__))
     model_path = os.path.join(curr_dir, "models", "dr_classifier.h5")
     
     if not os.path.exists(model_path):
-        print(f"Warning: Classifier model not found at {model_path}")
+        print(f"CRITICAL ERROR: Classifier model not found at {model_path}")
         return None
 
     print(f"Loading Classifier from {model_path}...")
     try:
+        # Load without compile to avoid issues with custom loss functions if any
         model = load_model(model_path, compile=False)
-        print("Classifier Loaded Successfully.")
+        print("Classifier Loaded Successfully via Keras.")
     except Exception as e:
-        print(f"Error loading classifier (likely RAM limit): {e}")
+        print(f"Error loading classifier: {e}")
+        import traceback
+        traceback.print_exc()
         model = None
     return model
 
@@ -38,27 +42,26 @@ def get_model():
 def classify_image_heuristic(img):
     """
     Fallback method using image statistics when CNN cannot load.
-    Analyzes intensity variance and pixel distribution to estimate all 5 DR Stages.
+    NOTE: This is very basic and should only be trusted as a rough estimate.
     """
     # Calculate intensity and variance
     mean_val = np.mean(img)
     std_val = np.std(img)
     
-    # Granular Heuristic rules for 5 stages
-    if std_val < 25: 
-        return "No_DR", 0.94
-    elif std_val < 35:
-        return "Mild_DR", 0.88
+    # Heuristic based on observation that higher stages often have more artifacts/features (higher std)
+    # This is still just an estimate, but we've adjusted the thresholds to be safer.
+    if std_val < 30: 
+        return "No_DR", 0.70
     elif std_val < 45:
-        return "Moderate_DR", 0.82
-    elif std_val < 55:
-        return "Severe_DR", 0.76
+        return "Mild_DR", 0.65
+    elif std_val < 60:
+        return "Moderate_DR", 0.60
     else: 
-        # Extremely high variance indicates proliferative changes
-        if mean_val > 150:
-            return "Proliferative_DR", 0.81
+        # High variance indicates potential lesions
+        if mean_val > 140:
+            return "Proliferative_DR", 0.55
         else:
-            return "Severe_DR", 0.72
+            return "Severe_DR", 0.55
 
 # ==============================
 # INFERENCE FUNCTION
