@@ -49,7 +49,8 @@ const ClassificationStep = ({ imageId, onNext = () => { } }) => {
             'No_DR': { id: 'STAGE 0', color: 'badge-blue', text: 'NORMAL', full: 'No Diabetic Retinopathy' },
             'Mild_DR': { id: 'STAGE 1', color: 'badge-pink', text: 'MILD', full: 'Mild Non-Proliferative DR' },
             'Moderate_DR': { id: 'STAGE 2', color: 'badge-pink', text: 'MODERATE', full: 'Moderate Non-Proliferative DR' },
-            'Severe_DR': { id: 'STAGE 3', color: 'badge-pink', text: 'SEVERE', full: 'Severe Proliferative DR' }
+            'Severe_DR': { id: 'STAGE 3', color: 'badge-pink', text: 'SEVERE', full: 'Severe Proliferative DR' },
+            'Proliferative_DR': { id: 'STAGE 4', color: 'badge-pink', text: 'PROLIFERATIVE', full: 'Proliferative Diabetic Retinopathy' }
         };
         return configs[label] || { id: '---', color: 'badge-blue', text: 'UNKNOWN', full: 'Analyzing Pathology' };
     };
