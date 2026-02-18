@@ -152,37 +152,51 @@ def get_segmentation(image_id):
 
 @app.route('/api/classify/<image_id>', methods=['GET'])
 def get_classification(image_id):
+    print(f"DEBUG: Classification request for {image_id}")
     filepath = os.path.join(UPLOAD_FOLDER, image_id)
     if not os.path.exists(filepath):
+        print(f"DEBUG: File not found: {filepath}")
         return jsonify({"error": "Image not found"}), 404
         
     try:
+        print(f"DEBUG: Running classify_image for {image_id}")
         label, confidence = classify_image(filepath)
+        print(f"DEBUG: Result: {label}, {confidence}")
         return jsonify({
             "label": label,
             "confidence": float(confidence)
         })
     except Exception as e:
+        import traceback
+        traceback.print_exc()
+        print(f"DEBUG: Classification Error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/diagnose/<image_id>', methods=['GET'])
 def get_diagnosis(image_id):
+    print(f"DEBUG: Diagnosis request for {image_id}")
     filepath = os.path.join(UPLOAD_FOLDER, image_id)
     if not os.path.exists(filepath):
+        print(f"DEBUG: File not found: {filepath}")
         return jsonify({"error": "Image not found"}), 404
         
     try:
+        print(f"DEBUG: Running classify_image for {image_id}")
         label, confidence = classify_image(filepath)
         # Map label to a professional verdict string
         verdict = label.replace('_', ' ')
         if label == "No_DR":
             verdict = "No DR Detected"
         
+        print(f"DEBUG: Result: {verdict}, {confidence}")
         return jsonify({
             "verdict": verdict,
             "confidence": float(confidence)
         })
     except Exception as e:
+        import traceback
+        traceback.print_exc()
+        print(f"DEBUG: Diagnosis Error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
 @app.route('/health', methods=['GET'])

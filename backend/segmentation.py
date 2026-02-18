@@ -81,38 +81,43 @@ def combined_loss(y_true, y_pred):
 # ==============================
 # LAZY LOAD MODEL
 # ==============================
-model = None
+import threading
+
+_seg_model = None
+_seg_lock = threading.Lock()
 
 def get_model():
-    global model
-    if model is not None:
-        return model
-
-    # Check if we should even try loading the heavy model
-    if os.environ.get('LOW_RAM_MODE', 'false').lower() == 'true':
-        print("LOW_RAM_MODE is active. Skipping heavy AI model loading.")
-        return None
-
-    curr_dir = os.path.dirname(os.path.abspath(__file__))
-    model_path = os.path.join(curr_dir, "models", "attention_unet.h5")
+    global _seg_model
     
-    if not os.path.exists(model_path):
-        print(f"Warning: Segmentation model not found at {model_path}")
-        return None
+    with _seg_lock:
+        if _seg_model is not None:
+            return _seg_model
 
-    print(f"Attempting to load Segmentation Model ({os.path.basename(model_path)})...")
-    try:
-        # We use a very strict try-except to prevent the whole app from crashing
-        model = load_model(model_path, custom_objects={
-            'dice_loss': dice_loss,
-            'combined_loss': combined_loss
-        }, compile=False)
-        print("Segmentation Model Loaded Successfully.")
-    except Exception as e:
-        print(f"Could not load AI model (likely RAM limit). Error: {e}")
-        model = None
-            
-    return model
+        # Check if we should even try loading the heavy model
+        if os.environ.get('LOW_RAM_MODE', 'false').lower() == 'true':
+            print("LOW_RAM_MODE is active. Skipping heavy AI model loading.")
+            return None
+
+        curr_dir = os.path.dirname(os.path.abspath(__file__))
+        model_path = os.path.join(curr_dir, "models", "attention_unet.h5")
+        
+        if not os.path.exists(model_path):
+            print(f"Warning: Segmentation model not found at {model_path}")
+            return None
+
+        print(f"Attempting to load Segmentation Model ({os.path.basename(model_path)})...")
+        try:
+            from tensorflow.keras.models import load_model
+            _seg_model = load_model(model_path, custom_objects={
+                'dice_loss': dice_loss,
+                'combined_loss': combined_loss
+            }, compile=False)
+            print("Segmentation Model Loaded Successfully.")
+        except Exception as e:
+            print(f"Could not load AI model (likely RAM limit). Error: {e}")
+            _seg_model = None
+                
+        return _seg_model
 
 # ==============================
 # FALLBACK: TRADITIONAL CV SEGMENTATION
