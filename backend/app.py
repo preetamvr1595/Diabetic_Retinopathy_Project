@@ -2,212 +2,440 @@ from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import os
 import cv2
-import numpy as np
 import base64
 import uuid
 import json
-from werkzeug.security import generate_password_hash, check_password_hash
+from sqlalchemy import func
 from filters import apply_all_filters
-from segmentation import segment_image
-from classification import classify_image
+from segmentation import segment_image_detailed, get_model as get_seg_model
+from classification import classify_image_detailed, get_models_status
+from fundus_validator import validate_fundus_image
+from database import db, init_db, User, PatientCase
+from chat_service import generate_chat_reply
 
 app = Flask(__name__)
-CORS(app) # Enable CORS for React frontend
-app.config['MAX_CONTENT_LENGTH'] = 32 * 1024 * 1024 # 32MB limit for high-res images
+CORS(app)  # Enable CORS for React frontend
+app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024  # 64MB limit for single & batch uploads
 
-UPLOAD_FOLDER = os.path.join(os.getcwd(), "uploads")
-USERS_FILE = os.path.join(os.getcwd(), "users.json")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-# Initialize users file if it doesn't exist
-if not os.path.exists(USERS_FILE):
-    with open(USERS_FILE, 'w') as f:
-        json.dump({}, f)
+init_db(app, BASE_DIR)
 
-def load_users():
-    with open(USERS_FILE, 'r') as f:
-        return json.load(f)
-
-def save_users(users):
-    with open(USERS_FILE, 'w') as f:
-        json.dump(users, f)
 
 # Auth Endpoints
-@app.route('/api/auth/signup', methods=['POST'])
+@app.route("/api/auth/signup", methods=["POST"])
 def signup():
-    data = request.json
-    email = data.get('email')
-    password = data.get('password')
-    name = data.get('name')
-    
-    if not email or not password:
-        return jsonify({"error": "Email and password required"}), 400
-        
-    users = load_users()
-    if email in users:
-        return jsonify({"error": "User already exists"}), 400
-        
-    users[email] = {
-        "password": generate_password_hash(password),
-        "name": name or "Clinical User"
-    }
-    save_users(users)
-    return jsonify({"message": "User created successfully", "user": {"email": email, "name": users[email]['name']}}), 201
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+    name = (data.get("name") or "").strip()
 
-@app.route('/api/auth/login', methods=['POST'])
-def login():
-    data = request.json
-    email = data.get('email')
-    password = data.get('password')
-    
     if not email or not password:
         return jsonify({"error": "Email and password required"}), 400
-        
-    users = load_users()
-    user = users.get(email)
-    
-    if user and check_password_hash(user['password'], password):
+    if len(password) < 6:
+        return jsonify({"error": "Password must be at least 6 characters"}), 400
+
+    if User.query.filter_by(email=email).first():
+        return jsonify({"error": "User already exists"}), 400
+
+    user = User(email=email, name=name or "Clinical User")
+    user.set_password(password)
+    db.session.add(user)
+    db.session.commit()
+
+    return jsonify({
+        "message": "User created successfully",
+        "user": {"email": user.email, "name": user.name},
+    }), 201
+
+
+@app.route("/api/auth/login", methods=["POST"])
+def login():
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+
+    if not email or not password:
+        return jsonify({"error": "Email and password required"}), 400
+
+    user = User.query.filter_by(email=email).first()
+    if user and user.check_password(password):
         return jsonify({
             "message": "Login successful",
             "user": {
-                "email": email,
-                "name": user['name']
-            }
+                "email": user.email,
+                "name": user.name,
+            },
         }), 200
-        
+
     return jsonify({"error": "Invalid email or password"}), 401
+
 
 # Helper to encode image to base64
 def encode_image(img_path):
-    if not os.path.exists(img_path):
+    if not img_path or not os.path.exists(img_path):
         return None
     with open(img_path, "rb") as f:
-        return base64.b64encode(f.read()).decode('utf-8')
+        return base64.b64encode(f.read()).decode("utf-8")
+
 
 def encode_cv2_image(img_array):
-    _, buffer = cv2.imencode('.jpg', img_array)
-    return base64.b64encode(buffer).decode('utf-8')
+    _, buffer = cv2.imencode(".jpg", img_array)
+    return base64.b64encode(buffer).decode("utf-8")
 
-@app.route('/api/upload', methods=['POST'])
+
+@app.route("/api/upload", methods=["POST"])
 def upload_image():
-    if 'image' not in request.files:
+    if "image" not in request.files:
         return jsonify({"error": "No image part"}), 400
-    file = request.files['image']
-    if file.filename == '':
+    file = request.files["image"]
+    if file.filename == "":
         return jsonify({"error": "No selected file"}), 400
-    
-    # Save file with unique ID
-    ext = os.path.splitext(file.filename)[1]
+
+    ext = os.path.splitext(file.filename)[1] or ".jpg"
     filename = f"{uuid.uuid4()}{ext}"
     filepath = os.path.join(UPLOAD_FOLDER, filename)
     file.save(filepath)
-    
+
+    quality = validate_fundus_image(filepath)
+    if not quality["is_readable"]:
+        try:
+            os.remove(filepath)
+        except OSError:
+            pass
+        return jsonify({"error": "Uploaded file is not a readable image", "quality": quality}), 400
+
     return jsonify({
         "message": "Image uploaded successfully",
         "id": filename,
         "url": f"/uploads/{filename}",
-        "base64": encode_image(filepath) # Send back preview
+        "base64": encode_image(filepath),
+        "quality": quality,
     })
 
-@app.route('/api/filters/<image_id>', methods=['GET'])
+
+@app.route("/api/filters/<image_id>", methods=["GET"])
 def get_filters(image_id):
     filepath = os.path.join(UPLOAD_FOLDER, image_id)
     if not os.path.exists(filepath):
         return jsonify({"error": "Image not found"}), 404
-        
-    # Apply filters
+
     try:
         results = apply_all_filters(filepath)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-    
-    # Format response
+
     response_data = []
     for name, data in results.items():
         response_data.append({
             "name": name,
-            "metrics": data['metrics'],
-            "image": encode_cv2_image(data['image'])
+            "metrics": data["metrics"],
+            "image": encode_cv2_image(data["image"]),
         })
-        
+
     return jsonify(response_data)
 
-@app.route('/api/segment/<image_id>', methods=['GET'])
+
+@app.route("/api/segment/<image_id>", methods=["GET"])
 def get_segmentation(image_id):
     filepath = os.path.join(UPLOAD_FOLDER, image_id)
     if not os.path.exists(filepath):
         return jsonify({"error": "Image not found"}), 404
-        
+
     try:
-        mask_path = segment_image(filepath)
-        if mask_path is None:
+        seg_res = segment_image_detailed(filepath)
+        if seg_res is None:
             return jsonify({"error": "Segmentation failed"}), 500
-            
+
         return jsonify({
             "original": encode_image(filepath),
-            "mask": encode_image(mask_path)
+            "mask": encode_image(seg_res["mask_path"]),
+            "overlay": encode_image(seg_res["overlay_path"]),
+            "metrics": seg_res["metrics"],
         })
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-@app.route('/api/classify/<image_id>', methods=['GET'])
+
+@app.route("/api/classify/<image_id>", methods=["GET"])
 def get_classification(image_id):
-    print(f"DEBUG: Classification request for {image_id}")
     filepath = os.path.join(UPLOAD_FOLDER, image_id)
     if not os.path.exists(filepath):
-        print(f"DEBUG: File not found: {filepath}")
         return jsonify({"error": "Image not found"}), 404
-        
+
     try:
-        print(f"DEBUG: Running classify_image for {image_id}")
-        label, confidence = classify_image(filepath)
-        print(f"DEBUG: Result: {label}, {confidence}")
+        res = classify_image_detailed(filepath, include_gradcam=True)
         return jsonify({
-            "label": label,
-            "confidence": float(confidence)
+            "label": res["label"],
+            "verdict": res["verdict"],
+            "confidence": float(res["confidence"]),
+            "consensus": res["consensus"],
+            "probabilities": res["probabilities"],
+            "models": res["models"],
+            "gradcam": res["gradcam_base64"],
+            "benchmark_metrics": res["benchmark_metrics"],
         })
     except Exception as e:
         import traceback
         traceback.print_exc()
-        print(f"DEBUG: Classification Error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
-@app.route('/api/diagnose/<image_id>', methods=['GET'])
+
+@app.route("/api/diagnose/<image_id>", methods=["GET"])
 def get_diagnosis(image_id):
-    print(f"DEBUG: Diagnosis request for {image_id}")
     filepath = os.path.join(UPLOAD_FOLDER, image_id)
     if not os.path.exists(filepath):
-        print(f"DEBUG: File not found: {filepath}")
         return jsonify({"error": "Image not found"}), 404
-        
+
     try:
-        print(f"DEBUG: Running classify_image for {image_id}")
-        label, confidence = classify_image(filepath)
-        # Map label to a professional verdict string
-        verdict = label.replace('_', ' ')
-        if label == "No_DR":
-            verdict = "No DR Detected"
-        
-        print(f"DEBUG: Result: {verdict}, {confidence}")
+        res = classify_image_detailed(filepath, include_gradcam=True)
+        quality = validate_fundus_image(filepath)
         return jsonify({
-            "verdict": verdict,
-            "confidence": float(confidence)
+            "verdict": res["verdict"],
+            "label": res["label"],
+            "confidence": float(res["confidence"]),
+            "consensus": res["consensus"],
+            "probabilities": res["probabilities"],
+            "models": res["models"],
+            "gradcam": res["gradcam_base64"],
+            "quality": quality,
+            "benchmark_metrics": res["benchmark_metrics"],
         })
     except Exception as e:
         import traceback
         traceback.print_exc()
-        print(f"DEBUG: Diagnosis Error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
-@app.route('/health', methods=['GET'])
+
+# Batch Screening Endpoint
+@app.route("/api/batch-screen", methods=["POST"])
+def batch_screen():
+    files = request.files.getlist("images")
+    if not files:
+        return jsonify({"error": "No images provided in 'images' field"}), 400
+
+    save_to_db = (request.form.get("save_cases", "true").lower() == "true")
+    clinician_email = request.form.get("clinician_email") or "batch@retinacore.clinical"
+    clinician_name = request.form.get("clinician_name") or "Screening Camp"
+    eye_side = request.form.get("eye_side") or "OU"
+
+    results = []
+    stage_counts = {}
+
+    for idx, file in enumerate(files):
+        if not file or file.filename == "":
+            continue
+        ext = os.path.splitext(file.filename)[1] or ".jpg"
+        filename = f"batch_{uuid.uuid4()}{ext}"
+        filepath = os.path.join(UPLOAD_FOLDER, filename)
+        file.save(filepath)
+
+        quality = validate_fundus_image(filepath)
+        if not quality["is_readable"]:
+            try:
+                os.remove(filepath)
+            except OSError:
+                pass
+            results.append({
+                "filename": file.filename,
+                "status": "error",
+                "error": "Unreadable image file",
+            })
+            continue
+
+        cls_res = classify_image_detailed(filepath, include_gradcam=False)
+        label = cls_res["label"]
+        stage_counts[label] = stage_counts.get(label, 0) + 1
+
+        case_code = None
+        if save_to_db:
+            case = PatientCase(
+                case_code=PatientCase.generate_case_code(),
+                patient_name=os.path.splitext(file.filename)[0][:80],
+                patient_id=f"BATCH-{idx + 1:03d}",
+                eye_side=eye_side,
+                clinician_email=clinician_email,
+                clinician_name=clinician_name,
+                image_id=filename,
+                quality_score=quality["quality_score"],
+                verdict=cls_res["verdict"],
+                label=label,
+                confidence=float(cls_res["confidence"]),
+                consensus=cls_res["consensus"],
+                models_json=json.dumps(cls_res["models"]),
+            )
+            db.session.add(case)
+            case_code = case.case_code
+
+        results.append({
+            "filename": file.filename,
+            "image_id": filename,
+            "case_code": case_code,
+            "status": "completed",
+            "quality_score": quality["quality_score"],
+            "is_valid_fundus": quality["is_valid_fundus"],
+            "warnings": quality["warnings"],
+            "label": label,
+            "verdict": cls_res["verdict"],
+            "confidence": float(cls_res["confidence"]),
+            "consensus": cls_res["consensus"],
+            "models": cls_res["models"],
+        })
+
+    if save_to_db:
+        db.session.commit()
+
+    return jsonify({
+        "total_processed": len(results),
+        "stage_counts": stage_counts,
+        "results": results,
+    }), 200
+
+
+# Patient Case History & Analytics Endpoints
+@app.route("/api/cases", methods=["GET", "POST"])
+def handle_cases():
+    if request.method == "GET":
+        query_str = (request.args.get("q") or "").strip().lower()
+        stage_filter = (request.args.get("stage") or "").strip()
+
+        q = PatientCase.query
+        if stage_filter and stage_filter != "ALL":
+            q = q.filter(PatientCase.label == stage_filter)
+        if query_str:
+            like = f"%{query_str}%"
+            q = q.filter(
+                db.or_(
+                    PatientCase.patient_name.ilike(like),
+                    PatientCase.patient_id.ilike(like),
+                    PatientCase.case_code.ilike(like),
+                )
+            )
+        cases = q.order_by(PatientCase.created_at.desc()).limit(200).all()
+        return jsonify([c.to_dict() for c in cases]), 200
+
+    # POST: save new patient case
+    data = request.get_json(silent=True) or {}
+    if not data.get("label") and not data.get("verdict"):
+        return jsonify({"error": "Diagnostic classification is required to save case"}), 400
+
+    case = PatientCase(
+        case_code=PatientCase.generate_case_code(),
+        patient_name=(data.get("patient_name") or "Anonymous Patient").strip(),
+        patient_id=(data.get("patient_id") or "N/A").strip(),
+        patient_age=str(data.get("patient_age") or "").strip() or None,
+        eye_side=(data.get("eye_side") or "OD").strip(),
+        clinician_email=data.get("clinician_email"),
+        clinician_name=data.get("clinician_name"),
+        image_id=data.get("image_id"),
+        quality_score=data.get("quality_score"),
+        vessel_density_pct=data.get("vessel_density_pct"),
+        seg_engine=data.get("seg_engine"),
+        verdict=data.get("verdict") or data.get("label"),
+        label=data.get("label") or "No_DR",
+        confidence=float(data.get("confidence") or 0.0),
+        consensus=data.get("consensus"),
+        models_json=json.dumps(data.get("models") or []),
+        notes=data.get("notes"),
+    )
+    db.session.add(case)
+    db.session.commit()
+    return jsonify({"message": "Case saved successfully", "case": case.to_dict()}), 201
+
+
+@app.route("/api/cases/<int:case_id>", methods=["GET", "DELETE"])
+def handle_case_detail(case_id):
+    case = db.session.get(PatientCase, case_id)
+    if not case:
+        return jsonify({"error": "Case not found"}), 404
+
+    if request.method == "DELETE":
+        db.session.delete(case)
+        db.session.commit()
+        return jsonify({"message": "Case deleted"}), 200
+
+    payload = case.to_dict()
+    if case.image_id:
+        img_path = os.path.join(UPLOAD_FOLDER, case.image_id)
+        overlay_path = os.path.join(UPLOAD_FOLDER, f"overlay_{case.image_id}")
+        payload["image_base64"] = encode_image(img_path)
+        payload["overlay_base64"] = encode_image(overlay_path)
+    return jsonify(payload), 200
+
+
+@app.route("/api/analytics", methods=["GET"])
+def get_analytics():
+    total = PatientCase.query.count()
+    stage_rows = (
+        db.session.query(PatientCase.label, func.count(PatientCase.id))
+        .group_by(PatientCase.label)
+        .all()
+    )
+    stage_distribution = {label: count for label, count in stage_rows}
+
+    avg_conf = db.session.query(func.avg(PatientCase.confidence)).scalar() or 0.0
+    avg_density = db.session.query(func.avg(PatientCase.vessel_density_pct)).scalar()
+    high_risk = PatientCase.query.filter(
+        PatientCase.label.in_(["Severe_DR", "Proliferative_DR"])
+    ).count()
+
+    recent = [
+        c.to_dict()
+        for c in PatientCase.query.order_by(PatientCase.created_at.desc()).limit(10).all()
+    ]
+
+    return jsonify({
+        "total_cases": total,
+        "high_risk_count": high_risk,
+        "avg_confidence": round(float(avg_conf), 4),
+        "avg_vessel_density": round(float(avg_density), 2) if avg_density is not None else None,
+        "stage_distribution": stage_distribution,
+        "recent_cases": recent,
+    }), 200
+
+
+# Clinical Chat Endpoint (Gemini / OpenAI / Local Grounded Engine)
+@app.route("/api/chat", methods=["POST"])
+def clinical_chat():
+    data = request.get_json(silent=True) or {}
+    message = (data.get("message") or "").strip()
+    if not message:
+        return jsonify({"error": "Message is required"}), 400
+
+    history = data.get("history") or []
+    analysis_data = data.get("analysisData") or {}
+    result = generate_chat_reply(message, history=history, analysis_data=analysis_data)
+    return jsonify(result), 200
+
+
+@app.route("/api/models/status", methods=["GET"])
+def models_status():
+    cls_status = get_models_status()
+    seg_loaded = get_seg_model() is not None
+    return jsonify({
+        "classification": cls_status,
+        "segmentation": {
+            "name": "Attention-UNet",
+            "loaded": seg_loaded,
+            "fallback": "OpenCV CLAHE-Blackhat",
+        },
+        "chat_llm_configured": bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("OPENAI_API_KEY")),
+    }), 200
+
+
+@app.route("/health", methods=["GET"])
 def health_check():
     return jsonify({"status": "healthy", "service": "RetinaCore-API"}), 200
 
-@app.route('/uploads/<path:filename>')
+
+@app.route("/uploads/<path:filename>")
 def serve_uploads(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
 
-if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5000))
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
     print(f"Starting Flask Server on port {port}...")
-    app.run(host='0.0.0.0', debug=False, port=port)
+    app.run(host="0.0.0.0", debug=False, port=port)
