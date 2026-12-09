@@ -1,41 +1,71 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import api from '../api/axiosConfig';
 import { useDropzone } from 'react-dropzone';
 import { motion } from 'framer-motion';
 
-const UploadStep = ({ onUpload }) => {
+const UploadStep = ({ onUpload, initialPatient }) => {
     const [isUploading, setIsUploading] = useState(false);
     const [error, setError] = useState(null);
+    const [pendingUpload, setPendingUpload] = useState(null);
+    const [patient, setPatient] = useState(initialPatient || {
+        patient_name: '',
+        patient_id: '',
+        patient_age: '',
+        eye_side: 'OD'
+    });
+    const fileInputRef = useRef(null);
+
+    const handlePatientChange = (e) => {
+        const { name, value } = e.target;
+        setPatient(prev => ({ ...prev, [name]: value }));
+    };
+
+    const getNormalizedPatient = () => ({
+        patient_name: patient.patient_name.trim() || 'Clinical Patient',
+        patient_id: patient.patient_id.trim() || `PT-${Math.floor(1000 + Math.random() * 9000)}`,
+        patient_age: patient.patient_age.trim(),
+        eye_side: patient.eye_side || 'OD'
+    });
 
     const onDrop = useCallback(async (acceptedFiles) => {
         if (acceptedFiles.length === 0) return;
 
         setIsUploading(true);
         setError(null);
+        setPendingUpload(null);
         const formData = new FormData();
         formData.append('image', acceptedFiles[0]);
 
         try {
             const response = await api.post('/api/upload', formData);
 
-            // Critical Diagnostic Check:
-            // If the response is a string starting with "<!", it means we received HTML (likely index.html)
-            // instead of the JSON API response. This happens if the proxy or API_URL is misconfigured.
             if (typeof response.data === 'string' && response.data.trim().startsWith('<!')) {
                 throw new Error("Misconfigured API URL: Frontend received HTML instead of JSON. Please check VITE_API_URL or Proxy settings.");
             }
 
             if (response.data && response.data.id) {
-                onUpload(response.data.id);
+                const quality = response.data.quality;
+                const patientData = getNormalizedPatient();
+                if (quality && (!quality.is_valid_fundus || (quality.warnings && quality.warnings.length > 0))) {
+                    setPendingUpload({
+                        id: response.data.id,
+                        quality,
+                        base64: response.data.base64,
+                        patientData
+                    });
+                    setIsUploading(false);
+                } else {
+                    onUpload(response.data.id, quality, patientData);
+                }
             } else {
                 throw new Error("Server did not return Image ID. Received unexpected response format.");
             }
-        } catch (error) {
-            console.error('Upload failed', error);
-            setError(error.response?.data?.error || error.message || "Connection refused by clinical engine");
+        } catch (err) {
+            console.error('Upload failed', err);
+            setError(err.response?.data?.error || err.message || "Connection refused by clinical engine");
             setIsUploading(false);
         }
-    }, [onUpload]);
+    }, [onUpload, patient]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -43,13 +73,74 @@ const UploadStep = ({ onUpload }) => {
         multiple: false
     });
 
+    if (pendingUpload) {
+        const { id, quality, base64, patientData } = pendingUpload;
+        return (
+            <div className="d-flex flex-column align-items-center justify-content-center py-5">
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="med-card p-5 w-100 shadow-lg border-0 bg-white"
+                    style={{ maxWidth: '640px', borderRadius: 'var(--radius-lg)' }}
+                >
+                    <div className="text-center mb-4">
+                        <div className="d-inline-flex p-3 rounded-circle bg-warning bg-opacity-10 text-warning mb-3">
+                            <i className="bi bi-exclamation-triangle-fill fs-2"></i>
+                        </div>
+                        <h3 className="fw-bold h4 mb-1">FUNDUS QUALITY CHECK</h3>
+                        <p className="text-muted small mb-0">
+                            Quality Score: <strong>{quality.quality_score}/100</strong> &middot;{' '}
+                            {quality.is_valid_fundus ? 'Valid fundus with minor warnings' : 'May not be a clear retinal fundus image'}
+                        </p>
+                    </div>
+
+                    {base64 && (
+                        <div className="text-center mb-4">
+                            <img
+                                src={`data:image/jpeg;base64,${base64}`}
+                                alt="Uploaded preview"
+                                className="img-fluid rounded-4 border shadow-sm"
+                                style={{ maxHeight: '220px' }}
+                            />
+                        </div>
+                    )}
+
+                    <div className="alert alert-warning border-0 bg-warning bg-opacity-10 text-dark small mb-4">
+                        <ul className="mb-0 ps-3">
+                            {quality.warnings.map((w, idx) => (
+                                <li key={idx}>{w}</li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    <div className="d-flex gap-3">
+                        <button
+                            className="btn-med btn-med-outline flex-grow-1 justify-content-center"
+                            onClick={() => setPendingUpload(null)}
+                        >
+                            <i className="bi bi-arrow-repeat"></i>
+                            UPLOAD DIFFERENT IMAGE
+                        </button>
+                        <button
+                            className="btn-med btn-med-primary flex-grow-1 justify-content-center"
+                            onClick={() => onUpload(id, quality, patientData)}
+                        >
+                            PROCEED ANYWAY
+                            <i className="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                </motion.div>
+            </div>
+        );
+    }
+
     return (
-        <div className="d-flex flex-column align-items-center justify-content-center py-5">
+        <div className="d-flex flex-column align-items-center justify-content-center py-4">
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="med-card med-card-blue p-5 w-100 text-center shadow-lg border-0"
-                style={{ maxWidth: '600px', borderRadius: 'var(--radius-lg)' }}
+                style={{ maxWidth: '680px', borderRadius: 'var(--radius-lg)' }}
             >
                 <div className="mb-4">
                     {error && (
@@ -62,45 +153,97 @@ const UploadStep = ({ onUpload }) => {
                         <i className="bi bi-cloud-arrow-up display-5"></i>
                     </div>
                     <h2 className="fw-bold h3 mb-2">SOURCE ACQUISITION</h2>
-                    <p className="text-muted small">Upload high-resolution retinal fundus photography for AI analysis</p>
+                    <p className="text-muted small">Enter patient details and upload retinal fundus photography</p>
+                </div>
+
+                {/* Patient Intake Fields */}
+                <div className="bg-white rounded-4 p-3 mb-4 border text-start shadow-sm">
+                    <div className="smaller fw-bold text-muted mb-2 text-uppercase">Patient &amp; Laterality Intake (Optional)</div>
+                    <div className="row g-2">
+                        <div className="col-md-5">
+                            <input
+                                type="text"
+                                name="patient_name"
+                                value={patient.patient_name}
+                                onChange={handlePatientChange}
+                                className="med-input py-2 small"
+                                placeholder="Patient Name"
+                            />
+                        </div>
+                        <div className="col-md-3">
+                            <input
+                                type="text"
+                                name="patient_id"
+                                value={patient.patient_id}
+                                onChange={handlePatientChange}
+                                className="med-input py-2 small"
+                                placeholder="Patient ID"
+                            />
+                        </div>
+                        <div className="col-md-2">
+                            <input
+                                type="number"
+                                name="patient_age"
+                                value={patient.patient_age}
+                                onChange={handlePatientChange}
+                                className="med-input py-2 small"
+                                placeholder="Age"
+                                min="1"
+                                max="120"
+                            />
+                        </div>
+                        <div className="col-md-2">
+                            <select
+                                name="eye_side"
+                                value={patient.eye_side}
+                                onChange={handlePatientChange}
+                                className="med-input py-2 small fw-bold"
+                                aria-label="Eye Side"
+                            >
+                                <option value="OD">OD (R)</option>
+                                <option value="OS">OS (L)</option>
+                                <option value="OU">OU (Both)</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
 
                 <div
                     {...getRootProps()}
                     className={`p-5 mb-4 rounded-4 border-2 border-dashed transition-all d-flex flex-column align-items-center justify-content-center ${isDragActive ? 'border-primary bg-primary bg-opacity-5' : 'border-light bg-white'
                         }`}
-                    style={{ cursor: 'pointer', minHeight: '240px' }}
+                    style={{ cursor: 'pointer', minHeight: '210px' }}
                 >
-                    <input {...getInputProps()} />
+                    <input {...getInputProps({ ref: fileInputRef })} />
                     <div className="mb-3">
                         <i className={`bi bi-images h1 ${isDragActive ? 'text-primary' : 'text-muted'}`}></i>
                     </div>
                     <p className="fw-bold text-main mb-1">
                         {isDragActive ? 'Drop your image here' : 'Drop retinal image or click to browse'}
                     </p>
-                    <p className="text-muted small">Supported formats: JPG, PNG, DICOM (max 20MB)</p>
+                    <p className="text-muted small">Supported formats: JPG, PNG (max 32MB) &middot; Automated fundus quality gate</p>
                 </div>
 
                 <div className="d-flex align-items-center justify-content-center gap-4 mb-4">
                     <div className="d-flex align-items-center gap-2">
                         <i className="bi bi-shield-check text-success"></i>
-                        <span className="smaller fw-bold text-muted" style={{ fontSize: '10px' }}>ENCRYPTED</span>
+                        <span className="smaller fw-bold text-muted" style={{ fontSize: '10px' }}>QUALITY VALIDATED</span>
                     </div>
                     <div className="d-flex align-items-center gap-2">
-                        <i className="bi bi-clock-history text-primary"></i>
-                        <span className="smaller fw-bold text-muted" style={{ fontSize: '10px' }}>FAST ANALYSIS</span>
+                        <i className="bi bi-cpu text-primary"></i>
+                        <span className="smaller fw-bold text-muted" style={{ fontSize: '10px' }}>MULTI-MODEL ENSEMBLE</span>
                     </div>
                 </div>
 
                 <button
                     className="btn-med btn-med-primary w-100 py-3 justify-content-center"
                     disabled={isUploading}
-                    onClick={() => document.querySelector('input').click()}
+                    onClick={() => document.querySelector('input[type="file"]')?.click()}
                 >
                     {isUploading ? (
                         <>
                             <span className="spinner-border spinner-border-sm" role="status"></span>
-                            <span className="ms-2">UPLOADING...</span>
+                            <span className="ms-2">VALIDATING &amp; UPLOADING...</span>
                         </>
                     ) : (
                         <>
