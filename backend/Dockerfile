@@ -17,4 +17,4 @@ COPY . .
 # RUN ls -R models/
 
 ENV PORT 5000
-CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:$PORT app:app"]
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 app:app"]
