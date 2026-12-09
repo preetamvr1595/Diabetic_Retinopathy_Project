@@ -112,10 +112,17 @@ def get_model():
                 'dice_loss': dice_loss,
                 'combined_loss': combined_loss
             }, compile=False)
-            print("Segmentation Model Loaded Successfully.")
+            print("Segmentation Model Loaded Successfully via load_model.")
         except Exception as e:
-            print(f"Could not load AI model (likely RAM limit). Error: {e}")
-            _seg_model = None
+            print(f"load_model failed ({e}); trying Attention_UNet().load_weights()...")
+            try:
+                model = Attention_UNet(input_shape=(256, 256, 1))
+                model.load_weights(model_path)
+                _seg_model = model
+                print("Segmentation Model Loaded Successfully via load_weights.")
+            except Exception as e2:
+                print(f"Could not load AI model (likely RAM limit). Error: {e2}")
+                _seg_model = None
                 
         return _seg_model
 
@@ -148,48 +155,76 @@ def vessel_segmentation_cv(img):
 # ==============================
 # INFERENCE FUNCTION
 # ==============================
-def segment_image(image_path):
+def segment_image_detailed(image_path):
+    """Run vessel segmentation and return mask path, overlay path, and real biomarkers."""
+    img_bgr = cv2.imread(image_path)
     img = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
-    if img is None:
+    if img is None or img_bgr is None:
         print(f"Error: Could not read image at {image_path}")
         return None
-    
-    original_shape = img.shape[:2] # (H, W)
-    
+
+    original_shape = img.shape[:2]  # (H, W)
+    engine = "OpenCV CLAHE-Blackhat Fallback"
+    confidence = 0.65
+
     try:
         model = get_model()
         if model is not None:
             print("Running U-Net Segmentation...")
-            # Preprocess
             img_resized = cv2.resize(img, (256, 256))
             img_norm = img_resized / 255.0
-            img_input = np.expand_dims(img_norm, axis=(0, -1)) # (1, 256, 256, 1)
-            
-            # Predict
-            pred = model.predict(img_input)[0] # (256, 256, 1)
-            
-            # Post-process
+            img_input = np.expand_dims(img_norm, axis=(0, -1))  # (1, 256, 256, 1)
+
+            with _seg_lock:
+                pred = model.predict(img_input, verbose=0)[0]  # (256, 256, 1)
+
+            vessel_probs = pred[pred > 0.5]
+            confidence = float(np.mean(vessel_probs)) if vessel_probs.size > 0 else float(1.0 - np.mean(pred))
             mask = (pred > 0.5).astype(np.uint8) * 255
             mask_resized = cv2.resize(mask, (original_shape[1], original_shape[0]), interpolation=cv2.INTER_NEAREST)
+            engine = "Attention U-Net"
             print("U-Net Segmentation Success.")
         else:
             print("Model not loaded. Falling back to CV segmentation...")
             mask_resized = vessel_segmentation_cv(img)
             print("CV Segmentation Success.")
-            
+
     except Exception as e:
         print(f"Segmentation error: {e}. Falling back to CV segmentation...")
         try:
             mask_resized = vessel_segmentation_cv(img)
-        except:
+        except Exception:
             return None
-    
-    # Save mask
+
+    vessel_density_pct = float(np.mean(mask_resized > 0) * 100.0)
+
+    # Save binary mask and color vascular overlay
     dir_name = os.path.dirname(image_path)
     base_name = os.path.basename(image_path)
-    mask_filename = f"mask_{base_name}"
-    mask_path = os.path.join(dir_name, mask_filename)
-    
+    mask_path = os.path.join(dir_name, f"mask_{base_name}")
+    overlay_path = os.path.join(dir_name, f"overlay_{base_name}")
+
     cv2.imwrite(mask_path, mask_resized)
-    
-    return mask_path
+
+    overlay = img_bgr.copy()
+    vessel_pixels = mask_resized > 0
+    # Highlight retinal vessels cleanly in cyan-green for visual inspection
+    highlight = np.zeros_like(overlay)
+    highlight[:, :] = (180, 255, 60)
+    overlay[vessel_pixels] = cv2.addWeighted(overlay, 0.35, highlight, 0.65, 0)[vessel_pixels]
+    cv2.imwrite(overlay_path, overlay)
+
+    return {
+        "mask_path": mask_path,
+        "overlay_path": overlay_path,
+        "metrics": {
+            "engine": engine,
+            "confidence": round(confidence, 4),
+            "vessel_density_pct": round(vessel_density_pct, 2),
+        },
+    }
+
+
+def segment_image(image_path):
+    res = segment_image_detailed(image_path)
+    return res["mask_path"] if res else None
