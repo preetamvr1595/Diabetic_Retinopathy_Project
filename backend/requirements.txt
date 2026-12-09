@@ -1,9 +1,15 @@
 flask
 flask-cors
+Flask-SQLAlchemy
+SQLAlchemy
+requests
 opencv-python-headless
 numpy
 tensorflow
 scikit-image
+scikit-learn
+PyWavelets
+pillow
 scipy
 pandas
 matplotlib
