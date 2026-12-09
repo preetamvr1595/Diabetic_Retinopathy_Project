@@ -14,9 +14,7 @@ const DiagnosisStep = ({ imageId, onNext }) => {
                 const res = await api.get(`/api/diagnose/${imageId}`);
                 if (res.data && !res.data.error) {
                     setDiagnosis(res.data);
-                    setTimeout(() => {
-                        setLoading(false);
-                    }, 1500);
+                    setLoading(false);
                 } else {
                     setDiagnosis(null);
                     setLoading(false);
@@ -39,7 +37,7 @@ const DiagnosisStep = ({ imageId, onNext }) => {
             <div className="med-card p-5 shadow-lg border-0" style={{ maxWidth: '400px' }}>
                 <div className="spinner-border text-primary mb-4" role="status" style={{ width: '3rem', height: '3rem' }}></div>
                 <h4 className="fw-bold h5">CLINICAL DIAGNOSIS...</h4>
-                <p className="text-muted small">Running pathology detection algorithms</p>
+                <p className="text-muted small">Running multi-model ensemble &amp; Grad-CAM pathology detection</p>
             </div>
         </div>
     );
@@ -49,7 +47,7 @@ const DiagnosisStep = ({ imageId, onNext }) => {
             <div className="med-card p-5 shadow-lg border-0 bg-danger bg-opacity-10" style={{ maxWidth: '400px' }}>
                 <i className="bi bi-activity text-danger display-4 mb-3"></i>
                 <h4 className="fw-bold h5 text-danger">DIAGNOSIS INTERRUPTED</h4>
-                <p className="text-muted small mb-4">The diagnostic engine returned an empty result. This can happen if the clinical model is still loading or if the connection was reset.</p>
+                <p className="text-muted small mb-4">The diagnostic engine returned an empty result. Please retry.</p>
                 <button className="btn-med btn-med-outline w-100" onClick={handleRetry}>
                     <i className="bi bi-arrow-clockwise me-2"></i>
                     RETRY DIAGNOSIS
@@ -59,13 +57,14 @@ const DiagnosisStep = ({ imageId, onNext }) => {
     );
 
     const isHealthy = diagnosis?.verdict?.toLowerCase()?.includes('no dr');
+    const modelsList = Array.isArray(diagnosis?.models) ? diagnosis.models : [];
 
     return (
         <div className="animate-fade-in py-4">
             <div className="d-flex justify-content-between align-items-end mb-4">
                 <div>
                     <h2 className="fw-bold h3 mb-1">IMAGE DIAGNOSIS</h2>
-                    <p className="text-muted small mb-0">Automated detection of diabetic retinopathy pathologies</p>
+                    <p className="text-muted small mb-0">Multi-model ensemble screening with Grad-CAM explainability</p>
                 </div>
                 <button
                     className="btn-med btn-med-primary shadow-sm"
@@ -78,21 +77,28 @@ const DiagnosisStep = ({ imageId, onNext }) => {
             </div>
 
             <div className="row g-4 mb-4">
-                <div className="col-lg-12">
-                    <div className="med-card p-5 text-center shadow-lg border-0">
+                <div className={diagnosis?.gradcam ? 'col-lg-7' : 'col-lg-12'}>
+                    <div className="med-card p-5 text-center shadow-lg border-0 h-100">
                         <div className="mb-4">
                             <div className={`d-inline-flex p-4 rounded-circle mb-3 ${isHealthy ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger'}`}>
                                 <i className={`bi ${isHealthy ? 'bi-shield-check' : 'bi-exclamation-triangle'} display-4`}></i>
                             </div>
                             <h4 className="fw-bold h2 mb-1">DIAGNOSTIC VERDICT</h4>
-                            <div className="med-badge badge-blue px-3 py-2 fs-5 mb-4">
-                                {diagnosis?.verdict?.toUpperCase() || 'ERROR'}
+                            <div className="d-flex justify-content-center gap-2 align-items-center mb-4">
+                                <span className="med-badge badge-blue px-3 py-2 fs-5">
+                                    {diagnosis?.verdict?.toUpperCase() || 'ERROR'}
+                                </span>
+                                {diagnosis?.consensus && (
+                                    <span className="med-badge badge-pink px-3 py-2">
+                                        {diagnosis.consensus.toUpperCase()} CONSENSUS
+                                    </span>
+                                )}
                             </div>
 
                             {/* Confidence Index */}
-                            <div className="mx-auto" style={{ maxWidth: '400px' }}>
+                            <div className="mx-auto" style={{ maxWidth: '420px' }}>
                                 <div className="d-flex justify-content-between align-items-center mb-2">
-                                    <span className="smaller fw-bold text-muted">RETINACORE CONFIDENCE INDEX</span>
+                                    <span className="smaller fw-bold text-muted">ENSEMBLE CONFIDENCE INDEX</span>
                                     <span className="smaller fw-bold text-primary">{(diagnosis?.confidence * 100).toFixed(1)}%</span>
                                 </div>
                                 <div className="bg-light rounded-pill p-1 shadow-sm overflow-hidden" style={{ height: '12px' }}>
@@ -106,32 +112,51 @@ const DiagnosisStep = ({ imageId, onNext }) => {
                             </div>
                         </div>
 
-                        <div className="row justify-content-center">
-                            <div className="col-md-8">
-                                <div className="p-4 bg-light rounded-4 border mb-4">
-                                    <div className="d-flex align-items-center gap-2 mb-2 justify-content-center">
-                                        <i className="bi bi-clipboard2-pulse text-primary"></i>
-                                        <span className="small fw-bold text-main">CLINICAL OBSERVATION</span>
-                                    </div>
-                                    <p className="text-muted mb-0">
-                                        Pathology detection stage completed. The AI model has scanned the primary vascular regions and identified potential markers consistent with {diagnosis?.verdict || 'clinical assessment'}. Follow clinical protocol for secondary verification.
-                                    </p>
+                        {modelsList.length > 0 && (
+                            <div className="text-start mt-4">
+                                <h6 className="small fw-bold text-muted mb-3">ATTACHED MODEL VOTES ({modelsList.length})</h6>
+                                <div className="d-flex flex-column gap-2">
+                                    {modelsList.map((m, idx) => (
+                                        <div key={idx} className="d-flex justify-content-between align-items-center p-3 bg-light rounded-3 border">
+                                            <div>
+                                                <div className="small fw-bold text-main">{m.name}</div>
+                                                <div className="smaller text-muted" style={{ fontSize: '11px' }}>
+                                                    Weight: {(m.weight * 100).toFixed(0)}%
+                                                </div>
+                                            </div>
+                                            <div className="text-end">
+                                                <span className="med-badge badge-blue me-2">{m.predicted_class.replace(/_/g, ' ')}</span>
+                                                <span className="small fw-bold text-primary">{(m.confidence * 100).toFixed(1)}%</span>
+                                            </div>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
-                        </div>
-
-                        <div className="d-flex justify-content-center gap-4">
-                            <div className="d-flex align-items-center gap-2">
-                                <i className="bi bi-check-circle-fill text-success"></i>
-                                <span className="smaller fw-bold text-muted">AI VALIDATED</span>
-                            </div>
-                            <div className="d-flex align-items-center gap-2">
-                                <i className="bi bi-shield-lock-fill text-primary"></i>
-                                <span className="smaller fw-bold text-muted">DICOM SECURE</span>
-                            </div>
-                        </div>
+                        )}
                     </div>
                 </div>
+
+                {diagnosis?.gradcam && (
+                    <div className="col-lg-5">
+                        <div className="med-card med-card-blue p-4 shadow-lg border-0 h-100 d-flex flex-column">
+                            <div className="d-flex justify-content-between align-items-center mb-3">
+                                <span className="small fw-bold text-muted">AI ATTENTION MAP</span>
+                                <span className="med-badge badge-blue">GRAD-CAM</span>
+                            </div>
+                            <div className="bg-white rounded-4 p-2 border shadow-sm text-center flex-grow-1 d-flex align-items-center justify-content-center">
+                                <img
+                                    src={`data:image/jpeg;base64,${diagnosis.gradcam}`}
+                                    alt="Grad-CAM Attention Heatmap"
+                                    className="img-fluid rounded-3"
+                                    style={{ maxHeight: '340px' }}
+                                />
+                            </div>
+                            <p className="smaller text-muted mt-3 mb-0">
+                                Warmer regions (red/yellow) highlight retinal features that contributed most strongly to the model prediction.
+                            </p>
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );
