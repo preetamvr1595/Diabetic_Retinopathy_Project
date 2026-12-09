@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const PrescriptionSection = ({ analysisData }) => {
+const PrescriptionSection = ({ analysisData, user }) => {
     const [view, setView] = useState('doctor'); // 'doctor' or 'patient'
-    const { classification, diagnosis } = analysisData;
+    const [notes, setNotes] = useState('');
+    const { classification, segmentation, quality, patient, diagnosis, savedCase } = analysisData;
 
     if (!classification) return null;
 
     const severity = classification?.label || 'No_DR';
     const confidence = Math.round((classification?.confidence || 0) * 100);
-    const diagConfidence = diagnosis ? Math.round((diagnosis?.confidence || 0) * 100) : confidence;
+    const modelsList = Array.isArray(classification?.models) ? classification.models : [];
+    const vesselDensity = segmentation?.metrics?.vessel_density_pct;
+    const segEngine = segmentation?.metrics?.engine;
+    const gradcamImg = classification?.gradcam || diagnosis?.gradcam;
 
     const getAIContent = () => {
         const content = {
@@ -93,7 +97,7 @@ const PrescriptionSection = ({ analysisData }) => {
             'Moderate_DR': {
                 doctor: {
                     condition: 'Moderate Non-Proliferative Diabetic Retinopathy (NPDR)',
-                    markers: 'Multiple microaneurysms, dot-blot hemorrhages, and Venous Beading (VB) in 1 quadrant.',
+                    markers: 'Multiple microaneurysms, dot-blot hemorrhages, and vascular changes across retinal quadrants.',
                     note: 'Increased risk of progression to proliferative stage. Requires vigilant monitoring.',
                     actions: [
                         'Urgent Optical Coherence Tomography (OCT) to assess for Macular Edema.',
@@ -131,8 +135,8 @@ const PrescriptionSection = ({ analysisData }) => {
             'Severe_DR': {
                 doctor: {
                     condition: 'Severe NPDR / Proliferative Diabetic Retinopathy (PDR)',
-                    markers: 'Extensive hemorrhages, cotton wool spots, and signs of neovascularization.',
-                    note: 'Critical risk of vitreous hemorrhage or tractional retinal detachment. Urgent intervention req.',
+                    markers: 'Extensive hemorrhages, exudates, and high-risk vascular pathology.',
+                    note: 'Critical risk of vitreous hemorrhage or tractional retinal detachment. Urgent intervention required.',
                     actions: [
                         'Immediate referral to a Vitreoretinal Specialist.',
                         'High-resolution OCT and OCT-Angiography.',
@@ -183,8 +187,7 @@ const PrescriptionSection = ({ analysisData }) => {
             '4': 'Severe_DR'
         };
         const key = mapping[severity] || 'No_DR';
-        const base = content[key] || content['No_DR'];
-        return base;
+        return content[key] || content['No_DR'];
     };
 
     const data = getAIContent();
@@ -193,11 +196,11 @@ const PrescriptionSection = ({ analysisData }) => {
         <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-5 w-100 pb-5 px-3"
-            style={{ maxWidth: '900px', margin: '0 auto' }}
+            className="mt-4 w-100 pb-5 px-3 print-report-root"
+            style={{ maxWidth: '940px', margin: '0 auto' }}
         >
             {/* Toggle Bar */}
-            <div className="d-flex justify-content-center gap-3 mb-5">
+            <div className="d-flex justify-content-center gap-3 mb-4 no-print">
                 <button
                     onClick={() => setView('doctor')}
                     className={`btn px-4 py-2 rounded-pill fw-bold transition-all shadow-sm ${view === 'doctor' ? 'btn-primary' : 'btn-outline-primary bg-white'}`}
@@ -227,69 +230,169 @@ const PrescriptionSection = ({ analysisData }) => {
                         style={{ borderTop: '6px solid #2196f3', borderRadius: '12px' }}
                     >
                         <div className="p-5">
-                            <h2 className="fw-bold h4 mb-4 text-main">Doctor Prescription & Clinical Recommendations</h2>
+                            {/* Report Header */}
+                            <div className="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4 text-start">
+                                <div>
+                                    <h2 className="fw-bold h4 mb-1 text-main">RetinaCore Clinical Report &amp; Recommendations</h2>
+                                    <div className="smaller text-muted">
+                                        Clinician: <strong>{user?.name || 'Clinical User'}</strong> ({user?.email || 'N/A'}) &middot;{' '}
+                                        Date: <strong>{new Date().toLocaleString()}</strong>
+                                    </div>
+                                </div>
+                                {savedCase?.case_code && (
+                                    <span className="med-badge badge-blue">{savedCase.case_code}</span>
+                                )}
+                            </div>
+
+                            {/* Patient Demographics Strip */}
+                            <div className="row g-2 p-3 bg-light rounded-3 border mb-4 text-start small">
+                                <div className="col-md-4">
+                                    <span className="text-muted">Patient Name:</span>{' '}
+                                    <strong>{patient?.patient_name || 'Clinical Patient'}</strong>
+                                </div>
+                                <div className="col-md-3">
+                                    <span className="text-muted">Patient ID:</span>{' '}
+                                    <strong>{patient?.patient_id || 'N/A'}</strong>
+                                </div>
+                                <div className="col-md-2">
+                                    <span className="text-muted">Age:</span>{' '}
+                                    <strong>{patient?.patient_age || '—'}</strong>
+                                </div>
+                                <div className="col-md-3">
+                                    <span className="text-muted">Eye Laterality:</span>{' '}
+                                    <strong>{patient?.eye_side || 'OD'}</strong>
+                                </div>
+                            </div>
+
+                            {/* Visual Evidence Strip */}
+                            {(segmentation?.original || segmentation?.overlay || gradcamImg) && (
+                                <div className="row g-3 mb-4 text-center">
+                                    {segmentation?.original && (
+                                        <div className="col-md-4">
+                                            <div className="border rounded-3 p-2 bg-light">
+                                                <div className="smaller fw-bold text-muted mb-1">SOURCE FUNDUS</div>
+                                                <img src={`data:image/jpeg;base64,${segmentation.original}`} alt="Source Fundus" className="img-fluid rounded-2" style={{ maxHeight: '160px' }} />
+                                            </div>
+                                        </div>
+                                    )}
+                                    {(segmentation?.overlay || segmentation?.mask) && (
+                                        <div className="col-md-4">
+                                            <div className="border rounded-3 p-2 bg-light">
+                                                <div className="smaller fw-bold text-muted mb-1">VESSEL SEGMENTATION</div>
+                                                <img src={`data:image/jpeg;base64,${segmentation.overlay || segmentation.mask}`} alt="Vessel Map" className="img-fluid rounded-2" style={{ maxHeight: '160px' }} />
+                                            </div>
+                                        </div>
+                                    )}
+                                    {gradcamImg && (
+                                        <div className="col-md-4">
+                                            <div className="border rounded-3 p-2 bg-light">
+                                                <div className="smaller fw-bold text-muted mb-1">GRAD-CAM ATTENTION</div>
+                                                <img src={`data:image/jpeg;base64,${gradcamImg}`} alt="Grad-CAM" className="img-fluid rounded-2" style={{ maxHeight: '160px' }} />
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* AI Telemetry Summary */}
+                            <div className="p-3 bg-light rounded-3 border mb-4 text-start">
+                                <div className="row g-2 small">
+                                    <div className="col-md-4">
+                                        <span className="text-muted">Ensemble Confidence:</span>{' '}
+                                        <strong>{confidence}%</strong> ({classification?.consensus || 'Multi-Model'})
+                                    </div>
+                                    <div className="col-md-4">
+                                        <span className="text-muted">Vessel Density:</span>{' '}
+                                        <strong>{vesselDensity != null ? `${vesselDensity}%` : 'N/A'}</strong>
+                                        {segEngine ? ` (${segEngine})` : ''}
+                                    </div>
+                                    <div className="col-md-4">
+                                        <span className="text-muted">Image Quality:</span>{' '}
+                                        <strong>{quality?.quality_score != null ? `${quality.quality_score}/100` : 'Checked'}</strong>
+                                    </div>
+                                </div>
+                                {modelsList.length > 0 && (
+                                    <div className="mt-2 pt-2 border-top smaller text-muted">
+                                        Model Consensus:{' '}
+                                        {modelsList.map((m) => `${m.name}: ${m.predicted_class.replace(/_/g, ' ')} (${Math.round(m.confidence * 100)}%)`).join(' | ')}
+                                    </div>
+                                )}
+                            </div>
 
                             {/* Section 1 */}
-                            <div className="mb-5 text-start">
-                                <h6 className="fw-bold text-primary mb-3">1. Clinical Assessment Summary</h6>
+                            <div className="mb-4 text-start">
+                                <h6 className="fw-bold text-primary mb-2">1. Clinical Assessment Summary</h6>
                                 <ul className="list-unstyled ps-3">
                                     <li className="mb-2 small d-flex gap-2">
-                                        <span className="text-primary">•</span>
+                                        <span className="text-primary">&bull;</span>
                                         <span>Detected condition: <strong>{data.doctor.condition}</strong></span>
                                     </li>
                                     <li className="mb-2 small d-flex gap-2">
-                                        <span className="text-primary">•</span>
+                                        <span className="text-primary">&bull;</span>
                                         <span>Visible retinal markers include {data.doctor.markers}</span>
                                     </li>
                                     <li className="mb-2 small d-flex gap-2">
-                                        <span className="text-danger">•</span>
+                                        <span className="text-danger">&bull;</span>
                                         <span className="text-danger"><strong>Note: {data.doctor.note}</strong></span>
                                     </li>
                                 </ul>
                             </div>
 
                             {/* Section 2 */}
-                            <div className="mb-5 text-start">
-                                <h6 className="fw-bold text-primary mb-3">2. Recommended Diagnostic Actions</h6>
+                            <div className="mb-4 text-start">
+                                <h6 className="fw-bold text-primary mb-2">2. Recommended Diagnostic Actions</h6>
                                 <ul className="list-unstyled ps-3">
                                     {data.doctor.actions.map((item, i) => (
                                         <li key={i} className="mb-2 small d-flex gap-2">
-                                            <span className="text-primary">•</span> {item}
+                                            <span className="text-primary">&bull;</span> {item}
                                         </li>
                                     ))}
                                 </ul>
                             </div>
 
                             {/* Section 3 */}
-                            <div className="mb-5 text-start">
-                                <h6 className="fw-bold text-primary mb-3">3. Treatment & Management Suggestions</h6>
+                            <div className="mb-4 text-start">
+                                <h6 className="fw-bold text-primary mb-2">3. Treatment &amp; Management Suggestions</h6>
                                 <ul className="list-unstyled ps-3">
                                     {data.doctor.treatment.map((item, i) => (
                                         <li key={i} className="mb-2 small d-flex gap-2">
-                                            <span className="text-primary">•</span> {item}
+                                            <span className="text-primary">&bull;</span> {item}
                                         </li>
                                     ))}
                                 </ul>
                             </div>
 
                             {/* Section 4 */}
-                            <div className="mb-5 text-start">
-                                <h6 className="fw-bold text-primary mb-3">4. Follow-Up Schedule</h6>
+                            <div className="mb-4 text-start">
+                                <h6 className="fw-bold text-primary mb-2">4. Follow-Up Schedule</h6>
                                 <ul className="list-unstyled ps-3">
                                     <li className="mb-2 small d-flex gap-2">
-                                        <span className="text-primary">•</span> {data.doctor.followUp}
+                                        <span className="text-primary">&bull;</span> {data.doctor.followUp}
                                     </li>
                                     <li className="mb-2 small d-flex gap-2">
-                                        <span className="text-primary">•</span> Shorter interval if systemic risk factors (diabetes, hypertension) are poorly controlled.
+                                        <span className="text-primary">&bull;</span> Shorter interval if systemic risk factors (diabetes, hypertension) are poorly controlled.
                                     </li>
                                 </ul>
                             </div>
 
+                            {/* Clinician Notes */}
+                            <div className="mb-4 text-start">
+                                <h6 className="fw-bold text-primary mb-2">5. Attending Clinician Notes</h6>
+                                <textarea
+                                    className="med-input small no-print"
+                                    rows={2}
+                                    placeholder="Add clinical remarks or sign-off notes before printing PDF..."
+                                    value={notes}
+                                    onChange={(e) => setNotes(e.target.value)}
+                                />
+                                {notes && <p className="small text-main mt-2 d-none d-print-block">{notes}</p>}
+                            </div>
+
                             {/* Disclaimer */}
-                            <div className="mt-5 p-4 bg-light rounded-3 text-start">
-                                <h6 className="text-danger fw-bold small mb-2 text-uppercase">Clinical Disclaimer (Mandatory)</h6>
+                            <div className="mt-4 p-3 bg-light rounded-3 text-start">
+                                <h6 className="text-danger fw-bold small mb-1 text-uppercase">Clinical Disclaimer (Mandatory)</h6>
                                 <p className="mb-0 text-muted" style={{ fontSize: '0.75rem', lineHeight: '1.5' }}>
-                                    This prescription is an AI-assisted decision support output. It is intended to assist medical professionals and does NOT replace professional medical judgment, physical examination, or formal clinical diagnosis.
+                                    This report is an AI-assisted clinical decision support output. It is intended to assist licensed medical professionals and does NOT replace professional medical judgment, physical examination, or formal clinical diagnosis.
                                 </p>
                             </div>
                         </div>
@@ -304,63 +407,63 @@ const PrescriptionSection = ({ analysisData }) => {
                         style={{ borderTop: '6px solid #e91e63', borderRadius: '12px' }}
                     >
                         <div className="p-5">
-                            <h2 className="fw-bold h4 mb-4 text-main">Patient Guidance & Next Steps</h2>
+                            <h2 className="fw-bold h4 mb-4 text-main">Patient Guidance &amp; Next Steps</h2>
 
                             {/* Section 1 */}
-                            <div className="mb-5 text-start">
-                                <h6 className="fw-bold text-pink mb-3">1. What This Result Means</h6>
+                            <div className="mb-4 text-start">
+                                <h6 className="fw-bold text-pink mb-2">1. What This Result Means</h6>
                                 <p className="small text-muted ps-3 mb-0" style={{ lineHeight: '1.6' }}>
                                     {data.patient.meaning}
                                 </p>
                             </div>
 
                             {/* Section 2 */}
-                            <div className="mb-5 text-start">
-                                <h6 className="fw-bold text-pink mb-3">2. What You Should Do Now</h6>
+                            <div className="mb-4 text-start">
+                                <h6 className="fw-bold text-pink mb-2">2. What You Should Do Now</h6>
                                 <ul className="list-unstyled ps-3">
                                     {data.patient.actions.map((item, i) => (
                                         <li key={i} className="mb-2 small d-flex gap-2">
-                                            <span className="text-pink">•</span> {item}
+                                            <span className="text-pink">&bull;</span> {item}
                                         </li>
                                     ))}
                                 </ul>
                             </div>
 
                             {/* Section 3 */}
-                            <div className="mb-5 text-start">
-                                <h6 className="fw-bold text-pink mb-3">3. Lifestyle & Health Recommendations</h6>
+                            <div className="mb-4 text-start">
+                                <h6 className="fw-bold text-pink mb-2">3. Lifestyle &amp; Health Recommendations</h6>
                                 <ul className="list-unstyled ps-3">
                                     {data.patient.lifestyle.map((item, i) => (
                                         <li key={i} className="mb-2 small d-flex gap-2">
-                                            <span className="text-pink">•</span> {item}
+                                            <span className="text-pink">&bull;</span> {item}
                                         </li>
                                     ))}
                                 </ul>
                             </div>
 
                             {/* Section 4 */}
-                            <div className="mb-5 text-start">
-                                <h6 className="fw-bold text-pink mb-3">4. Eye Care Tips</h6>
+                            <div className="mb-4 text-start">
+                                <h6 className="fw-bold text-pink mb-2">4. Eye Care Tips</h6>
                                 <ul className="list-unstyled ps-3">
                                     {data.patient.eyeCare.map((item, i) => (
                                         <li key={i} className="mb-2 small d-flex gap-2">
-                                            <span className="text-pink">•</span> {item}
+                                            <span className="text-pink">&bull;</span> {item}
                                         </li>
                                     ))}
                                 </ul>
                             </div>
 
                             {/* Section 5 */}
-                            <div className="mb-5 text-start">
-                                <h6 className="fw-bold text-success mb-3">5. Reassurance Message</h6>
+                            <div className="mb-4 text-start">
+                                <h6 className="fw-bold text-success mb-2">5. Reassurance Message</h6>
                                 <p className="small text-muted ps-3 mb-0" style={{ lineHeight: '1.6' }}>
                                     {data.patient.reassurance}
                                 </p>
                             </div>
 
                             {/* Disclaimer */}
-                            <div className="mt-5 p-4 rounded-3 text-start border" style={{ borderColor: 'rgba(233, 30, 99, 0.2)', backgroundColor: '#fffcfd' }}>
-                                <h6 className="text-pink fw-bold small mb-2 text-uppercase">Patient Disclaimer</h6>
+                            <div className="mt-4 p-3 rounded-3 text-start border" style={{ borderColor: 'rgba(233, 30, 99, 0.2)', backgroundColor: '#fffcfd' }}>
+                                <h6 className="text-pink fw-bold small mb-1 text-uppercase">Patient Disclaimer</h6>
                                 <p className="mb-0 text-muted" style={{ fontSize: '0.75rem', lineHeight: '1.5' }}>
                                     This information is for educational purposes only and is intended to support your conversation with your doctor. It is not a final diagnosis or a substitute for professional medical advice.
                                 </p>
@@ -370,9 +473,9 @@ const PrescriptionSection = ({ analysisData }) => {
                 )}
             </AnimatePresence>
 
-            <div className="mt-5 text-center p-3">
+            <div className="mt-4 text-center p-3">
                 <p className="text-muted smaller fw-bold mb-0 opacity-40 text-uppercase" style={{ letterSpacing: '2px' }}>
-                    RetinaCore AI Engine V.2.4.9 // Clinically Validated Clinical Report
+                    RetinaCore Multi-Model AI Engine // Decision Support Report
                 </p>
             </div>
         </motion.div>
