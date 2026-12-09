@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import api from '../api/axiosConfig';
 import avatarImg from '../assets/chatbot_avatar.png';
 
 const Chatbot = ({ initialOpen = false, analysisData = {} }) => {
     const [isOpen, setIsOpen] = useState(initialOpen);
+    const [provider, setProvider] = useState('local-clinical-engine');
     const [messages, setMessages] = useState([
-        { role: 'assistant', text: "Hello! I'm your RetinaCore clinical assistant. How can I help you with your analysis today?" }
+        { role: 'assistant', text: "Hello! I'm your RetinaCore clinical assistant. Ask me about the diagnostic status, model votes, vessel density, image quality, or DR guidance." }
     ]);
     const [input, setInput] = useState("");
     const [isTyping, setIsTyping] = useState(false);
@@ -21,54 +23,56 @@ const Chatbot = ({ initialOpen = false, analysisData = {} }) => {
         }
     }, [messages, isTyping]);
 
-    const getStatusResponse = () => {
-        const { classification } = analysisData;
-        if (!classification) return "I'm currently on standby. Please upload a retinal image to begin the analysis.";
-
-        const severity = classification.label.replace(/_/g, ' ');
-        const confidence = Math.round(classification.confidence * 100);
-
-        return `The current analysis shows ${severity} with a confidence level of ${confidence}%. Would you like to know more about this grade?`;
-    };
-
-    const responses = {
-        "status": getStatusResponse(),
-        "diagnosis": getStatusResponse(),
-        "result": getStatusResponse(),
-        "exudates": "Exudates appear as yellowish deposits on the retina, typically caused by lipid leakage from damaged blood vessels. They are a significant marker for retinopathy.",
-        "dr": "Diabetic Retinopathy (DR) is a condition where high blood sugar levels cause damage to blood vessels in the retina. It's graded from Stage 0 (None) to Stage 3 (Severe/Proliferative).",
-        "treatment": "Treatment recommendations depend on the severity. Mild cases may require closer monitoring, while severe cases might need specialist intervention like laser therapy or injections.",
-        "help": "You can ask me about the 'status' of the analysis, details on 'exudates', facts about 'DR', or 'treatment' options."
-    };
-
-    const handleSend = (text = input) => {
+    const handleSend = async (text = input) => {
         if (!text.trim()) return;
 
-        const newMessages = [...messages, { role: 'user', text: text }];
+        const newMessages = [...messages, { role: 'user', text }];
         setMessages(newMessages);
         setInput("");
         setIsTyping(true);
 
-        setTimeout(() => {
-            let aiResponse = "I'm not quite sure about that. You can ask for 'help' to see what I can assist with.";
-
-            const lowerText = text.toLowerCase();
-            for (const key in responses) {
-                if (lowerText.includes(key)) {
-                    aiResponse = responses[key];
-                    break;
+        try {
+            const res = await api.post('/api/chat', {
+                message: text,
+                history: newMessages.slice(-6),
+                analysisData: {
+                    patient: analysisData.patient,
+                    quality: analysisData.quality,
+                    segmentation: analysisData.segmentation ? { metrics: analysisData.segmentation.metrics } : null,
+                    diagnosis: analysisData.diagnosis ? {
+                        verdict: analysisData.diagnosis.verdict,
+                        label: analysisData.diagnosis.label,
+                        confidence: analysisData.diagnosis.confidence,
+                        consensus: analysisData.diagnosis.consensus,
+                        models: analysisData.diagnosis.models
+                    } : null,
+                    classification: analysisData.classification ? {
+                        verdict: analysisData.classification.verdict,
+                        label: analysisData.classification.label,
+                        confidence: analysisData.classification.confidence,
+                        consensus: analysisData.classification.consensus,
+                        models: analysisData.classification.models,
+                        benchmark_metrics: analysisData.classification.benchmark_metrics
+                    } : null
                 }
-            }
-
-            setMessages([...newMessages, { role: 'assistant', text: aiResponse }]);
+            });
+            const aiReply = res.data?.reply || "Unable to generate response.";
+            if (res.data?.provider) setProvider(res.data.provider);
+            setMessages([...newMessages, { role: 'assistant', text: aiReply }]);
+        } catch (err) {
+            setMessages([
+                ...newMessages,
+                { role: 'assistant', text: "Clinical assistant temporarily unreachable. Please check backend connection." }
+            ]);
+        } finally {
             setIsTyping(false);
-        }, 800);
+        }
     };
 
-    const quickPrompts = ["Diagnostic Status", "About DR Pathology", "Treatment Info"];
+    const quickPrompts = ["Diagnostic Status", "Model Votes", "Vessel Metrics", "Treatment Info"];
 
     return (
-        <div className="position-fixed bottom-0 end-0 p-4" style={{ zIndex: 1050 }}>
+        <div className="position-fixed bottom-0 end-0 p-4 no-print" style={{ zIndex: 1050 }}>
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
@@ -96,7 +100,7 @@ const Chatbot = ({ initialOpen = false, analysisData = {} }) => {
                                 </div>
                                 <div>
                                     <h6 className="mb-0 fw-bold">Clinical AI Bot</h6>
-                                    <span style={{ fontSize: '0.7rem', opacity: 0.9 }}>Online & Analysis Tooling</span>
+                                    <span style={{ fontSize: '0.7rem', opacity: 0.9 }}>{provider}</span>
                                 </div>
                             </div>
                             <button
