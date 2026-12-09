@@ -4,22 +4,29 @@ import FilterStep from './components/FilterStep';
 import SegmentationStep from './components/SegmentationStep';
 import DiagnosisStep from './components/DiagnosisStep';
 import ClassificationStep from './components/ClassificationStep';
+import BatchScreening from './components/BatchScreening';
+import ClinicAnalytics from './components/ClinicAnalytics';
 import Chatbot from './components/Chatbot';
 import PrescriptionSection from './components/PrescriptionSection';
 import Login from './components/Login';
 import TopBar from './components/TopBar';
+import api from './api/axiosConfig';
 import { motion, AnimatePresence } from 'framer-motion';
 
 function App() {
     const [user, setUser] = useState(null);
     const isAuthenticated = !!user;
+    const [activeTab, setActiveTab] = useState('scan'); // 'scan' | 'batch' | 'analytics'
     const [step, setStep] = useState(1);
     const [imageId, setImageId] = useState(null);
     const [analysisData, setAnalysisData] = useState({
+        patient: null,
+        quality: null,
         filters: null,
         segmentation: null,
         diagnosis: null,
-        classification: null
+        classification: null,
+        savedCase: null
     });
 
     const nextStep = () => setStep(s => Math.min(s + 1, 6));
@@ -29,16 +36,52 @@ function App() {
         setStep(1);
         setImageId(null);
         setAnalysisData({
+            patient: null,
+            quality: null,
             filters: null,
             segmentation: null,
             diagnosis: null,
-            classification: null
+            classification: null,
+            savedCase: null
         });
-    }
+    };
 
     const updateAnalysis = (key, data) => {
         setAnalysisData(prev => ({ ...prev, [key]: data }));
-    }
+    };
+
+    const handleCommitClassification = async (clsResult) => {
+        updateAnalysis('classification', clsResult);
+        nextStep();
+
+        if (!analysisData.savedCase) {
+            try {
+                const payload = {
+                    patient_name: analysisData.patient?.patient_name || 'Clinical Patient',
+                    patient_id: analysisData.patient?.patient_id || 'N/A',
+                    patient_age: analysisData.patient?.patient_age || '',
+                    eye_side: analysisData.patient?.eye_side || 'OD',
+                    clinician_email: user?.email,
+                    clinician_name: user?.name,
+                    image_id: imageId,
+                    quality_score: analysisData.quality?.quality_score ?? null,
+                    vessel_density_pct: analysisData.segmentation?.metrics?.vessel_density_pct ?? null,
+                    seg_engine: analysisData.segmentation?.metrics?.engine ?? null,
+                    verdict: clsResult?.verdict || clsResult?.label,
+                    label: clsResult?.label || 'No_DR',
+                    confidence: clsResult?.confidence ?? 0,
+                    consensus: clsResult?.consensus || null,
+                    models: clsResult?.models || []
+                };
+                const res = await api.post('/api/cases', payload);
+                if (res.data?.case) {
+                    updateAnalysis('savedCase', res.data.case);
+                }
+            } catch (err) {
+                console.error('Could not auto-save case:', err);
+            }
+        }
+    };
 
     if (!isAuthenticated) {
         return <Login onLogin={(userData) => setUser(userData)} />;
@@ -47,7 +90,21 @@ function App() {
     const renderStep = () => {
         switch (step) {
             case 1:
-                return <UploadStep onUpload={(id) => { setImageId(id); nextStep(); }} />;
+                return (
+                    <UploadStep
+                        initialPatient={analysisData.patient}
+                        onUpload={(id, quality, patientData) => {
+                            setImageId(id);
+                            setAnalysisData(prev => ({
+                                ...prev,
+                                quality: quality || null,
+                                patient: patientData || null,
+                                savedCase: null
+                            }));
+                            nextStep();
+                        }}
+                    />
+                );
             case 2:
                 return <FilterStep imageId={imageId} onNext={(data) => { updateAnalysis('filters', data); nextStep(); }} />;
             case 3:
@@ -55,27 +112,39 @@ function App() {
             case 4:
                 return <DiagnosisStep imageId={imageId} onNext={(data) => { updateAnalysis('diagnosis', data); nextStep(); }} />;
             case 5:
-                return <ClassificationStep imageId={imageId} onNext={(data) => { updateAnalysis('classification', data); nextStep(); }} />;
+                return <ClassificationStep imageId={imageId} onNext={handleCommitClassification} />;
             case 6:
                 return (
                     <div className="animate-fade-in text-center pb-5">
                         <motion.div
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            className="med-card p-5 border-0 shadow-lg bg-white mb-4"
+                            className="med-card p-5 border-0 shadow-lg bg-white mb-4 no-print"
                         >
                             <div className="mb-4 d-inline-flex p-4 rounded-circle bg-primary bg-opacity-10 text-primary">
                                 <i className="bi bi-file-earmark-medical display-4"></i>
                             </div>
                             <h1 className="fw-bold h2 mb-2 text-main">CLINICAL ANALYSIS COMPLETE</h1>
-                            <p className="text-muted mb-4 uppercase small fw-bold" style={{ letterSpacing: '2px' }}>
-                                Retinal Diagnostic Chain Validated // Secure Clinical Report
+                            <p className="text-muted mb-3 uppercase small fw-bold" style={{ letterSpacing: '2px' }}>
+                                Multi-Model Diagnostic Chain Validated // Secure Clinical Report
                             </p>
+                            {analysisData.savedCase && (
+                                <div className="mb-4">
+                                    <span className="med-badge badge-blue px-3 py-2">
+                                        <i className="bi bi-database-check me-1"></i>
+                                        SAVED TO CLINIC DB: {analysisData.savedCase.case_code}
+                                    </span>
+                                </div>
+                            )}
 
-                            <div className="d-flex justify-content-center gap-3">
+                            <div className="d-flex justify-content-center gap-3 flex-wrap">
                                 <button className="btn-med btn-med-outline px-5 py-3" onClick={() => window.print()}>
-                                    <i className="bi bi-printer me-2"></i>
-                                    PRINT REPORT
+                                    <i className="bi bi-file-earmark-pdf me-2"></i>
+                                    PRINT / SAVE PDF REPORT
+                                </button>
+                                <button className="btn-med btn-med-outline px-4 py-3" onClick={() => setActiveTab('analytics')}>
+                                    <i className="bi bi-clock-history me-2"></i>
+                                    VIEW CASE HISTORY
                                 </button>
                                 <button className="btn-med btn-med-primary px-5 py-3 shadow-sm" onClick={reset}>
                                     <i className="bi bi-plus-lg me-2"></i>
@@ -84,45 +153,60 @@ function App() {
                             </div>
                         </motion.div>
 
-                        <PrescriptionSection analysisData={analysisData} />
+                        <PrescriptionSection analysisData={analysisData} user={user} />
                     </div>
                 );
             default:
                 return <UploadStep />;
         }
-    }
+    };
+
+    const renderContent = () => {
+        if (activeTab === 'batch') return <BatchScreening user={user} />;
+        if (activeTab === 'analytics') return <ClinicAnalytics />;
+        return renderStep();
+    };
 
     return (
         <div className="app-container">
             <TopBar
                 currentStep={step}
+                activeTab={activeTab}
+                onChangeTab={setActiveTab}
                 onLogout={() => setUser(null)}
-                onNavigate={setStepManually}
+                onNavigate={(s) => { setActiveTab('scan'); setStepManually(s); }}
                 user={user}
             />
+
+            {/* Mobile Tab Switcher */}
+            <div className="d-flex d-md-none justify-content-center gap-2 p-2 bg-white border-bottom no-print">
+                <button className={`btn btn-sm rounded-pill ${activeTab === 'scan' ? 'btn-primary' : 'btn-light'}`} onClick={() => setActiveTab('scan')}>Single Scan</button>
+                <button className={`btn btn-sm rounded-pill ${activeTab === 'batch' ? 'btn-primary' : 'btn-light'}`} onClick={() => setActiveTab('batch')}>Batch</button>
+                <button className={`btn btn-sm rounded-pill ${activeTab === 'analytics' ? 'btn-primary' : 'btn-light'}`} onClick={() => setActiveTab('analytics')}>Analytics</button>
+            </div>
 
             <main className="main-content">
                 <AnimatePresence mode='wait'>
                     <motion.div
-                        key={step}
+                        key={`${activeTab}-${step}`}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -20 }}
                         transition={{ duration: 0.3 }}
                     >
-                        {renderStep()}
+                        {renderContent()}
                     </motion.div>
                 </AnimatePresence>
             </main>
 
             <Chatbot
-                initialOpen={step === 6}
+                initialOpen={activeTab === 'scan' && step === 6}
                 analysisData={analysisData}
             />
 
-            <footer className="py-4 text-center border-top border-light mt-auto">
+            <footer className="py-4 text-center border-top border-light mt-auto no-print">
                 <p className="text-muted small mb-0">
-                    &copy; 2026 RETINACORE CLINICAL SYSTEMS // HIPAA COMPLIANT // SECURE_SSL_AES256
+                    &copy; 2026 RETINACORE CLINICAL SYSTEMS // MULTI-MODEL AI DECISION SUPPORT
                 </p>
             </footer>
         </div>
