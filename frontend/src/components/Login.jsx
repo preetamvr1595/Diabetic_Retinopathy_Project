@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import api from '../api/axiosConfig';
 
 const Login = ({ onLogin }) => {
     const [mode, setMode] = useState('login'); // 'login' or 'signup'
@@ -37,19 +37,35 @@ const Login = ({ onLogin }) => {
         setIsLoading(true);
         setError('');
 
-        // Simulate a brief processing delay for a professional clinical feel
-        setTimeout(() => {
-            const userData = {
-                email: formData.email,
-                name: mode === 'signup' ? formData.name : (formData.email.split('@')[0] || 'Clinical User'),
-                authenticatedAt: new Date().toISOString()
-            };
+        try {
+            const endpoint = mode === 'signup' ? '/api/auth/signup' : '/api/auth/login';
+            const payload = mode === 'signup'
+                ? { email: formData.email, password: formData.password, name: formData.name }
+                : { email: formData.email, password: formData.password };
 
-            // User Requirement: "Go easily into dashboard"
-            // We bypass the backend check to ensure zero connectivity errors
-            onLogin(userData);
+            const res = await api.post(endpoint, payload);
+            if (res.data && res.data.user) {
+                onLogin({
+                    ...res.data.user,
+                    authenticatedAt: new Date().toISOString()
+                });
+            } else {
+                setError('Unexpected response from authentication server.');
+            }
+        } catch (err) {
+            const msg = err.response?.data?.error || 'Unable to connect to authentication service.';
+            setError(msg);
+        } finally {
             setIsLoading(false);
-        }, 1200);
+        }
+    };
+
+    const handleDemoAccess = () => {
+        onLogin({
+            email: 'demo@retinacore.clinical',
+            name: 'Demo Clinician',
+            authenticatedAt: new Date().toISOString()
+        });
     };
 
     return (
@@ -72,12 +88,14 @@ const Login = ({ onLogin }) => {
                 {/* Mode Toggle */}
                 <div className="d-flex p-1 bg-light rounded-pill mb-5 border">
                     <button
+                        type="button"
                         className={`btn flex-grow-1 rounded-pill py-2 fw-bold small ${mode === 'login' ? 'bg-white shadow-sm text-primary' : 'text-muted'}`}
                         onClick={() => { setMode('login'); setError(''); }}
                     >
                         SIGN IN
                     </button>
                     <button
+                        type="button"
                         className={`btn flex-grow-1 rounded-pill py-2 fw-bold small ${mode === 'signup' ? 'bg-white shadow-sm text-pink' : 'text-muted'}`}
                         style={{ color: mode === 'signup' ? 'var(--med-secondary)' : '' }}
                         onClick={() => { setMode('signup'); setError(''); }}
@@ -104,22 +122,22 @@ const Login = ({ onLogin }) => {
                         {mode === 'signup' && (
                             <div className="mb-4">
                                 <label className="smaller fw-800 text-muted mb-2 d-block tracking-widest uppercase">FULL NAME</label>
-                                <input name="name" onChange={handleChange} type="text" className="med-input" placeholder="Dr. John Doe" required />
+                                <input name="name" value={formData.name} onChange={handleChange} type="text" className="med-input" placeholder="Dr. John Doe" required />
                             </div>
                         )}
 
                         <div className="mb-4">
                             <label className="smaller fw-800 text-muted mb-2 d-block tracking-widest uppercase">EMAIL ADDRESS</label>
-                            <input name="email" onChange={handleChange} type="email" className="med-input" placeholder="clinician@hospital.org" required />
+                            <input name="email" value={formData.email} onChange={handleChange} type="email" className="med-input" placeholder="clinician@hospital.org" required />
                         </div>
 
                         <div className="mb-2">
                             <label className="smaller fw-800 text-muted mb-2 d-block tracking-widest uppercase">PASSWORD</label>
-                            <input name="password" onChange={handleChange} type="password" className="med-input" placeholder="••••••••" required />
+                            <input name="password" value={formData.password} onChange={handleChange} type="password" className="med-input" placeholder="••••••••" required />
                         </div>
 
                         {mode === 'signup' && formData.password && (
-                            <div className="mb-5 animate-fade-in text-start">
+                            <div className="mb-4 animate-fade-in text-start">
                                 <div className="d-flex justify-content-between align-items-center mb-1">
                                     <span className="smaller fw-800 opacity-50" style={{ fontSize: '9px' }}>SECURITY ANALYSIS</span>
                                     <span className={`smaller fw-800 uppercase ${passwordStrength === 'strong' ? 'text-success' : 'text-warning'}`} style={{ fontSize: '9px' }}>
@@ -135,7 +153,7 @@ const Login = ({ onLogin }) => {
                             </div>
                         )}
 
-                        <div className="mt-5">
+                        <div className="mt-4 d-grid gap-2">
                             <button
                                 type="submit"
                                 className={`btn-med w-100 py-3 justify-content-center ${mode === 'login' ? 'btn-med-primary' : 'btn-med-secondary'}`}
@@ -144,11 +162,20 @@ const Login = ({ onLogin }) => {
                                 {isLoading ? (
                                     <>
                                         <span className="spinner-border spinner-border-sm" role="status"></span>
-                                        <span className="ms-2">PROCESSING...</span>
+                                        <span className="ms-2">AUTHENTICATING...</span>
                                     </>
                                 ) : (
                                     mode === 'login' ? 'SIGN IN TO DASHBOARD' : 'CREATE ACCOUNT & ENTER'
                                 )}
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={handleDemoAccess}
+                                className="btn-med btn-med-outline w-100 py-2 justify-content-center small"
+                            >
+                                <i className="bi bi-lightning-charge me-1 text-primary"></i>
+                                QUICK DEMO CLINICIAN ACCESS
                             </button>
                         </div>
                     </motion.form>
@@ -157,16 +184,16 @@ const Login = ({ onLogin }) => {
                 <div className="text-center pt-4 border-top mt-5">
                     <div className="d-flex align-items-center justify-content-center gap-2 mb-2">
                         <div className="p-1 rounded-circle bg-success"></div>
-                        <span className="smaller fw-800 text-muted opacity-50" style={{ fontSize: '10px' }}>HIPAA COMPLIANT & SECURE // AES-256</span>
+                        <span className="smaller fw-800 text-muted opacity-50" style={{ fontSize: '10px' }}>SECURE CLINICAL SESSION // RETINACORE</span>
                     </div>
                 </div>
             </motion.div>
 
             {/* Decorative Palette Elements */}
-            <div className="position-absolute bottom-0 start-0 p-5 opacity-20 d-none d-lg-block">
+            <div className="position-absolute bottom-0 start-0 p-5 opacity-20 d-none d-lg-block" style={{ pointerEvents: 'none' }}>
                 <div className="rounded-circle" style={{ width: '300px', height: '300px', background: 'var(--med-primary-soft)', filter: 'blur(80px)' }}></div>
             </div>
-            <div className="position-absolute top-0 end-0 p-5 opacity-20 d-none d-lg-block">
+            <div className="position-absolute top-0 end-0 p-5 opacity-20 d-none d-lg-block" style={{ pointerEvents: 'none' }}>
                 <div className="rounded-circle" style={{ width: '300px', height: '300px', background: 'var(--med-secondary-soft)', filter: 'blur(80px)' }}></div>
             </div>
         </div>
