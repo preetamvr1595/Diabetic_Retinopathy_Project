@@ -34,3 +34,7 @@ uploads/
 results/
 dataset/
 backend/users.json
+backend/*.db
+*.db
+.npm-cache/
+RetinaCore_MCA_Project_Synopsis.docx
