@@ -1,0 +1,138 @@
+{
+  "test_samples": 286,
+  "classes": [
+    "No_DR",
+    "Mild_DR",
+    "Severe_DR"
+  ],
+  "gradcam_layers": {
+    "efficientnet": "top_conv",
+    "densenet": "conv5_block16_concat"
+  },
+  "efficientnet_b0_rgb": {
+    "accuracy": 0.9301,
+    "quadratic_kappa": 0.9349,
+    "macro_auc": 0.9809,
+    "confusion_matrix": [
+      [
+        161,
+        4,
+        0
+      ],
+      [
+        9,
+        67,
+        4
+      ],
+      [
+        0,
+        3,
+        38
+      ]
+    ],
+    "per_class": {
+      "No_DR": {
+        "precision": 0.9471,
+        "recall": 0.9758,
+        "f1": 0.9612,
+        "support": 165
+      },
+      "Mild_DR": {
+        "precision": 0.9054,
+        "recall": 0.8375,
+        "f1": 0.8701,
+        "support": 80
+      },
+      "Severe_DR": {
+        "precision": 0.9048,
+        "recall": 0.9268,
+        "f1": 0.9157,
+        "support": 41
+      }
+    }
+  },
+  "densenet121_rgb": {
+    "accuracy": 0.9196,
+    "quadratic_kappa": 0.9152,
+    "macro_auc": 0.9701,
+    "confusion_matrix": [
+      [
+        158,
+        6,
+        1
+      ],
+      [
+        8,
+        68,
+        4
+      ],
+      [
+        0,
+        4,
+        37
+      ]
+    ],
+    "per_class": {
+      "No_DR": {
+        "precision": 0.9518,
+        "recall": 0.9576,
+        "f1": 0.9547,
+        "support": 165
+      },
+      "Mild_DR": {
+        "precision": 0.8718,
+        "recall": 0.85,
+        "f1": 0.8608,
+        "support": 80
+      },
+      "Severe_DR": {
+        "precision": 0.881,
+        "recall": 0.9024,
+        "f1": 0.8916,
+        "support": 41
+      }
+    }
+  },
+  "ensemble_rgb": {
+    "accuracy": 0.9301,
+    "quadratic_kappa": 0.934,
+    "macro_auc": 0.9792,
+    "confusion_matrix": [
+      [
+        160,
+        5,
+        0
+      ],
+      [
+        8,
+        69,
+        3
+      ],
+      [
+        0,
+        4,
+        37
+      ]
+    ],
+    "per_class": {
+      "No_DR": {
+        "precision": 0.9524,
+        "recall": 0.9697,
+        "f1": 0.961,
+        "support": 165
+      },
+      "Mild_DR": {
+        "precision": 0.8846,
+        "recall": 0.8625,
+        "f1": 0.8734,
+        "support": 80
+      },
+      "Severe_DR": {
+        "precision": 0.925,
+        "recall": 0.9024,
+        "f1": 0.9136,
+        "support": 41
+      }
+    }
+  }
+}
