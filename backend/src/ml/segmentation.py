@@ -98,8 +98,8 @@ def get_model():
             print("LOW_RAM_MODE is active. Skipping heavy AI model loading.")
             return None
 
-        curr_dir = os.path.dirname(os.path.abspath(__file__))
-        model_path = os.path.join(curr_dir, "models", "attention_unet.h5")
+        from src.core.config import MODELS_DIR
+        model_path = os.path.join(MODELS_DIR, "attention_unet.h5")
         
         if not os.path.exists(model_path):
             print(f"Warning: Segmentation model not found at {model_path}")

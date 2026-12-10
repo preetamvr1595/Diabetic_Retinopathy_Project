@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import UploadStep from './components/UploadStep';
-import FilterStep from './components/FilterStep';
-import SegmentationStep from './components/SegmentationStep';
-import DiagnosisStep from './components/DiagnosisStep';
-import ClassificationStep from './components/ClassificationStep';
-import BatchScreening from './components/BatchScreening';
-import ClinicAnalytics from './components/ClinicAnalytics';
-import Chatbot from './components/Chatbot';
-import PrescriptionSection from './components/PrescriptionSection';
-import Login from './components/Login';
-import TopBar from './components/TopBar';
+import UploadStep from './components/pipeline/UploadStep';
+import FilterStep from './components/pipeline/FilterStep';
+import SegmentationStep from './components/pipeline/SegmentationStep';
+import DiagnosisStep from './components/pipeline/DiagnosisStep';
+import ClassificationStep from './components/pipeline/ClassificationStep';
+import BatchScreening from './pages/BatchScreening';
+import ClinicAnalytics from './pages/ClinicAnalytics';
+import Chatbot from './components/chat/Chatbot';
+import PrescriptionSection from './components/report/PrescriptionSection';
+import Login from './pages/Login';
+import TopBar from './layouts/TopBar';
 import api from './api/axiosConfig';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -113,7 +113,11 @@ function App() {
                 return <DiagnosisStep imageId={imageId} onNext={(data) => { updateAnalysis('diagnosis', data); nextStep(); }} />;
             case 5:
                 return <ClassificationStep imageId={imageId} onNext={handleCommitClassification} />;
-            case 6:
+            case 6: {
+                const cls = analysisData.classification;
+                const isDR = cls?.is_diabetic_retinopathy ?? (cls?.label !== 'No_DR');
+                const drBinary = cls?.dr_binary || (isDR ? 'YES' : 'NO');
+                const confPct = ((cls?.confidence || 0) * 100).toFixed(1);
                 return (
                     <div className="animate-fade-in text-center pb-5">
                         <motion.div
@@ -121,12 +125,19 @@ function App() {
                             animate={{ scale: 1, opacity: 1 }}
                             className="med-card p-5 border-0 shadow-lg bg-white mb-4 no-print"
                         >
-                            <div className="mb-4 d-inline-flex p-4 rounded-circle bg-primary bg-opacity-10 text-primary">
-                                <i className="bi bi-file-earmark-medical display-4"></i>
+                            <div className={`mb-3 d-inline-flex p-4 rounded-circle ${isDR ? 'bg-danger bg-opacity-10 text-danger' : 'bg-success bg-opacity-10 text-success'}`}>
+                                <i className={`bi ${isDR ? 'bi-exclamation-octagon-fill' : 'bi-shield-check'} display-4`}></i>
                             </div>
-                            <h1 className="fw-bold h2 mb-2 text-main">CLINICAL ANALYSIS COMPLETE</h1>
-                            <p className="text-muted mb-3 uppercase small fw-bold" style={{ letterSpacing: '2px' }}>
-                                Multi-Model Diagnostic Chain Validated // Secure Clinical Report
+                            <div className="mb-2">
+                                <span className={`badge rounded-pill px-4 py-2 fs-6 ${isDR ? 'bg-danger' : 'bg-success'}`}>
+                                    DIABETIC RETINOPATHY: {drBinary} ({isDR ? 'POSITIVE' : 'NEGATIVE'})
+                                </span>
+                            </div>
+                            <h1 className="fw-bold h2 mb-2 text-main">
+                                {isDR ? `DR DETECTED — ${(cls?.verdict || cls?.label || '').toUpperCase()}` : 'NO DIABETIC RETINOPATHY DETECTED'}
+                            </h1>
+                            <p className="text-muted mb-3 small fw-bold">
+                                Ensemble Confidence: <span className="text-primary">{confPct}%</span> &middot; Consensus: <span>{cls?.consensus || 'Multi-Model'}</span>
                             </p>
                             {analysisData.savedCase && (
                                 <div className="mb-4">
@@ -156,6 +167,7 @@ function App() {
                         <PrescriptionSection analysisData={analysisData} user={user} />
                     </div>
                 );
+            }
             default:
                 return <UploadStep />;
         }

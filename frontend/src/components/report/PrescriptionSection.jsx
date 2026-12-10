@@ -9,6 +9,13 @@ const PrescriptionSection = ({ analysisData, user }) => {
     if (!classification) return null;
 
     const severity = classification?.label || 'No_DR';
+    const isDR = classification?.is_diabetic_retinopathy ?? (severity !== 'No_DR');
+    const drBinary = classification?.dr_binary || (isDR ? 'YES' : 'NO');
+    const drSummary = classification?.dr_binary_summary || (
+        isDR
+            ? `YES — Diabetic Retinopathy Detected (${classification?.verdict || severity.replace(/_/g, ' ')})`
+            : 'NO — No Diabetic Retinopathy Detected (Healthy Retina)'
+    );
     const confidence = Math.round((classification?.confidence || 0) * 100);
     const modelsList = Array.isArray(classification?.models) ? classification.models : [];
     const vesselDensity = segmentation?.metrics?.vessel_density_pct;
@@ -244,6 +251,21 @@ const PrescriptionSection = ({ analysisData, user }) => {
                                 )}
                             </div>
 
+                            {/* Binary YES/NO Diagnostic Verdict Banner */}
+                            <div className={`p-3 rounded-3 mb-4 text-start border ${isDR ? 'bg-danger bg-opacity-10 border-danger' : 'bg-success bg-opacity-10 border-success'}`}>
+                                <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <div>
+                                        <div className="smaller fw-bold text-uppercase text-muted">FINAL SCREENING RESULT (IS DIABETIC RETINOPATHY PRESENT?)</div>
+                                        <div className={`h5 fw-bold mb-0 ${isDR ? 'text-danger' : 'text-success'}`}>
+                                            {drSummary}
+                                        </div>
+                                    </div>
+                                    <span className={`badge rounded-pill px-3 py-2 fs-6 ${isDR ? 'bg-danger' : 'bg-success'}`}>
+                                        DR: {drBinary} ({confidence}%)
+                                    </span>
+                                </div>
+                            </div>
+
                             {/* Patient Demographics Strip */}
                             <div className="row g-2 p-3 bg-light rounded-3 border mb-4 text-start small">
                                 <div className="col-md-4">
@@ -407,7 +429,15 @@ const PrescriptionSection = ({ analysisData, user }) => {
                         style={{ borderTop: '6px solid #e91e63', borderRadius: '12px' }}
                     >
                         <div className="p-5">
-                            <h2 className="fw-bold h4 mb-4 text-main">Patient Guidance &amp; Next Steps</h2>
+                            <h2 className="fw-bold h4 mb-3 text-main">Patient Guidance &amp; Next Steps</h2>
+
+                            {/* Patient-Friendly YES/NO Status Box */}
+                            <div className={`p-3 rounded-3 mb-4 text-start border ${isDR ? 'bg-danger bg-opacity-10 border-danger' : 'bg-success bg-opacity-10 border-success'}`}>
+                                <div className="smaller fw-bold text-uppercase text-muted">YOUR EYE SCREENING RESULT</div>
+                                <div className={`h5 fw-bold mb-0 ${isDR ? 'text-danger' : 'text-success'}`}>
+                                    Diabetic Retinopathy: {drBinary} — {isDR ? (classification?.verdict || severity.replace(/_/g, ' ')) : 'No Signs Detected (Healthy)'} ({confidence}% confidence)
+                                </div>
+                            </div>
 
                             {/* Section 1 */}
                             <div className="mb-4 text-start">

@@ -1,11 +1,12 @@
 import React, { useState, useCallback, useRef } from 'react';
-import api from '../api/axiosConfig';
+import api from '../../api/axiosConfig';
 import { useDropzone } from 'react-dropzone';
 import { motion } from 'framer-motion';
 
 const UploadStep = ({ onUpload, initialPatient }) => {
     const [isUploading, setIsUploading] = useState(false);
     const [error, setError] = useState(null);
+    const [rejectedUpload, setRejectedUpload] = useState(null);
     const [pendingUpload, setPendingUpload] = useState(null);
     const [patient, setPatient] = useState(initialPatient || {
         patient_name: '',
@@ -32,6 +33,7 @@ const UploadStep = ({ onUpload, initialPatient }) => {
 
         setIsUploading(true);
         setError(null);
+        setRejectedUpload(null);
         setPendingUpload(null);
         const formData = new FormData();
         formData.append('image', acceptedFiles[0]);
@@ -46,7 +48,7 @@ const UploadStep = ({ onUpload, initialPatient }) => {
             if (response.data && response.data.id) {
                 const quality = response.data.quality;
                 const patientData = getNormalizedPatient();
-                if (quality && (!quality.is_valid_fundus || (quality.warnings && quality.warnings.length > 0))) {
+                if (quality && quality.warnings && quality.warnings.length > 0) {
                     setPendingUpload({
                         id: response.data.id,
                         quality,
@@ -62,7 +64,16 @@ const UploadStep = ({ onUpload, initialPatient }) => {
             }
         } catch (err) {
             console.error('Upload failed', err);
-            setError(err.response?.data?.error || err.message || "Connection refused by clinical engine");
+            const data = err.response?.data;
+            if (data?.rejected && data?.quality) {
+                setRejectedUpload({
+                    message: data.error || 'Non-retinal or invalid fundus image rejected.',
+                    quality: data.quality,
+                    preview: data.preview_base64
+                });
+            } else {
+                setError(data?.error || err.message || "Connection refused by clinical engine");
+            }
             setIsUploading(false);
         }
     }, [onUpload, patient]);
@@ -72,6 +83,63 @@ const UploadStep = ({ onUpload, initialPatient }) => {
         accept: { 'image/*': [] },
         multiple: false
     });
+
+    if (rejectedUpload) {
+        const { message, quality, preview } = rejectedUpload;
+        return (
+            <div className="d-flex flex-column align-items-center justify-content-center py-5">
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="med-card p-5 w-100 shadow-lg border-0 bg-white"
+                    style={{ maxWidth: '640px', borderRadius: 'var(--radius-lg)', borderTop: '6px solid #dc3545' }}
+                >
+                    <div className="text-center mb-4">
+                        <div className="d-inline-flex p-3 rounded-circle bg-danger bg-opacity-10 text-danger mb-3">
+                            <i className="bi bi-shield-x fs-1"></i>
+                        </div>
+                        <h3 className="fw-bold h4 text-danger mb-1">NON-RETINAL IMAGE BLOCKED</h3>
+                        <p className="text-muted small mb-0">
+                            Quality Score: <strong>{quality?.quality_score ?? 0}/100</strong>
+                            {quality?.fundus_similarity != null && (
+                                <> &middot; Retinal Match: <strong>{(quality.fundus_similarity * 100).toFixed(1)}%</strong></>
+                            )}
+                        </p>
+                    </div>
+
+                    {preview && (
+                        <div className="text-center mb-4">
+                            <img
+                                src={`data:image/jpeg;base64,${preview}`}
+                                alt="Rejected non-retinal input"
+                                className="img-fluid rounded-4 border border-danger shadow-sm"
+                                style={{ maxHeight: '210px', opacity: 0.85 }}
+                            />
+                        </div>
+                    )}
+
+                    <div className="alert alert-danger border-0 bg-danger bg-opacity-10 text-danger small mb-4">
+                        <div className="fw-bold mb-1">{message}</div>
+                        {Array.isArray(quality?.warnings) && quality.warnings.length > 0 && (
+                            <ul className="mb-0 ps-3 mt-1">
+                                {quality.warnings.map((w, idx) => (
+                                    <li key={idx}>{w}</li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+
+                    <button
+                        className="btn-med btn-med-primary w-100 justify-content-center py-3"
+                        onClick={() => setRejectedUpload(null)}
+                    >
+                        <i className="bi bi-arrow-repeat me-2"></i>
+                        UPLOAD A VALID RETINAL FUNDUS IMAGE
+                    </button>
+                </motion.div>
+            </div>
+        );
+    }
 
     if (pendingUpload) {
         const { id, quality, base64, patientData } = pendingUpload;
@@ -89,8 +157,7 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                         </div>
                         <h3 className="fw-bold h4 mb-1">FUNDUS QUALITY CHECK</h3>
                         <p className="text-muted small mb-0">
-                            Quality Score: <strong>{quality.quality_score}/100</strong> &middot;{' '}
-                            {quality.is_valid_fundus ? 'Valid fundus with minor warnings' : 'May not be a clear retinal fundus image'}
+                            Quality Score: <strong>{quality.quality_score}/100</strong> &middot; Valid fundus with minor warnings
                         </p>
                     </div>
 
@@ -125,7 +192,7 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                             className="btn-med btn-med-primary flex-grow-1 justify-content-center"
                             onClick={() => onUpload(id, quality, patientData)}
                         >
-                            PROCEED ANYWAY
+                            PROCEED TO ANALYSIS
                             <i className="bi bi-chevron-right"></i>
                         </button>
                     </div>
@@ -221,13 +288,13 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                     <p className="fw-bold text-main mb-1">
                         {isDragActive ? 'Drop your image here' : 'Drop retinal image or click to browse'}
                     </p>
-                    <p className="text-muted small">Supported formats: JPG, PNG (max 32MB) &middot; Automated fundus quality gate</p>
+                    <p className="text-muted small">Only retinal fundus scans accepted &middot; Non-retinal/paper photos blocked automatically</p>
                 </div>
 
                 <div className="d-flex align-items-center justify-content-center gap-4 mb-4">
                     <div className="d-flex align-items-center gap-2">
                         <i className="bi bi-shield-check text-success"></i>
-                        <span className="smaller fw-bold text-muted" style={{ fontSize: '10px' }}>QUALITY VALIDATED</span>
+                        <span className="smaller fw-bold text-muted" style={{ fontSize: '10px' }}>RETINAL GATEKEEPER</span>
                     </div>
                     <div className="d-flex align-items-center gap-2">
                         <i className="bi bi-cpu text-primary"></i>
@@ -243,7 +310,7 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                     {isUploading ? (
                         <>
                             <span className="spinner-border spinner-border-sm" role="status"></span>
-                            <span className="ms-2">VALIDATING &amp; UPLOADING...</span>
+                            <span className="ms-2">VERIFYING RETINAL FUNDUS...</span>
                         </>
                     ) : (
                         <>

@@ -192,11 +192,13 @@ const BatchScreening = ({ user }) => {
                                             ) : 'Error'}
                                         </td>
                                         <td className="small fw-bold">
-                                            {r.status === 'error' ? (
+                                            {r.status === 'rejected' ? (
+                                                <span className="text-warning">REJECTED: {r.error}</span>
+                                            ) : r.status === 'error' ? (
                                                 <span className="text-danger">{r.error}</span>
                                             ) : (
                                                 <span className={r.label === 'No_DR' ? 'text-success' : 'text-danger'}>
-                                                    {r.verdict}
+                                                    {r.dr_binary ? `${r.dr_binary} — ` : ''}{r.verdict}
                                                 </span>
                                             )}
                                         </td>

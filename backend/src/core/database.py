@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 
+from src.core.config import DB_PATH, LEGACY_USERS_JSON
+
 db = SQLAlchemy()
 
 
@@ -15,8 +17,8 @@ def _normalize_database_url(url):
     return url
 
 
-def init_db(app, base_dir):
-    default_sqlite = f"sqlite:///{os.path.join(base_dir, 'retinacore.db')}"
+def init_db(app, base_dir=None):
+    default_sqlite = f"sqlite:///{DB_PATH}"
     db_url = _normalize_database_url(os.environ.get("DATABASE_URL")) or default_sqlite
     app.config["SQLALCHEMY_DATABASE_URI"] = db_url
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -24,7 +26,7 @@ def init_db(app, base_dir):
 
     with app.app_context():
         db.create_all()
-        _migrate_legacy_users(os.path.join(base_dir, "users.json"))
+        _migrate_legacy_users(LEGACY_USERS_JSON)
 
 
 def _migrate_legacy_users(users_json_path):

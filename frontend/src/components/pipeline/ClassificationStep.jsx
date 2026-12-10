@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import api from '../api/axiosConfig';
+import api from '../../api/axiosConfig';
 
 const ClassificationStep = ({ imageId, onNext = () => { } }) => {
     const [result, setResult] = useState(null);

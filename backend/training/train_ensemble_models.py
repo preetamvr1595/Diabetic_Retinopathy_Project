@@ -1,4 +1,7 @@
+import sys
 import os
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
 import json
 import time
 import numpy as np
@@ -7,16 +10,12 @@ from sklearn.model_selection import train_test_split
 from sklearn.utils.class_weight import compute_class_weight
 from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score, cohen_kappa_score
 
-from preprocessing import preprocess_fundus_rgb
+from src.core.config import DATASET_DIR, MODELS_DIR
+from src.ml.preprocessing import preprocess_fundus_rgb
 
 SEED = 42
 tf.random.set_seed(SEED)
 np.random.seed(SEED)
-
-CURR_DIR = os.path.dirname(os.path.abspath(__file__))
-ROOT_DIR = os.path.dirname(CURR_DIR)
-DATASET_DIR = os.path.join(ROOT_DIR, "dataset")
-MODELS_DIR = os.path.join(CURR_DIR, "models")
 os.makedirs(MODELS_DIR, exist_ok=True)
 
 CLASSES = ["No_DR", "Mild_DR", "Severe_DR"]

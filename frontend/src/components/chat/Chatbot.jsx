@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import api from '../api/axiosConfig';
-import avatarImg from '../assets/chatbot_avatar.png';
+import api from '../../api/axiosConfig';
+import avatarImg from '../../assets/chatbot_avatar.png';
 
 const Chatbot = ({ initialOpen = false, analysisData = {} }) => {
     const [isOpen, setIsOpen] = useState(initialOpen);

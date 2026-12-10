@@ -1,24 +1,29 @@
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import os
+import sys
 import cv2
 import base64
 import uuid
 import json
 from sqlalchemy import func
-from filters import apply_all_filters
-from segmentation import segment_image_detailed, get_model as get_seg_model
-from classification import classify_image_detailed, get_models_status
-from fundus_validator import validate_fundus_image
-from database import db, init_db, User, PatientCase
-from chat_service import generate_chat_reply
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
+from src.core.config import UPLOAD_FOLDER
+from src.core.database import db, init_db, User, PatientCase
+from src.services.chat_service import generate_chat_reply
+from src.ml.filters import apply_all_filters
+from src.ml.segmentation import segment_image_detailed, get_model as get_seg_model
+from src.ml.classification import classify_image_detailed, get_models_status
+from src.ml.fundus_validator import validate_fundus_image
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for React frontend
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024  # 64MB limit for single & batch uploads
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 init_db(app, BASE_DIR)
@@ -86,6 +91,15 @@ def encode_cv2_image(img_array):
     return base64.b64encode(buffer).decode("utf-8")
 
 
+def _guard_valid_fundus(filepath):
+    """Ensure uploaded image passes retinal fundus validation before entering any round."""
+    quality = validate_fundus_image(filepath)
+    if not quality["is_readable"] or not quality["is_valid_fundus"]:
+        msg = quality.get("rejection_reason") or "Uploaded image is not a valid retinal fundus photograph."
+        return quality, (jsonify({"error": msg, "quality": quality, "rejected": True}), 422)
+    return quality, None
+
+
 @app.route("/api/upload", methods=["POST"])
 def upload_image():
     if "image" not in request.files:
@@ -100,12 +114,20 @@ def upload_image():
     file.save(filepath)
 
     quality = validate_fundus_image(filepath)
-    if not quality["is_readable"]:
+    if not quality["is_readable"] or not quality["is_valid_fundus"]:
+        preview_b64 = encode_image(filepath) if quality["is_readable"] else None
         try:
             os.remove(filepath)
         except OSError:
             pass
-        return jsonify({"error": "Uploaded file is not a readable image", "quality": quality}), 400
+        reason = quality.get("rejection_reason") or "Uploaded image is not a valid retinal fundus photograph."
+        status_code = 400 if not quality["is_readable"] else 422
+        return jsonify({
+            "error": reason,
+            "rejected": True,
+            "quality": quality,
+            "preview_base64": preview_b64,
+        }), status_code
 
     return jsonify({
         "message": "Image uploaded successfully",
@@ -121,6 +143,10 @@ def get_filters(image_id):
     filepath = os.path.join(UPLOAD_FOLDER, image_id)
     if not os.path.exists(filepath):
         return jsonify({"error": "Image not found"}), 404
+
+    _, reject_resp = _guard_valid_fundus(filepath)
+    if reject_resp is not None:
+        return reject_resp
 
     try:
         results = apply_all_filters(filepath)
@@ -144,6 +170,10 @@ def get_segmentation(image_id):
     if not os.path.exists(filepath):
         return jsonify({"error": "Image not found"}), 404
 
+    _, reject_resp = _guard_valid_fundus(filepath)
+    if reject_resp is not None:
+        return reject_resp
+
     try:
         seg_res = segment_image_detailed(filepath)
         if seg_res is None:
@@ -165,11 +195,18 @@ def get_classification(image_id):
     if not os.path.exists(filepath):
         return jsonify({"error": "Image not found"}), 404
 
+    _, reject_resp = _guard_valid_fundus(filepath)
+    if reject_resp is not None:
+        return reject_resp
+
     try:
         res = classify_image_detailed(filepath, include_gradcam=True)
         return jsonify({
             "label": res["label"],
             "verdict": res["verdict"],
+            "is_diabetic_retinopathy": res["is_diabetic_retinopathy"],
+            "dr_binary": res["dr_binary"],
+            "dr_binary_summary": res["dr_binary_summary"],
             "confidence": float(res["confidence"]),
             "consensus": res["consensus"],
             "probabilities": res["probabilities"],
@@ -189,12 +226,18 @@ def get_diagnosis(image_id):
     if not os.path.exists(filepath):
         return jsonify({"error": "Image not found"}), 404
 
+    quality, reject_resp = _guard_valid_fundus(filepath)
+    if reject_resp is not None:
+        return reject_resp
+
     try:
         res = classify_image_detailed(filepath, include_gradcam=True)
-        quality = validate_fundus_image(filepath)
         return jsonify({
             "verdict": res["verdict"],
             "label": res["label"],
+            "is_diabetic_retinopathy": res["is_diabetic_retinopathy"],
+            "dr_binary": res["dr_binary"],
+            "dr_binary_summary": res["dr_binary_summary"],
             "confidence": float(res["confidence"]),
             "consensus": res["consensus"],
             "probabilities": res["probabilities"],
@@ -233,15 +276,19 @@ def batch_screen():
         file.save(filepath)
 
         quality = validate_fundus_image(filepath)
-        if not quality["is_readable"]:
+        if not quality["is_readable"] or not quality["is_valid_fundus"]:
             try:
                 os.remove(filepath)
             except OSError:
                 pass
             results.append({
                 "filename": file.filename,
-                "status": "error",
-                "error": "Unreadable image file",
+                "status": "rejected",
+                "is_valid_fundus": False,
+                "quality_score": quality["quality_score"],
+                "fundus_similarity": quality.get("fundus_similarity"),
+                "warnings": quality["warnings"],
+                "error": quality.get("rejection_reason") or "Not a valid retinal fundus image",
             })
             continue
 
@@ -275,10 +322,14 @@ def batch_screen():
             "case_code": case_code,
             "status": "completed",
             "quality_score": quality["quality_score"],
+            "fundus_similarity": quality.get("fundus_similarity"),
             "is_valid_fundus": quality["is_valid_fundus"],
             "warnings": quality["warnings"],
             "label": label,
             "verdict": cls_res["verdict"],
+            "is_diabetic_retinopathy": cls_res["is_diabetic_retinopathy"],
+            "dr_binary": cls_res["dr_binary"],
+            "dr_binary_summary": cls_res["dr_binary_summary"],
             "confidence": float(cls_res["confidence"]),
             "consensus": cls_res["consensus"],
             "models": cls_res["models"],

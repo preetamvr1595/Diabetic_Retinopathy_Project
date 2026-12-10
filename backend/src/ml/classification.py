@@ -6,12 +6,10 @@ import cv2
 import numpy as np
 import tensorflow as tf
 
-from preprocessing import preprocess_fundus_rgb
+from src.core.config import MODELS_DIR
+from src.ml.preprocessing import preprocess_fundus_rgb
 
 CLASSES = ["No_DR", "Mild_DR", "Severe_DR"]
-
-CURR_DIR = os.path.dirname(os.path.abspath(__file__))
-MODELS_DIR = os.path.join(CURR_DIR, "models")
 
 _models_lock = threading.Lock()
 _loaded_models = None
@@ -222,6 +220,9 @@ def classify_image_detailed(image_path, include_gradcam=True):
         return {
             "label": "Unknown",
             "verdict": "Unreadable Image",
+            "is_diabetic_retinopathy": False,
+            "dr_binary": "UNKNOWN",
+            "dr_binary_summary": "Unable to evaluate unreadable image",
             "confidence": 0.0,
             "consensus": "None",
             "probabilities": {c: 0.0 for c in CLASSES},
@@ -233,9 +234,18 @@ def classify_image_detailed(image_path, include_gradcam=True):
     models = get_models()
     if not models:
         label, conf = classify_image_heuristic(gray_img)
+        is_dr = bool(label != "No_DR")
+        verdict = "No DR Detected" if not is_dr else label.replace("_", " ")
         return {
             "label": label,
-            "verdict": "No DR Detected" if label == "No_DR" else label.replace("_", " "),
+            "verdict": verdict,
+            "is_diabetic_retinopathy": is_dr,
+            "dr_binary": "NO" if not is_dr else "YES",
+            "dr_binary_summary": (
+                "NO — No Diabetic Retinopathy Detected (Healthy Retina)"
+                if not is_dr
+                else f"YES — Diabetic Retinopathy Detected ({verdict})"
+            ),
             "confidence": float(conf),
             "consensus": "Heuristic Fallback",
             "probabilities": {c: 0.0 for c in CLASSES},
@@ -300,7 +310,14 @@ def classify_image_detailed(image_path, include_gradcam=True):
                     break
 
     label, final_conf = _map_probs_to_clinical_stage(ensemble_probs)
-    verdict = "No DR Detected" if label == "No_DR" else label.replace("_", " ")
+    is_dr = bool(label != "No_DR")
+    verdict = "No DR Detected" if not is_dr else label.replace("_", " ")
+    dr_binary = "NO" if not is_dr else "YES"
+    dr_binary_summary = (
+        "NO — No Diabetic Retinopathy Detected (Healthy Retina)"
+        if not is_dr
+        else f"YES — Diabetic Retinopathy Detected ({verdict})"
+    )
 
     votes = [m["predicted_class"] for m in per_model_results]
     unique_votes = set(votes)
@@ -314,6 +331,9 @@ def classify_image_detailed(image_path, include_gradcam=True):
     return {
         "label": label,
         "verdict": verdict,
+        "is_diabetic_retinopathy": is_dr,
+        "dr_binary": dr_binary,
+        "dr_binary_summary": dr_binary_summary,
         "confidence": round(float(final_conf), 4),
         "consensus": consensus,
         "probabilities": {CLASSES[i]: round(float(ensemble_probs[i]), 4) for i in range(len(CLASSES))},
