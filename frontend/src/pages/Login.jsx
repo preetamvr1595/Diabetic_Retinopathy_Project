@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../api/axiosConfig';
 
-const Login = ({ onLogin }) => {
-    const [mode, setMode] = useState('login'); // 'login' or 'signup'
+const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
+    const [mode, setMode] = useState(initialMode); // 'login' or 'signup'
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const [formData, setFormData] = useState({
@@ -77,6 +77,17 @@ const Login = ({ onLogin }) => {
                 style={{ maxWidth: '480px', borderRadius: 'var(--radius-lg)' }}
             >
                 {/* Brand Header */}
+                {onBackToHome && (
+                    <div className="text-start mb-3">
+                        <button
+                            type="button"
+                            onClick={onBackToHome}
+                            className="btn btn-sm btn-link text-decoration-none p-0 text-muted fw-bold"
+                        >
+                            &larr; Back to Home
+                        </button>
+                    </div>
+                )}
                 <div className="text-center mb-5">
                     <div className="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 mb-3">
                         <i className="bi bi-activity fs-1 text-primary"></i>
