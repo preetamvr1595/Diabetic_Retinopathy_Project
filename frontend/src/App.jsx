@@ -8,6 +8,7 @@ import BatchScreening from './pages/BatchScreening';
 import ClinicAnalytics from './pages/ClinicAnalytics';
 import Chatbot from './components/chat/Chatbot';
 import PrescriptionSection from './components/report/PrescriptionSection';
+import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import TopBar from './layouts/TopBar';
 import api from './api/axiosConfig';
@@ -15,6 +16,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 function App() {
     const [user, setUser] = useState(null);
+    const [authView, setAuthView] = useState('landing'); // 'landing' | 'login' | 'signup'
     const isAuthenticated = !!user;
     const [activeTab, setActiveTab] = useState('scan'); // 'scan' | 'batch' | 'analytics'
     const [step, setStep] = useState(1);
@@ -83,8 +85,30 @@ function App() {
         }
     };
 
+    const handleDemoLogin = () => {
+        setUser({
+            email: 'demo@retinacore.clinical',
+            name: 'Demo Clinician',
+            authenticatedAt: new Date().toISOString()
+        });
+    };
+
     if (!isAuthenticated) {
-        return <Login onLogin={(userData) => setUser(userData)} />;
+        if (authView === 'landing') {
+            return (
+                <LandingPage
+                    onNavigateAuth={(mode) => setAuthView(mode)}
+                    onDemoLogin={handleDemoLogin}
+                />
+            );
+        }
+        return (
+            <Login
+                initialMode={authView === 'signup' ? 'signup' : 'login'}
+                onLogin={(userData) => setUser(userData)}
+                onBackToHome={() => setAuthView('landing')}
+            />
+        );
     }
 
     const renderStep = () => {
@@ -185,7 +209,7 @@ function App() {
                 currentStep={step}
                 activeTab={activeTab}
                 onChangeTab={setActiveTab}
-                onLogout={() => setUser(null)}
+                onLogout={() => { setUser(null); setAuthView('landing'); }}
                 onNavigate={(s) => { setActiveTab('scan'); setStepManually(s); }}
                 user={user}
             />
