@@ -95,7 +95,7 @@ const SegmentationStep = ({ imageId, onNext = () => { } }) => {
                             <span className="small fw-bold text-muted">SOURCE FUNDUS</span>
                             <span className="med-badge badge-orange">ORIGINAL</span>
                         </div>
-                        <div className="position-relative overflow-hidden rounded-4" style={{ minHeight: '280px', border: '1.5px solid #cbd5e1', background: '#061331' }}>
+                        <div className="position-relative overflow-hidden rounded-4" style={{ minHeight: '280px', border: '2px solid #0f172a', background: '#061331' }}>
                             {data?.original ? (
                                 <img src={`data:image/jpeg;base64,${data.original}`} className="img-fluid w-100" alt="Original" />
                             ) : (
@@ -113,7 +113,7 @@ const SegmentationStep = ({ imageId, onNext = () => { } }) => {
                             </span>
                             <span className="med-badge badge-blue">{engineName.toUpperCase()}</span>
                         </div>
-                        <div className="position-relative overflow-hidden rounded-4" style={{ minHeight: '280px', border: '1.5px solid #bfdbfe', background: '#061331' }}>
+                        <div className="position-relative overflow-hidden rounded-4" style={{ minHeight: '280px', border: '2px solid #0f172a', background: '#061331' }}>
                             {data?.mask ? (
                                 <img
                                     src={`data:image/jpeg;base64,${showOverlay && data?.overlay ? data.overlay : data.mask}`}

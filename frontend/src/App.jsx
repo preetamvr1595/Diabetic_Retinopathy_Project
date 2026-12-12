@@ -148,6 +148,7 @@ function App() {
                         <motion.div
                             initial={{ scale: 0.94, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
+                            whileHover={{ x: -2, y: -2 }}
                             className="med-card p-5 mb-4 no-print"
                             style={{ background: isDR ? '#fff7f5' : '#f4fdf8' }}
                         >
@@ -156,7 +157,8 @@ function App() {
                                 style={{
                                     background: isDR ? '#fee2e2' : '#dcfce7',
                                     color: isDR ? '#dc2626' : '#059669',
-                                    border: isDR ? '1.5px solid #fecaca' : '1.5px solid #bbf7d0'
+                                    border: '2px solid #0f172a',
+                                    boxShadow: '3px 3px 0 #0f172a'
                                 }}
                             >
                                 <i className={`bi ${isDR ? 'bi-exclamation-octagon-fill' : 'bi-shield-check'} display-4`}></i>
@@ -167,7 +169,7 @@ function App() {
                                     style={{
                                         fontSize: '0.85rem',
                                         background: isDR ? '#fee2e2' : '#dcfce7',
-                                        borderColor: isDR ? '#fca5a5' : '#86efac',
+                                        borderColor: '#0f172a',
                                         color: isDR ? '#b91c1c' : '#065f46'
                                     }}
                                 >

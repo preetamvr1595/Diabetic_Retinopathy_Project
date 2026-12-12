@@ -145,7 +145,7 @@ const ClinicAnalytics = () => {
                                         <span className="fw-bold text-main">{stage.replace(/_/g, ' ')}</span>
                                         <span className="text-muted fw-semibold">{count} ({pct}%)</span>
                                     </div>
-                                    <div className="rounded-pill overflow-hidden" style={{ height: '10px', background: '#eff6ff', border: '1px solid #bfdbfe' }}>
+                                    <div className="rounded-pill overflow-hidden" style={{ height: '10px', background: '#eff6ff', border: '1px solid #0f172a' }}>
                                         <div className="h-100 bg-primary rounded-pill" style={{ width: `${pct}%` }}></div>
                                     </div>
                                 </div>
@@ -177,7 +177,7 @@ const ClinicAnalytics = () => {
                                     src={`data:image/jpeg;base64,${selectedCase.image_base64}`}
                                     alt="Fundus"
                                     className="img-fluid rounded-3"
-                                    style={{ maxHeight: '160px', border: '1.5px solid #cbd5e1' }}
+                                    style={{ maxHeight: '160px', border: '2px solid #0f172a' }}
                                 />
                             </div>
                         )}
@@ -187,7 +187,7 @@ const ClinicAnalytics = () => {
                                     src={`data:image/jpeg;base64,${selectedCase.overlay_base64}`}
                                     alt="Vessel Overlay"
                                     className="img-fluid rounded-3"
-                                    style={{ maxHeight: '160px', border: '1.5px solid #cbd5e1' }}
+                                    style={{ maxHeight: '160px', border: '2px solid #0f172a' }}
                                 />
                             </div>
                         )}
@@ -277,15 +277,15 @@ const ClinicAnalytics = () => {
                                         </td>
                                         <td className="text-end">
                                             <button
-                                                className="btn btn-sm rounded-pill px-3 fw-bold me-2"
-                                                style={{ background: '#eff6ff', color: '#0041ca', border: '1px solid #bfdbfe' }}
+                                                className="btn btn-sm rounded-pill px-3 fw-bold me-2 rc-btn-pill-3d"
+                                                style={{ background: '#eff6ff', color: '#0041ca' }}
                                                 onClick={() => openCaseDetail(c.id)}
                                             >
                                                 View
                                             </button>
                                             <button
-                                                className="btn btn-sm rounded-pill px-3 fw-bold"
-                                                style={{ background: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca' }}
+                                                className="btn btn-sm rounded-pill px-3 fw-bold rc-btn-pill-3d"
+                                                style={{ background: '#fef2f2', color: '#b91c1c' }}
                                                 onClick={() => handleDelete(c.id)}
                                             >
                                                 Delete

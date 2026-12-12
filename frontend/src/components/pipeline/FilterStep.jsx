@@ -84,7 +84,7 @@ const FilterStep = ({ imageId, onNext }) => {
                     <div className="med-card p-0 overflow-hidden">
                         <div className="row g-0">
                             {/* Study Selection Panel */}
-                            <div className="col-md-4 col-lg-3 p-4" style={{ background: '#f4f8ff', borderRight: '1px solid #cbd5e1' }}>
+                            <div className="col-md-4 col-lg-3 p-4" style={{ background: '#f4f8ff', borderRight: '2px solid #0f172a' }}>
                                 <h6 className="small fw-bold text-muted mb-3 text-uppercase" style={{ letterSpacing: '0.1em' }}>
                                     Algorithm Selection
                                 </h6>
@@ -99,8 +99,9 @@ const FilterStep = ({ imageId, onNext }) => {
                                                 style={{
                                                     cursor: 'pointer',
                                                     background: isOn ? '#e0ecff' : '#ffffff',
-                                                    border: isOn ? '1.5px solid #0041ca' : '1px solid #cbd5e1',
-                                                    boxShadow: isOn ? '0 4px 12px rgba(0, 65, 202, 0.14)' : 'none'
+                                                    border: isOn ? '2px solid #0f172a' : '1.5px solid #94a3b8',
+                                                    boxShadow: isOn ? '3px 3px 0 #0f172a' : 'none',
+                                                    transform: isOn ? 'translate(-1px, -1px)' : 'none'
                                                 }}
                                             >
                                                 <div className="d-flex justify-content-between align-items-center mb-1">
@@ -131,7 +132,7 @@ const FilterStep = ({ imageId, onNext }) => {
                                     <img
                                         src={`data:image/jpeg;base64,${activeFilter?.image}`}
                                         className="img-fluid rounded-4"
-                                        style={{ width: '100%', height: 'auto', background: '#061331', border: '1.5px solid #cbd5e1' }}
+                                        style={{ width: '100%', height: 'auto', background: '#061331', border: '2px solid #0f172a' }}
                                         alt="Enhanced View"
                                     />
                                     <div className="mt-3 d-flex justify-content-between align-items-center px-1">
@@ -169,7 +170,7 @@ const FilterStep = ({ imageId, onNext }) => {
                                     <td className="py-3 fw-bold small text-main">{f?.name?.replace(/_/g, ' ')}</td>
                                     <td className="text-center py-3">
                                         <div className="d-flex align-items-center justify-content-center gap-3">
-                                            <div className="flex-grow-1 rounded-pill overflow-hidden" style={{ maxWidth: '100px', height: '8px', background: '#e2e8f0', border: '1px solid #cbd5e1' }}>
+                                            <div className="flex-grow-1 rounded-pill overflow-hidden" style={{ maxWidth: '100px', height: '8px', background: '#e2e8f0', border: '1px solid #0f172a' }}>
                                                 <div className="h-100 bg-primary" style={{ width: `${(f?.metrics?.SSIM || 0) * 100}%` }}></div>
                                             </div>
                                             <span className="small fw-bold text-main">{f?.metrics?.SSIM?.toFixed(4)}</span>

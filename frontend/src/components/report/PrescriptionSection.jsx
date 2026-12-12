@@ -492,7 +492,7 @@ const PrescriptionSection = ({ analysisData, user }) => {
                             </div>
 
                             {/* Disclaimer */}
-                            <div className="mt-4 p-3 rounded-3 text-start" style={{ border: '1px solid #cbd5e1', backgroundColor: '#f4f8ff' }}>
+                            <div className="mt-4 p-3 rounded-3 text-start" style={{ border: '1.5px solid #0f172a', backgroundColor: '#f4f8ff' }}>
                                 <h6 className="fw-bold small mb-1 text-uppercase" style={{ color: '#059669' }}>Patient Disclaimer</h6>
                                 <p className="mb-0 text-muted" style={{ fontSize: '0.75rem', lineHeight: '1.5' }}>
                                     This information is for educational purposes only and is intended to support your conversation with your doctor. It is not a final diagnosis or a substitute for professional medical advice.

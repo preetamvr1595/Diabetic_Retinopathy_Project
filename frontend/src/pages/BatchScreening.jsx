@@ -85,7 +85,7 @@ const BatchScreening = ({ user }) => {
 
             <div className="med-card p-4 mb-4">
                 {error && (
-                    <div className="p-3 rounded-3 small fw-bold mb-3" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c' }}>
+                    <div className="p-3 rounded-3 small fw-bold mb-3" style={{ background: '#fef2f2', border: '1.5px solid #0f172a', color: '#b91c1c' }}>
                         {error}
                     </div>
                 )}
@@ -138,10 +138,10 @@ const BatchScreening = ({ user }) => {
 
                 <div
                     {...getRootProps()}
-                    className="p-4 rounded-4 text-center transition-all"
+                    className="p-4 rounded-4 text-center rc-dropzone-tactile"
                     style={{
                         cursor: 'pointer',
-                        border: isDragActive ? '2px dashed #0041ca' : '2px dashed #93c5fd',
+                        border: isDragActive ? '2px dashed #0041ca' : '2px dashed #0f172a',
                         background: isDragActive ? '#e0ecff' : '#f8fbff'
                     }}
                 >
@@ -158,7 +158,7 @@ const BatchScreening = ({ user }) => {
                 <div className="med-card p-4">
                     <div className="row g-3 mb-4">
                         <div className="col-md-3">
-                            <div className="p-3 rounded-4 text-center" style={{ background: '#eff6ff', border: '1px solid #bfdbfe' }}>
+                            <div className="p-3 rounded-4 text-center" style={{ background: '#eff6ff', border: '1.5px solid #0f172a' }}>
                                 <div className="h2 fw-bold text-primary mb-0">{batchResult.total_processed}</div>
                                 <div className="small fw-bold text-muted" style={{ fontSize: '11px' }}>TOTAL SCREENED</div>
                             </div>
@@ -167,7 +167,7 @@ const BatchScreening = ({ user }) => {
                             const tints = ['#ecfdf5', '#fff7ed', '#f5f3ff', '#eff6ff', '#f1f5f9'];
                             return (
                                 <div key={stage} className="col-md-3">
-                                    <div className="p-3 rounded-4 text-center" style={{ background: tints[idx % tints.length], border: '1px solid #cbd5e1' }}>
+                                    <div className="p-3 rounded-4 text-center" style={{ background: tints[idx % tints.length], border: '1.5px solid #0f172a' }}>
                                         <div className="h2 fw-bold text-main mb-0">{count}</div>
                                         <div className="small fw-bold text-muted" style={{ fontSize: '11px' }}>{stage.replace(/_/g, ' ').toUpperCase()}</div>
                                     </div>

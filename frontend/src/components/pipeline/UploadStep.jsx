@@ -91,13 +91,14 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                 <motion.div
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
+                    whileHover={{ x: -2, y: -2 }}
                     className="med-card p-4 p-sm-5 w-100 bg-white"
-                    style={{ maxWidth: '640px', borderTop: '6px solid #dc2626' }}
+                    style={{ maxWidth: '640px', borderTop: '8px solid #dc2626' }}
                 >
                     <div className="text-center mb-4">
                         <div
                             className="d-inline-flex p-3 rounded-circle mb-3"
-                            style={{ background: '#fee2e2', color: '#dc2626', border: '1px solid #fecaca' }}
+                            style={{ background: '#fee2e2', color: '#dc2626', border: '2px solid #0f172a', boxShadow: '3px 3px 0 #0f172a' }}
                         >
                             <i className="bi bi-shield-x fs-1"></i>
                         </div>
@@ -116,12 +117,12 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                                 src={`data:image/jpeg;base64,${preview}`}
                                 alt="Rejected non-retinal input"
                                 className="img-fluid rounded-4"
-                                style={{ maxHeight: '210px', opacity: 0.92, border: '1.5px solid #fca5a5' }}
+                                style={{ maxHeight: '210px', opacity: 0.92, border: '2px solid #0f172a' }}
                             />
                         </div>
                     )}
 
-                    <div className="p-3 rounded-3 small mb-4" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b' }}>
+                    <div className="p-3 rounded-3 small mb-4" style={{ background: '#fef2f2', border: '1.5px solid #0f172a', color: '#991b1b' }}>
                         <div className="fw-bold mb-1">{message}</div>
                         {Array.isArray(quality?.warnings) && quality.warnings.length > 0 && (
                             <ul className="mb-0 ps-3 mt-1">
@@ -151,13 +152,14 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                 <motion.div
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
+                    whileHover={{ x: -2, y: -2 }}
                     className="med-card p-4 p-sm-5 w-100 bg-white"
                     style={{ maxWidth: '640px' }}
                 >
                     <div className="text-center mb-4">
                         <div
                             className="d-inline-flex p-3 rounded-circle mb-3"
-                            style={{ background: '#ffedd5', color: '#c2410c', border: '1px solid #fed7aa' }}
+                            style={{ background: '#ffedd5', color: '#c2410c', border: '2px solid #0f172a', boxShadow: '3px 3px 0 #0f172a' }}
                         >
                             <i className="bi bi-exclamation-triangle-fill fs-2"></i>
                         </div>
@@ -173,12 +175,12 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                                 src={`data:image/jpeg;base64,${base64}`}
                                 alt="Uploaded preview"
                                 className="img-fluid rounded-4"
-                                style={{ maxHeight: '220px', border: '1.5px solid #cbd5e1' }}
+                                style={{ maxHeight: '220px', border: '2px solid #0f172a' }}
                             />
                         </div>
                     )}
 
-                    <div className="p-3 rounded-3 small mb-4" style={{ background: '#f8fafc', border: '1px solid #cbd5e1', color: '#0f172a' }}>
+                    <div className="p-3 rounded-3 small mb-4" style={{ background: '#f4f8ff', border: '1.5px solid #0f172a', color: '#0f172a' }}>
                         <ul className="mb-0 ps-3">
                             {quality.warnings.map((w, idx) => (
                                 <li key={idx}>{w}</li>
@@ -212,19 +214,20 @@ const UploadStep = ({ onUpload, initialPatient }) => {
             <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
+                whileHover={{ x: -2, y: -2 }}
                 className="med-card p-4 p-sm-5 w-100 text-center"
                 style={{ maxWidth: '720px' }}
             >
                 <div className="mb-4">
                     {error && (
-                        <div className="p-3 rounded-3 small mb-4 fw-bold" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c' }}>
+                        <div className="p-3 rounded-3 small mb-4 fw-bold" style={{ background: '#fef2f2', border: '1.5px solid #0f172a', color: '#b91c1c' }}>
                             <i className="bi bi-exclamation-triangle me-2"></i>
                             {error.toUpperCase()}
                         </div>
                     )}
                     <div
                         className="d-inline-flex p-3 rounded-circle mb-3"
-                        style={{ background: '#e0ecff', color: '#0041ca', border: '1px solid #bfdbfe' }}
+                        style={{ background: '#e0ecff', color: '#0041ca', border: '2px solid #0f172a', boxShadow: '3px 3px 0 #0f172a' }}
                     >
                         <i className="bi bi-cloud-arrow-up fs-2"></i>
                     </div>
@@ -233,7 +236,7 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                 </div>
 
                 {/* Patient Intake Fields */}
-                <div className="rounded-4 p-3 mb-4 text-start" style={{ background: '#f4f8ff', border: '1px solid #cbd5e1' }}>
+                <div className="rounded-4 p-3 mb-4 text-start" style={{ background: '#f4f8ff', border: '1.5px solid #0f172a' }}>
                     <div className="fw-bold text-muted mb-2 text-uppercase" style={{ fontSize: '11px', letterSpacing: '0.1em' }}>
                         Patient &amp; Laterality Intake (Optional)
                     </div>
@@ -288,11 +291,11 @@ const UploadStep = ({ onUpload, initialPatient }) => {
 
                 <div
                     {...getRootProps()}
-                    className="p-5 mb-4 rounded-4 transition-all d-flex flex-column align-items-center justify-content-center"
+                    className="p-5 mb-4 rounded-4 rc-dropzone-tactile d-flex flex-column align-items-center justify-content-center"
                     style={{
                         cursor: 'pointer',
                         minHeight: '205px',
-                        border: isDragActive ? '2px dashed #0041ca' : '2px dashed #93c5fd',
+                        border: isDragActive ? '2px dashed #0041ca' : '2px dashed #0f172a',
                         background: isDragActive ? '#e0ecff' : '#f8fbff'
                     }}
                 >

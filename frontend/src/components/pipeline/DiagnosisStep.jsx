@@ -86,7 +86,8 @@ const DiagnosisStep = ({ imageId, onNext }) => {
                                 style={{
                                     background: isHealthy ? '#dcfce7' : '#ffedd5',
                                     color: isHealthy ? '#059669' : '#c2410c',
-                                    border: isHealthy ? '1.5px solid #bbf7d0' : '1.5px solid #fed7aa'
+                                    border: '2px solid #0f172a',
+                                    boxShadow: '3px 3px 0 #0f172a'
                                 }}
                             >
                                 <i className={`bi ${isHealthy ? 'bi-shield-check' : 'bi-exclamation-triangle'} display-4`}></i>
@@ -109,7 +110,7 @@ const DiagnosisStep = ({ imageId, onNext }) => {
                                     <span className="small fw-bold text-muted" style={{ fontSize: '11px' }}>ENSEMBLE CONFIDENCE INDEX</span>
                                     <span className="small fw-bold text-primary">{(diagnosis?.confidence * 100).toFixed(1)}%</span>
                                 </div>
-                                <div className="rounded-pill p-1 overflow-hidden" style={{ height: '14px', background: '#eff6ff', border: '1px solid #bfdbfe' }}>
+                                <div className="rounded-pill p-1 overflow-hidden" style={{ height: '14px', background: '#eff6ff', border: '1.5px solid #0f172a' }}>
                                     <motion.div
                                         initial={{ width: 0 }}
                                         animate={{ width: `${diagnosis?.confidence * 100}%` }}
@@ -128,7 +129,7 @@ const DiagnosisStep = ({ imageId, onNext }) => {
                                         <div
                                             key={idx}
                                             className="d-flex justify-content-between align-items-center p-3 rounded-3"
-                                            style={{ background: '#f4f8ff', border: '1px solid #cbd5e1' }}
+                                            style={{ background: '#f4f8ff', border: '1.5px solid #0f172a' }}
                                         >
                                             <div>
                                                 <div className="small fw-bold text-main">{m.name}</div>
@@ -157,7 +158,7 @@ const DiagnosisStep = ({ imageId, onNext }) => {
                             </div>
                             <div
                                 className="rounded-4 p-2 text-center flex-grow-1 d-flex align-items-center justify-content-center"
-                                style={{ background: '#061331', border: '1.5px solid #bfdbfe' }}
+                                style={{ background: '#061331', border: '2px solid #0f172a' }}
                             >
                                 <img
                                     src={`data:image/jpeg;base64,${diagnosis.gradcam}`}

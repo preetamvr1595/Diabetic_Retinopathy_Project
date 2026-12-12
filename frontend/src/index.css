@@ -26,19 +26,19 @@
   --med-surface: #ffffff;
   --med-text-main: #0f172a;
   --med-text-muted: #64748b;
-  --med-border: #cbd5e1;
+  --med-border: #0f172a;
 
   --med-success: #059669;
   --med-danger: #dc2626;
   --med-warning: #d97706;
 
-  /* Spacing, Radii & Soft Clinical Glass Elevations */
+  /* Spacing, Radii & Tactile 3D Clinical Elevations */
   --radius-sm: 12px;
   --radius-md: 20px;
   --radius-lg: 24px;
-  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 14px 36px -10px rgba(15, 23, 42, 0.1);
-  --shadow-lg: 0 22px 50px -12px rgba(15, 23, 42, 0.15);
+  --shadow-sm: 3px 3px 0 #0f172a;
+  --shadow-md: 5px 5px 0 #0f172a;
+  --shadow-lg: 8px 8px 0 #0f172a;
 
   /* Typography */
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -127,48 +127,50 @@ h6 {
   color: var(--med-green) !important;
 }
 
-/* Frosted Clinical Glass Cards */
+/* Tactile 3D Sapphire Clinical Cards */
 .med-card {
-  background: rgba(255, 255, 255, 0.94);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(191, 219, 254, 0.85) !important;
+  background: rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 2px solid var(--med-ink) !important;
   border-radius: var(--radius-md) !important;
   box-shadow: var(--shadow-md) !important;
   padding: 1.5rem;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .med-card:hover {
+  transform: translate(-2px, -2px);
   box-shadow: var(--shadow-lg) !important;
 }
 
 .med-card-pink {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, #f5f3ff 100%);
-  border: 1px solid #ddd6fe !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, #f5f3ff 100%);
+  border: 2px solid var(--med-ink) !important;
 }
 
 .med-card-blue {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, #eff6ff 100%);
-  border: 1px solid #bfdbfe !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, #eff6ff 100%);
+  border: 2px solid var(--med-ink) !important;
 }
 
 .med-card-cream {
-  background: #f8fbff;
-  border: 1px solid #cbd5e1 !important;
+  background: #f4f8ff;
+  border: 2px solid var(--med-ink) !important;
 }
 
-/* Crisp Clinical Pill/Rounded Buttons */
+/* Tactile 3D Cursor-Lift Buttons */
 .btn-med {
   height: 46px;
   padding: 0 1.4rem;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.01em;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s, background 0.2s;
-  border: 1px solid transparent;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s;
+  border: 2px solid var(--med-ink);
+  box-shadow: 2px 2px 0 var(--med-ink);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -184,50 +186,75 @@ h6 {
   box-shadow: none !important;
 }
 
+.btn-med:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--med-ink);
+}
+
 .btn-med:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--med-ink);
 }
 
 .btn-med-primary {
-  background: linear-gradient(135deg, #0b3bb5 0%, #0055ff 100%);
+  background: var(--med-primary);
   color: #ffffff;
-  border-color: #0041ca;
-  box-shadow: 0 8px 20px -4px rgba(0, 65, 202, 0.35);
 }
 
 .btn-med-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #082e94 0%, #0041ca 100%);
+  background: var(--med-primary-dark);
   color: #ffffff;
-  transform: translateY(-1px);
-  box-shadow: 0 12px 24px -4px rgba(0, 65, 202, 0.42);
 }
 
 .btn-med-secondary,
 .btn-med-pink {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background: #e0ecff;
   color: #0041ca;
 }
 
 .btn-med-secondary:hover:not(:disabled),
 .btn-med-pink:hover:not(:disabled) {
-  background: #dbeafe;
+  background: #d0e2ff;
   color: #0033a3;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 14px rgba(0, 65, 202, 0.14);
 }
 
 .btn-med-outline {
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 2px solid var(--med-ink);
   color: var(--med-ink);
 }
 
 .btn-med-outline:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #94a3b8;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+  background: #eff6ff;
+  color: var(--med-ink);
+}
+
+/* Tactile 3D Interactive Dropzone & Pill Controls */
+.rc-dropzone-tactile {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s, border-color 0.2s;
+}
+
+.rc-dropzone-tactile:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 #0f172a;
+  border-color: #0041ca !important;
+  background: #eff6ff !important;
+}
+
+.rc-btn-pill-3d {
+  border: 1.5px solid var(--med-ink) !important;
+  box-shadow: 2px 2px 0 var(--med-ink);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1), background 0.18s;
+}
+
+.rc-btn-pill-3d:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 3.5px 3.5px 0 var(--med-ink);
+}
+
+.rc-btn-pill-3d:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 var(--med-ink);
 }
 
 /* Frosted Clinical Glass Header Bar (Matched to Motion Canvas) */
@@ -337,19 +364,26 @@ h6 {
   padding: 0 14px;
   border-radius: 10px;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
-  color: #1e293b;
+  border: 1.5px solid var(--med-ink);
+  box-shadow: 2px 2px 0 var(--med-ink);
+  color: var(--med-ink);
   font-size: 0.8rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: background 0.2s, border-color 0.2s;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s, background 0.18s;
 }
 
 .rc-nav-logout:hover {
-  background: #f8fafc;
-  border-color: #94a3b8;
+  background: #eff6ff;
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 3.5px 3.5px 0 var(--med-ink);
+}
+
+.rc-nav-logout:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 var(--med-ink);
 }
 
 /* Form Controls */
@@ -357,7 +391,7 @@ h6 {
   width: 100%;
   padding: 0.7rem 1rem;
   border-radius: 12px;
-  border: 1.5px solid #cbd5e1;
+  border: 1.5px solid var(--med-ink);
   background: #ffffff;
   color: var(--med-ink);
   font-family: var(--font-sans);
@@ -368,14 +402,15 @@ h6 {
   outline: none;
   border-color: var(--med-primary);
   background: #ffffff;
-  box-shadow: 0 0 0 4px rgba(0, 65, 202, 0.12);
+  box-shadow: 0 0 0 3px rgba(0, 65, 202, 0.16);
 }
 
-/* Soft Frosted Pills / Badges */
+/* Tactile 3D Pills / Badges */
 .med-badge {
   padding: 0.34rem 0.85rem;
   border-radius: 999px;
-  border: 1px solid #cbd5e1;
+  border: 1.5px solid var(--med-ink);
+  box-shadow: 2px 2px 0 var(--med-ink);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -383,44 +418,46 @@ h6 {
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s;
+}
+
+.med-badge:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--med-ink);
 }
 
 .badge-blue {
   background: #e0ecff;
-  border-color: #bfdbfe;
   color: #0041ca;
 }
 
 .badge-pink {
   background: #f3e8ff;
-  border-color: #e9d5ff;
-  color: #6b21a8;
+  color: #5b21b6;
 }
 
 .badge-mint {
   background: #dcfce7;
-  border-color: #bbf7d0;
-  color: #166534;
+  color: #065f46;
 }
 
 .badge-orange {
   background: #ffedd5;
-  border-color: #fed7aa;
   color: #9a3412;
 }
 
-/* Table Alignment inside Frosted Blue Workspace */
+/* Table Alignment inside Tactile Surface */
 .med-card .table {
   --bs-table-bg: transparent;
-  --bs-table-hover-bg: #f1f5ff;
+  --bs-table-hover-bg: #eff6ff;
   color: var(--med-ink);
 }
 
 .med-card .table thead th {
-  background: #f1f5ff !important;
-  color: #334155 !important;
-  border-top: 1px solid #cbd5e1 !important;
-  border-bottom: 1.5px solid #cbd5e1 !important;
+  background: #eff6ff !important;
+  color: var(--med-ink) !important;
+  border-top: 1.5px solid var(--med-ink) !important;
+  border-bottom: 2px solid var(--med-ink) !important;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -468,19 +505,19 @@ h6 {
 }
 
 .border-pink-light {
-  border: 1px solid #bfdbfe !important;
+  border: 1.5px solid var(--med-ink) !important;
 }
 
 .border-primary-light {
-  border: 1px solid #bfdbfe !important;
+  border: 1.5px solid var(--med-ink) !important;
 }
 
 .border-pink {
-  border-color: #bfdbfe !important;
+  border-color: var(--med-ink) !important;
 }
 
 .border-top-pink {
-  border-top: 5px solid #0041ca !important;
+  border-top: 6px solid var(--med-primary) !important;
 }
 
 .transition-all {

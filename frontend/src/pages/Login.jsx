@@ -76,6 +76,7 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
+                whileHover={{ x: -2, y: -2 }}
                 className="w-100 bg-white overflow-hidden position-relative"
                 style={{
                     zIndex: 1,
@@ -91,7 +92,7 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
                     className="d-flex justify-content-between align-items-center px-4 py-3"
                     style={{
                         background: '#ffffff',
-                        borderBottom: '1px solid #e2e8f0'
+                        borderBottom: '2px solid #0f172a'
                     }}
                 >
                     <img
@@ -103,11 +104,10 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
                         <button
                             type="button"
                             onClick={onBackToHome}
-                            className="btn btn-sm rounded-pill px-3 fw-bold"
+                            className="btn btn-sm rounded-pill px-3 fw-bold rc-btn-pill-3d"
                             style={{
                                 background: '#eff6ff',
                                 color: '#0041ca',
-                                border: '1px solid #bfdbfe',
                                 fontSize: '12px'
                             }}
                         >
@@ -131,7 +131,7 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
                     {/* Mode Toggle */}
                     <div
                         className="d-flex p-1 rounded-pill mb-4"
-                        style={{ background: '#f1f5f9', border: '1px solid #cbd5e1' }}
+                        style={{ background: '#eff6ff', border: '1.5px solid #0f172a' }}
                     >
                         <button
                             type="button"
@@ -160,7 +160,7 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
                             onSubmit={handleSubmit}
                         >
                             {error && (
-                                <div className="p-3 rounded-3 mb-4 small fw-bold" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c' }}>
+                                <div className="p-3 rounded-3 mb-4 small fw-bold" style={{ background: '#fef2f2', border: '1.5px solid #0f172a', color: '#b91c1c' }}>
                                     <i className="bi bi-exclamation-triangle me-2"></i>
                                     {error}
                                 </div>
@@ -197,7 +197,7 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
                                             {passwordStrength}
                                         </span>
                                     </div>
-                                    <div className="p-1 rounded-pill" style={{ height: '9px', background: '#eff6ff', border: '1px solid #bfdbfe' }}>
+                                    <div className="p-1 rounded-pill" style={{ height: '9px', background: '#eff6ff', border: '1px solid #0f172a' }}>
                                         <motion.div
                                             animate={{ width: passwordStrength === 'strong' ? '100%' : '50%' }}
                                             className="h-100 rounded-pill"
