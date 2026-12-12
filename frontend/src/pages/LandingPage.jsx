@@ -702,8 +702,9 @@ export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
                   <textPath href="#rcSealPath">RETINACORE &bull; MULTI-MODEL AI &bull; </textPath>
                 </text>
               </svg>
-              <span className="rc-wf">
-                <i /><i /><i /><i /><i />
+              <span className="rc-seal-eye" aria-hidden="true">
+                <span className="rc-seal-eye-pulse" />
+                <img src={retinacoreEye} alt="" className="rc-seal-eye-img" />
               </span>
             </div>
           </div>
@@ -1079,8 +1080,9 @@ export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
 
       {/* FLOATING BOTTOM STATUS PILL */}
       <div className={`rc-pill ${showFloatingPill ? '' : 'hide'}`}>
-        <span className="rc-wv" aria-hidden="true">
-          <i /><i /><i /><i /><i />
+        <span className="rc-pill-eye" aria-hidden="true">
+          <span className="rc-pill-eye-pulse" />
+          <img src={retinacoreEye} alt="" className="rc-pill-eye-img" />
         </span>
         <div className="rc-pill-cap">
           <span className="pc-l">Dual-RGB Ensemble Ready</span>
