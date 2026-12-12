@@ -262,9 +262,6 @@ export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
   const [faqTab, setFaqTab] = useState('all');
   const [openFaq, setOpenFaq] = useState('01');
 
-  const [passName, setPassName] = useState('Dr. A. Mehta');
-  const [passClinic, setPassClinic] = useState('Retina Triage Lab');
-  const [passFlipped, setPassFlipped] = useState(false);
   const [showFloatingPill, setShowFloatingPill] = useState(false);
 
   useEffect(() => {
@@ -881,126 +878,8 @@ export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
           </div>
         </section>
 
-        {/* SECTION 7: DARK INTERACTIVE SESSION PASS + FOOTER */}
-        <section className="rc-final" id="launch" aria-label="Start Screening">
-          <div className="rc-wrap rc-fin-in">
-            <div className="rc-pq">
-              <div>
-                <span className="rc-pq-eb">Clinical Workspace</span>
-                <h2 className="rc-ps-h">
-                  Ready when your <em>clinic</em> is.
-                </h2>
-                <p className="rc-pq-sub">
-                  Personalize a quick clinician session badge or jump straight into the <b>RetinaCore Ensemble Console</b>.
-                </p>
-
-                <div className="rc-pq-form">
-                  <label className="rc-pq-f">
-                    <span>Clinician Name</span>
-                    <span className="rc-pq-in">
-                      <input
-                        maxLength={24}
-                        value={passName}
-                        onChange={(e) => setPassName(e.target.value)}
-                        placeholder="Dr. Name"
-                      />
-                    </span>
-                  </label>
-                  <label className="rc-pq-f">
-                    <span>Clinic / Department</span>
-                    <span className="rc-pq-in">
-                      <input
-                        maxLength={28}
-                        value={passClinic}
-                        onChange={(e) => setPassClinic(e.target.value)}
-                        placeholder="Ophthalmology Unit"
-                      />
-                    </span>
-                  </label>
-                </div>
-
-                <div className="rc-pq-cta">
-                  <button type="button" className="rc-btn rc-btn-blue" onClick={onDemoLogin}>
-                    Enter Live Workspace <ArrowRight />
-                  </button>
-                  <button
-                    type="button"
-                    className="rc-btn rc-btn-night-line"
-                    onClick={() => onNavigateAuth('login')}
-                  >
-                    Sign In
-                  </button>
-                  <button
-                    type="button"
-                    className="rc-pq-flip-btn"
-                    onClick={() => setPassFlipped((f) => !f)}
-                  >
-                    {passFlipped ? 'Show Pass Front' : 'Inspect Pipeline Back'}
-                  </button>
-                </div>
-              </div>
-
-              <div className="rc-pq-r">
-                <div className="rc-pw-stage">
-                  <div className="rc-pw-strap">
-                    <span>RETINACORE &times; AI</span>
-                  </div>
-                  <div className="rc-pw-clip" />
-                  <div
-                    className={`rc-pw-card ${passFlipped ? 'flip' : ''}`}
-                    onClick={() => setPassFlipped((f) => !f)}
-                    title="Click to flip badge"
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') setPassFlipped((f) => !f);
-                    }}
-                  >
-                    <div className="rc-pw-face rc-pw-front">
-                      <div className="rc-pw-pat">
-                        <span className="rc-mono" style={{ color: '#34d399', fontSize: '10px' }}>
-                          ACTIVE ENSEMBLE
-                        </span>
-                        <div style={{ fontFamily: 'DM Serif Display, Georgia, serif', fontSize: '28px', lineHeight: 1.05, color: '#ffffff' }}>
-                          93.01% <em>Acc</em>
-                        </div>
-                        <div style={{ fontSize: '11.5px', color: 'rgba(241, 245, 249, 0.78)' }}>
-                          0.9809 AUC &middot; Gatekeeper 0.441
-                        </div>
-                      </div>
-                      <div className="rc-pw-txt">
-                        <div className="rc-pw-name">{passName.trim() || 'Demo Clinician'}</div>
-                        <div className="rc-pw-title">{passClinic.trim() || 'Retinal Screening Unit'}</div>
-                        <div className="rc-pw-foot">
-                          <span>
-                            <i /> ICDR 0&ndash;4 Ready
-                          </span>
-                          <span>CLICK TO FLIP</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="rc-pw-face rc-pw-back">
-                      <span className="rc-pw-bk-k">Verification Pass</span>
-                      <b className="rc-pw-bk-no">#RC-286</b>
-                      <ul>
-                        <li><span>Guard</span>Cosine &ge; 0.441</li>
-                        <li><span>Seg</span>U-Net 92.08%</li>
-                        <li><span>Fuse</span>50/50 RGB Ensemble</li>
-                        <li><span>Out</span>DR YES/NO + PDF</li>
-                      </ul>
-                      <div className="rc-pw-bk-bc" aria-hidden="true">
-                        {[2, 1, 3, 1, 2, 1, 3, 2, 1, 2, 3, 1, 1, 2, 3, 1, 2, 1, 3, 2].map((w, i) => (
-                          <i key={i} style={{ width: `${w * 2}px`, flex: 1 }} />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
+        {/* SECTION 7: FOOTER */}
+        <section className="rc-final" id="launch" aria-label="RetinaCore Footer">
           <svg className="rc-wave-svg" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
             <path
               d="M0,48 C240,108 480,0 720,56 C960,112 1200,18 1440,64"
