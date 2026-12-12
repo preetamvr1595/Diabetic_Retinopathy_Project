@@ -11,93 +11,108 @@ const TopBar = ({ currentStep, activeTab, onChangeTab, onLogout, onNavigate, use
 
     return (
         <header className="med-navbar no-print">
-            <div className="d-flex align-items-center gap-4">
+            <div className="d-flex align-items-center gap-3">
+                {/* Circular Retina Fundus Brand Orb + Lockup */}
                 <div className="navbar-brand" style={{ cursor: 'pointer' }} onClick={() => onChangeTab('scan')}>
-                    <span
-                        className="d-inline-flex align-items-center justify-content-center"
-                        style={{
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '9px',
-                            background: '#0041ca',
-                            color: '#ffffff',
-                            border: '2px solid #1a1a1a'
-                        }}
-                    >
-                        <i className="bi bi-eye" style={{ fontSize: '15px' }}></i>
-                    </span>
+                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                        <defs>
+                            <radialGradient id="navFundusGrad" cx="45%" cy="45%" r="55%">
+                                <stop offset="0%" stopColor="#fde68a" />
+                                <stop offset="48%" stopColor="#f97316" />
+                                <stop offset="88%" stopColor="#9a3412" />
+                                <stop offset="100%" stopColor="#1e3a8a" />
+                            </radialGradient>
+                        </defs>
+                        <circle cx="20" cy="20" r="18" fill="url(#navFundusGrad)" stroke="#38bdf8" strokeWidth="2.5" />
+                        <circle cx="23" cy="18" r="4.5" fill="#fff7ed" fillOpacity="0.9" />
+                        <path d="M23 18C18 14 14 14 9 17M23 18C18 22 14 25 10 27M23 18C26 23 28 27 25 32" stroke="#7c2d12" strokeWidth="1.3" strokeLinecap="round" opacity="0.7" />
+                    </svg>
                     <span>RetinaCore</span>
-                    <span className="text-muted fw-normal" style={{ fontSize: '1.1rem' }}>&times;</span>
-                    <span style={{ fontFamily: 'var(--font-serif-italic)', fontStyle: 'italic', fontWeight: 400, fontSize: '1.1rem' }}>
+                    <span className="text-muted fw-normal" style={{ fontSize: '1.1rem', opacity: 0.35 }}>|</span>
+                    <span style={{ fontFamily: 'var(--font-serif-italic)', fontStyle: 'italic', fontWeight: 400, fontSize: '1.05rem', color: '#475569' }}>
                         DR Suite
                     </span>
                 </div>
 
-                <div
-                    className="d-none d-md-flex p-1 rounded-pill gap-1"
-                    style={{ background: '#e4e4d0', border: '1.5px solid #1a1a1a' }}
-                >
+                {/* Frosted Mode Switcher Pills */}
+                <div className="d-none d-md-flex rc-tab-well">
                     <button
                         type="button"
                         onClick={() => onChangeTab('scan')}
-                        className="btn btn-sm rounded-pill px-3 fw-bold"
-                        style={activeTab === 'scan' ? { background: '#1a1a1a', color: '#ffffeb', border: 0 } : { color: '#4a4a43', background: 'transparent', border: 0 }}
+                        className={`rc-nav-tab ${activeTab === 'scan' ? 'active' : ''}`}
                     >
-                        <i className="bi bi-eye me-1"></i> Single Scan
+                        <i className="bi bi-qr-code-scan"></i>
+                        <span>Single Scan</span>
                     </button>
                     <button
                         type="button"
                         onClick={() => onChangeTab('batch')}
-                        className="btn btn-sm rounded-pill px-3 fw-bold"
-                        style={activeTab === 'batch' ? { background: '#1a1a1a', color: '#ffffeb', border: 0 } : { color: '#4a4a43', background: 'transparent', border: 0 }}
+                        className={`rc-nav-tab ${activeTab === 'batch' ? 'active' : ''}`}
                     >
-                        <i className="bi bi-collection me-1"></i> Batch Screening
+                        <i className="bi bi-layers"></i>
+                        <span>Batch Screening</span>
                     </button>
                     <button
                         type="button"
                         onClick={() => onChangeTab('analytics')}
-                        className="btn btn-sm rounded-pill px-3 fw-bold"
-                        style={activeTab === 'analytics' ? { background: '#1a1a1a', color: '#ffffeb', border: 0 } : { color: '#4a4a43', background: 'transparent', border: 0 }}
+                        className={`rc-nav-tab ${activeTab === 'analytics' ? 'active' : ''}`}
                     >
-                        <i className="bi bi-bar-chart-line me-1"></i> History &amp; Analytics
+                        <i className="bi bi-bar-chart-fill"></i>
+                        <span>History &amp; Analytics</span>
                     </button>
                 </div>
             </div>
 
+            {/* Dashed 1-5 Stepper */}
             {activeTab === 'scan' && (
                 <nav className="step-stepper d-none d-xl-flex" aria-label="Pipeline Steps">
-                    {steps.map((step) => (
-                        <div
-                            key={step.id}
-                            className="d-flex align-items-center gap-2"
-                            style={{ cursor: 'pointer' }}
-                            onClick={() => onNavigate(step.id)}
-                        >
-                            <div className={`step-bubble ${currentStep === step.id ? 'active' : ''} ${currentStep > step.id ? 'completed' : ''}`}>
-                                {currentStep > step.id ? <i className="bi bi-check-lg"></i> : step.id}
-                            </div>
-                            <span
-                                className="small fw-bold"
-                                style={{
-                                    color: currentStep === step.id ? '#0041ca' : currentStep > step.id ? '#034f46' : '#5a5a52'
-                                }}
+                    {steps.map((step) => {
+                        const isActive = currentStep === step.id;
+                        const isDone = currentStep > step.id;
+                        return (
+                            <div
+                                key={step.id}
+                                className="d-flex align-items-center gap-2"
+                                style={{ cursor: 'pointer' }}
+                                onClick={() => onNavigate(step.id)}
                             >
-                                {step.label}
-                            </span>
-                            {step.id < 5 && <div style={{ width: '14px', height: '2px', background: '#c9c9b8' }}></div>}
-                        </div>
-                    ))}
+                                <div className={`step-bubble ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''}`}>
+                                    {isDone ? <i className="bi bi-check-lg"></i> : step.id}
+                                </div>
+                                <span
+                                    className="small fw-bold"
+                                    style={{
+                                        fontSize: '0.82rem',
+                                        color: isActive ? '#0055ff' : isDone ? '#059669' : '#475569'
+                                    }}
+                                >
+                                    {step.label}
+                                </span>
+                                {step.id < 5 && (
+                                    <div style={{ width: '14px', borderTop: '1.5px dashed #cbd5e1', marginRight: '2px' }} />
+                                )}
+                            </div>
+                        );
+                    })}
                 </nav>
             )}
 
-            <div className="d-flex align-items-center gap-3">
-                <div className="d-none d-md-block text-end">
-                    <div className="small fw-bold text-main" style={{ letterSpacing: '-0.01em' }}>{user?.name || 'Authorized User'}</div>
-                    <div className="text-muted" style={{ fontSize: '10.5px', fontWeight: 600 }}>{user?.email || 'CLINICAL ACCOUNT'}</div>
+            {/* Right Clinician Profile & Logout Button */}
+            <div className="d-flex align-items-center gap-2 flex-shrink-0">
+                <div className="d-none d-lg-flex align-items-center gap-2 px-2 text-slate-700">
+                    <span
+                        className="d-inline-flex align-items-center justify-content-center rounded-circle"
+                        style={{ width: '28px', height: '28px', background: '#f1f5f9', color: '#334155', border: '1px solid #e2e8f0' }}
+                    >
+                        <i className="bi bi-person" style={{ fontSize: '14px' }}></i>
+                    </span>
+                    <div className="text-start" style={{ lineHeight: 1.15 }}>
+                        <div className="fw-bold" style={{ fontSize: '0.8rem', color: '#0f172a' }}>{user?.name || 'Demo Clinician'}</div>
+                    </div>
                 </div>
-                <button className="btn-med btn-med-outline" style={{ height: '40px', padding: '0 14px', fontSize: '13px' }} onClick={onLogout}>
+                <button type="button" className="rc-nav-logout" onClick={onLogout}>
                     <i className="bi bi-box-arrow-right"></i>
-                    Logout
+                    <span>Logout</span>
                 </button>
             </div>
         </header>

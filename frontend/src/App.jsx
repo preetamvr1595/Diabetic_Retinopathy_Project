@@ -236,28 +236,30 @@ function App() {
             />
 
             {/* Mobile Tab Switcher */}
-            <div className="d-flex d-md-none justify-content-center gap-2 p-2 border-bottom no-print" style={{ background: '#ffffeb', borderBottomColor: '#1a1a1a' }}>
-                <button
-                    className="btn btn-sm rounded-pill px-3 fw-bold"
-                    style={activeTab === 'scan' ? { background: '#1a1a1a', color: '#ffffeb' } : { background: '#f6f6e0', color: '#1a1a1a', border: '1px solid #1a1a1a' }}
-                    onClick={() => setActiveTab('scan')}
-                >
-                    Single Scan
-                </button>
-                <button
-                    className="btn btn-sm rounded-pill px-3 fw-bold"
-                    style={activeTab === 'batch' ? { background: '#1a1a1a', color: '#ffffeb' } : { background: '#f6f6e0', color: '#1a1a1a', border: '1px solid #1a1a1a' }}
-                    onClick={() => setActiveTab('batch')}
-                >
-                    Batch
-                </button>
-                <button
-                    className="btn btn-sm rounded-pill px-3 fw-bold"
-                    style={activeTab === 'analytics' ? { background: '#1a1a1a', color: '#ffffeb' } : { background: '#f6f6e0', color: '#1a1a1a', border: '1px solid #1a1a1a' }}
-                    onClick={() => setActiveTab('analytics')}
-                >
-                    Analytics
-                </button>
+            <div className="d-flex d-md-none justify-content-center p-2 border-bottom no-print position-relative" style={{ background: 'rgba(255,255,255,0.9)', borderColor: '#cbd5e1', zIndex: 999 }}>
+                <div className="rc-tab-well">
+                    <button
+                        type="button"
+                        className={`rc-nav-tab ${activeTab === 'scan' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('scan')}
+                    >
+                        Single Scan
+                    </button>
+                    <button
+                        type="button"
+                        className={`rc-nav-tab ${activeTab === 'batch' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('batch')}
+                    >
+                        Batch
+                    </button>
+                    <button
+                        type="button"
+                        className={`rc-nav-tab ${activeTab === 'analytics' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('analytics')}
+                    >
+                        Analytics
+                    </button>
+                </div>
             </div>
 
             <main className="main-content">
