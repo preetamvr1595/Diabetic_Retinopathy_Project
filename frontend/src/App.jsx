@@ -149,14 +149,14 @@ function App() {
                             initial={{ scale: 0.94, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             className="med-card p-5 mb-4 no-print"
-                            style={{ background: isDR ? '#fff8f4' : '#f4fff9' }}
+                            style={{ background: isDR ? '#fff7f5' : '#f4fdf8' }}
                         >
                             <div
                                 className="mb-3 d-inline-flex p-4 rounded-circle"
                                 style={{
-                                    background: isDR ? '#ffe2bf' : '#d6f0e0',
-                                    color: isDR ? '#8a2d00' : '#034f46',
-                                    border: '2px solid #1a1a1a'
+                                    background: isDR ? '#fee2e2' : '#dcfce7',
+                                    color: isDR ? '#dc2626' : '#059669',
+                                    border: isDR ? '1.5px solid #fecaca' : '1.5px solid #bbf7d0'
                                 }}
                             >
                                 <i className={`bi ${isDR ? 'bi-exclamation-octagon-fill' : 'bi-shield-check'} display-4`}></i>
@@ -166,8 +166,9 @@ function App() {
                                     className="med-badge px-4 py-2"
                                     style={{
                                         fontSize: '0.85rem',
-                                        background: isDR ? '#ffa946' : '#34d399',
-                                        color: '#1a1a1a'
+                                        background: isDR ? '#fee2e2' : '#dcfce7',
+                                        borderColor: isDR ? '#fca5a5' : '#86efac',
+                                        color: isDR ? '#b91c1c' : '#065f46'
                                     }}
                                 >
                                     DIABETIC RETINOPATHY: {drBinary} ({isDR ? 'POSITIVE' : 'NEGATIVE'})

@@ -68,13 +68,13 @@ const CLINICAL_TRACKS = [
     unlocks: 'Blocks documents, blank captures, and everyday photos with HTTP 422 before classification runs.',
     art: (
       <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
-        <rect x="28" y="24" width="204" height="132" rx="18" fill="#ffffeb" stroke="#1a1a1a" strokeWidth="2.5" />
-        <circle cx="130" cy="90" r="46" fill="#F0D7FF" stroke="#1a1a1a" strokeWidth="2.5" />
-        <circle cx="130" cy="90" r="24" fill="#1a1a1a" />
-        <circle cx="138" cy="82" r="7" fill="#ffffeb" />
+        <rect x="28" y="24" width="204" height="132" rx="18" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2.5" />
+        <circle cx="130" cy="90" r="46" fill="#eff6ff" stroke="#0041ca" strokeWidth="2.5" />
+        <circle cx="130" cy="90" r="24" fill="#061331" />
+        <circle cx="138" cy="82" r="7" fill="#ffffff" />
         <path d="M52 90h18M190 90h18M130 34v14M130 132v14" stroke="#0041ca" strokeWidth="2.5" strokeLinecap="round" />
-        <rect x="84" y="128" width="92" height="22" rx="11" fill="#34d399" stroke="#1a1a1a" strokeWidth="2" />
-        <text x="130" y="143" textAnchor="middle" fill="#1a1a1a" fontSize="10" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">VALID FUNDUS</text>
+        <rect x="84" y="128" width="92" height="22" rx="11" fill="#dcfce7" stroke="#059669" strokeWidth="2" />
+        <text x="130" y="143" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">VALID FUNDUS</text>
       </svg>
     )
   },
@@ -87,14 +87,14 @@ const CLINICAL_TRACKS = [
     unlocks: 'Surfaces subtle microaneurysms, hemorrhages, and hard exudates under uneven fundus lighting.',
     art: (
       <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
-        <rect x="26" y="28" width="94" height="56" rx="12" fill="#ffffeb" stroke="#1a1a1a" strokeWidth="2.2" />
-        <rect x="140" y="28" width="94" height="56" rx="12" fill="#FFD6F4" stroke="#1a1a1a" strokeWidth="2.2" />
-        <rect x="26" y="96" width="94" height="56" rx="12" fill="#E3ECFF" stroke="#1a1a1a" strokeWidth="2.2" />
-        <rect x="140" y="96" width="94" height="56" rx="12" fill="#1a1a1a" stroke="#1a1a1a" strokeWidth="2.2" />
-        <circle cx="73" cy="56" r="16" fill="#034f46" />
-        <circle cx="187" cy="56" r="16" stroke="#1a1a1a" strokeWidth="2.5" strokeDasharray="4 3" />
+        <rect x="26" y="28" width="94" height="56" rx="12" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2.2" />
+        <rect x="140" y="28" width="94" height="56" rx="12" fill="#f0f7ff" stroke="#93c5fd" strokeWidth="2.2" />
+        <rect x="26" y="96" width="94" height="56" rx="12" fill="#e0ecff" stroke="#60a5fa" strokeWidth="2.2" />
+        <rect x="140" y="96" width="94" height="56" rx="12" fill="#061331" stroke="#0041ca" strokeWidth="2.2" />
+        <circle cx="73" cy="56" r="16" fill="#0041ca" />
+        <circle cx="187" cy="56" r="16" stroke="#0041ca" strokeWidth="2.5" strokeDasharray="4 3" />
         <path d="M52 124c12-16 30-16 42 0" stroke="#0041ca" strokeWidth="3" strokeLinecap="round" />
-        <text x="187" y="128" textAnchor="middle" fill="#ffffeb" fontSize="11" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">16x SUITES</text>
+        <text x="187" y="128" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">16x SUITES</text>
       </svg>
     )
   },
@@ -107,10 +107,10 @@ const CLINICAL_TRACKS = [
     unlocks: 'Isolates fine retinal vasculature from the optic background so clinicians inspect vessel health directly.',
     art: (
       <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
-        <rect x="34" y="22" width="192" height="136" rx="20" fill="#1a1a1a" stroke="#1a1a1a" strokeWidth="2.5" />
+        <rect x="34" y="22" width="192" height="136" rx="20" fill="#061331" stroke="#0041ca" strokeWidth="2.5" />
         <path d="M74 134C96 108 112 88 148 80c24-5 44-16 58-34" stroke="#34d399" strokeWidth="4" strokeLinecap="round" />
-        <path d="M126 94c14 14 28 24 52 30M112 104c-10-16-8-34 2-50M148 80c6-18 18-28 32-34" stroke="#E3ECFF" strokeWidth="2.8" strokeLinecap="round" />
-        <circle cx="192" cy="84" r="14" fill="#ffa946" stroke="#1a1a1a" strokeWidth="2.5" />
+        <path d="M126 94c14 14 28 24 52 30M112 104c-10-16-8-34 2-50M148 80c6-18 18-28 32-34" stroke="#93c5fd" strokeWidth="2.8" strokeLinecap="round" />
+        <circle cx="192" cy="84" r="14" fill="#38bdf8" stroke="#ffffff" strokeWidth="2.5" />
       </svg>
     )
   },
@@ -123,13 +123,13 @@ const CLINICAL_TRACKS = [
     unlocks: 'Delivers 0.9792 Macro AUC across 5 ICDR grades with zero severe cases misclassified as No_DR.',
     art: (
       <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
-        <rect x="24" y="34" width="90" height="44" rx="12" fill="#ffffeb" stroke="#1a1a1a" strokeWidth="2.2" />
-        <rect x="24" y="102" width="90" height="44" rx="12" fill="#ffffeb" stroke="#1a1a1a" strokeWidth="2.2" />
-        <rect x="148" y="64" width="92" height="52" rx="14" fill="#0041ca" stroke="#1a1a1a" strokeWidth="2.2" />
-        <path d="M114 56l34 26M114 124l34-26" stroke="#1a1a1a" strokeWidth="2.5" />
-        <text x="69" y="60" textAnchor="middle" fill="#1a1a1a" fontSize="11" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">EffNetB0</text>
-        <text x="69" y="128" textAnchor="middle" fill="#1a1a1a" fontSize="11" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">DenseNet</text>
-        <text x="194" y="95" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">93.01% FUSE</text>
+        <rect x="24" y="34" width="90" height="44" rx="12" fill="#ffffff" stroke="#93c5fd" strokeWidth="2.2" />
+        <rect x="24" y="102" width="90" height="44" rx="12" fill="#ffffff" stroke="#93c5fd" strokeWidth="2.2" />
+        <rect x="148" y="64" width="92" height="52" rx="14" fill="#0041ca" stroke="#1e40af" strokeWidth="2.2" />
+        <path d="M114 56l34 26M114 124l34-26" stroke="#0041ca" strokeWidth="2.5" />
+        <text x="69" y="60" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">EffNetB0</text>
+        <text x="69" y="128" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">DenseNet</text>
+        <text x="194" y="95" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">93.01% FUSE</text>
       </svg>
     )
   },
@@ -142,11 +142,11 @@ const CLINICAL_TRACKS = [
     unlocks: 'Generates explainable spatial heatmaps and dual Doctor/Patient printable summaries in seconds.',
     art: (
       <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
-        <rect x="44" y="20" width="172" height="140" rx="16" fill="#ffffeb" stroke="#1a1a1a" strokeWidth="2.5" />
-        <rect x="62" y="38" width="76" height="22" rx="11" fill="#034f46" />
-        <text x="100" y="53" textAnchor="middle" fill="#ffffeb" fontSize="10" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">DR: VERDICT</text>
-        <circle cx="178" cy="54" r="18" fill="#ffa946" stroke="#1a1a1a" strokeWidth="2" />
-        <path d="M62 84h136M62 104h104M62 124h88" stroke="#1a1a1a" strokeWidth="3" strokeLinecap="round" />
+        <rect x="44" y="20" width="172" height="140" rx="16" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2.5" />
+        <rect x="62" y="38" width="76" height="22" rx="11" fill="#059669" />
+        <text x="100" y="53" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">DR: VERDICT</text>
+        <circle cx="178" cy="54" r="18" fill="#e0ecff" stroke="#0041ca" strokeWidth="2" />
+        <path d="M62 84h136M62 104h104M62 124h88" stroke="#64748b" strokeWidth="3" strokeLinecap="round" />
       </svg>
     )
   }
@@ -695,7 +695,7 @@ export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
                 <defs>
                   <path id="rcSealPath" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
                 </defs>
-                <text fontSize="9.5" fontWeight="800" letterSpacing="2.3" fill="#1a1a1a">
+                <text fontSize="9.5" fontWeight="800" letterSpacing="2.3" fill="#0f172a">
                   <textPath href="#rcSealPath">RETINACORE &bull; MULTI-MODEL AI &bull; </textPath>
                 </text>
               </svg>
@@ -957,10 +957,10 @@ export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
                         <span className="rc-mono" style={{ color: '#34d399', fontSize: '10px' }}>
                           ACTIVE ENSEMBLE
                         </span>
-                        <div style={{ fontFamily: 'DM Serif Display, Georgia, serif', fontSize: '28px', lineHeight: 1.05, color: '#ffffeb' }}>
+                        <div style={{ fontFamily: 'DM Serif Display, Georgia, serif', fontSize: '28px', lineHeight: 1.05, color: '#ffffff' }}>
                           93.01% <em>Acc</em>
                         </div>
-                        <div style={{ fontSize: '11.5px', color: 'rgba(255,255,235,0.7)' }}>
+                        <div style={{ fontSize: '11.5px', color: 'rgba(241, 245, 249, 0.78)' }}>
                           0.9809 AUC &middot; Gatekeeper 0.441
                         </div>
                       </div>

@@ -103,19 +103,19 @@ const ClinicAnalytics = () => {
             {/* KPI Cards */}
             <div className="row g-3 mb-4">
                 <div className="col-md-3">
-                    <div className="med-card p-4 text-center" style={{ background: '#f0d7ff' }}>
+                    <div className="med-card p-4 text-center" style={{ background: '#f5f3ff' }}>
                         <div className="h1 fw-bold text-main mb-1">{analytics?.total_cases ?? 0}</div>
                         <div className="small fw-bold text-muted" style={{ fontSize: '11px', letterSpacing: '0.08em' }}>TOTAL SCREENINGS</div>
                     </div>
                 </div>
                 <div className="col-md-3">
-                    <div className="med-card p-4 text-center" style={{ background: '#ffe2bf' }}>
-                        <div className="h1 fw-bold mb-1" style={{ color: '#8a2d00' }}>{analytics?.high_risk_count ?? 0}</div>
+                    <div className="med-card p-4 text-center" style={{ background: '#fff7ed' }}>
+                        <div className="h1 fw-bold mb-1" style={{ color: '#c2410c' }}>{analytics?.high_risk_count ?? 0}</div>
                         <div className="small fw-bold text-muted" style={{ fontSize: '11px', letterSpacing: '0.08em' }}>URGENT (SEVERE / PDR)</div>
                     </div>
                 </div>
                 <div className="col-md-3">
-                    <div className="med-card p-4 text-center" style={{ background: '#e3ecff' }}>
+                    <div className="med-card p-4 text-center" style={{ background: '#eff6ff' }}>
                         <div className="h1 fw-bold text-primary mb-1">
                             {analytics?.avg_confidence != null ? `${(analytics.avg_confidence * 100).toFixed(1)}%` : '—'}
                         </div>
@@ -123,8 +123,8 @@ const ClinicAnalytics = () => {
                     </div>
                 </div>
                 <div className="col-md-3">
-                    <div className="med-card p-4 text-center" style={{ background: '#d6f0e0' }}>
-                        <div className="h1 fw-bold mb-1" style={{ color: '#034f46' }}>
+                    <div className="med-card p-4 text-center" style={{ background: '#ecfdf5' }}>
+                        <div className="h1 fw-bold mb-1" style={{ color: '#059669' }}>
                             {analytics?.avg_vessel_density != null ? `${analytics.avg_vessel_density}%` : '—'}
                         </div>
                         <div className="small fw-bold text-muted" style={{ fontSize: '11px', letterSpacing: '0.08em' }}>AVG VESSEL DENSITY</div>
@@ -145,7 +145,7 @@ const ClinicAnalytics = () => {
                                         <span className="fw-bold text-main">{stage.replace(/_/g, ' ')}</span>
                                         <span className="text-muted fw-semibold">{count} ({pct}%)</span>
                                     </div>
-                                    <div className="rounded-pill overflow-hidden" style={{ height: '10px', background: '#f6f6e0', border: '1px solid #1a1a1a' }}>
+                                    <div className="rounded-pill overflow-hidden" style={{ height: '10px', background: '#eff6ff', border: '1px solid #bfdbfe' }}>
                                         <div className="h-100 bg-primary rounded-pill" style={{ width: `${pct}%` }}></div>
                                     </div>
                                 </div>
@@ -157,7 +157,7 @@ const ClinicAnalytics = () => {
 
             {/* Selected Case Detail Card */}
             {selectedCase && (
-                <div className="med-card p-4 mb-4" style={{ background: '#f6f6e0' }}>
+                <div className="med-card p-4 mb-4" style={{ background: '#f4f8ff' }}>
                     <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <div>
                             <span className="med-badge badge-blue me-2">{selectedCase.case_code}</span>
@@ -177,7 +177,7 @@ const ClinicAnalytics = () => {
                                     src={`data:image/jpeg;base64,${selectedCase.image_base64}`}
                                     alt="Fundus"
                                     className="img-fluid rounded-3"
-                                    style={{ maxHeight: '160px', border: '2px solid #1a1a1a' }}
+                                    style={{ maxHeight: '160px', border: '1.5px solid #cbd5e1' }}
                                 />
                             </div>
                         )}
@@ -187,7 +187,7 @@ const ClinicAnalytics = () => {
                                     src={`data:image/jpeg;base64,${selectedCase.overlay_base64}`}
                                     alt="Vessel Overlay"
                                     className="img-fluid rounded-3"
-                                    style={{ maxHeight: '160px', border: '2px solid #1a1a1a' }}
+                                    style={{ maxHeight: '160px', border: '1.5px solid #cbd5e1' }}
                                 />
                             </div>
                         )}
@@ -265,7 +265,7 @@ const ClinicAnalytics = () => {
                                         </td>
                                         <td className="text-center small fw-bold">{c.eye_side}</td>
                                         <td className="small fw-bold">
-                                            <span style={{ color: c.label === 'No_DR' ? '#034f46' : '#c2410c' }}>
+                                            <span style={{ color: c.label === 'No_DR' ? '#059669' : '#dc2626' }}>
                                                 {c.verdict}
                                             </span>
                                         </td>
@@ -278,14 +278,14 @@ const ClinicAnalytics = () => {
                                         <td className="text-end">
                                             <button
                                                 className="btn btn-sm rounded-pill px-3 fw-bold me-2"
-                                                style={{ background: '#e3ecff', color: '#0041ca', border: '1.5px solid #1a1a1a' }}
+                                                style={{ background: '#eff6ff', color: '#0041ca', border: '1px solid #bfdbfe' }}
                                                 onClick={() => openCaseDetail(c.id)}
                                             >
                                                 View
                                             </button>
                                             <button
                                                 className="btn btn-sm rounded-pill px-3 fw-bold"
-                                                style={{ background: '#ffe2bf', color: '#8a2d00', border: '1.5px solid #1a1a1a' }}
+                                                style={{ background: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca' }}
                                                 onClick={() => handleDelete(c.id)}
                                             >
                                                 Delete

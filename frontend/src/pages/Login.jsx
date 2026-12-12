@@ -91,7 +91,7 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
                     className="d-flex justify-content-between align-items-center px-4 py-3"
                     style={{
                         background: '#ffffff',
-                        borderBottom: '2px solid #0f172a'
+                        borderBottom: '1px solid #e2e8f0'
                     }}
                 >
                     <img
@@ -105,9 +105,9 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
                             onClick={onBackToHome}
                             className="btn btn-sm rounded-pill px-3 fw-bold"
                             style={{
-                                background: '#ebf1ff',
+                                background: '#eff6ff',
                                 color: '#0041ca',
-                                border: '1.5px solid #0f172a',
+                                border: '1px solid #bfdbfe',
                                 fontSize: '12px'
                             }}
                         >
@@ -131,12 +131,12 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
                     {/* Mode Toggle */}
                     <div
                         className="d-flex p-1 rounded-pill mb-4"
-                        style={{ background: '#e4e4d0', border: '1.5px solid #1a1a1a' }}
+                        style={{ background: '#f1f5f9', border: '1px solid #cbd5e1' }}
                     >
                         <button
                             type="button"
                             className="btn flex-grow-1 rounded-pill py-2 fw-bold small"
-                            style={mode === 'login' ? { background: '#1a1a1a', color: '#ffffeb' } : { color: '#4a4a43', background: 'transparent', border: 0 }}
+                            style={mode === 'login' ? { background: '#0041ca', color: '#ffffff' } : { color: '#475569', background: 'transparent', border: 0 }}
                             onClick={() => { setMode('login'); setError(''); }}
                         >
                             SIGN IN
@@ -144,7 +144,7 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
                         <button
                             type="button"
                             className="btn flex-grow-1 rounded-pill py-2 fw-bold small"
-                            style={mode === 'signup' ? { background: '#1a1a1a', color: '#ffffeb' } : { color: '#4a4a43', background: 'transparent', border: 0 }}
+                            style={mode === 'signup' ? { background: '#0041ca', color: '#ffffff' } : { color: '#475569', background: 'transparent', border: 0 }}
                             onClick={() => { setMode('signup'); setError(''); }}
                         >
                             CREATE ACCOUNT
@@ -160,7 +160,7 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
                             onSubmit={handleSubmit}
                         >
                             {error && (
-                                <div className="p-3 rounded-3 mb-4 small fw-bold" style={{ background: '#ffe2bf', border: '1.5px solid #1a1a1a', color: '#8a2d00' }}>
+                                <div className="p-3 rounded-3 mb-4 small fw-bold" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c' }}>
                                     <i className="bi bi-exclamation-triangle me-2"></i>
                                     {error}
                                 </div>
@@ -197,11 +197,11 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
                                             {passwordStrength}
                                         </span>
                                     </div>
-                                    <div className="p-1 rounded-pill" style={{ height: '9px', background: '#f6f6e0', border: '1px solid #1a1a1a' }}>
+                                    <div className="p-1 rounded-pill" style={{ height: '9px', background: '#eff6ff', border: '1px solid #bfdbfe' }}>
                                         <motion.div
                                             animate={{ width: passwordStrength === 'strong' ? '100%' : '50%' }}
                                             className="h-100 rounded-pill"
-                                            style={{ background: passwordStrength === 'strong' ? '#34d399' : '#ffa946' }}
+                                            style={{ background: passwordStrength === 'strong' ? '#10b981' : '#f59e0b' }}
                                         />
                                     </div>
                                 </div>
@@ -237,7 +237,7 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
                         </motion.form>
                     </AnimatePresence>
 
-                    <div className="text-center pt-3 mt-4" style={{ borderTop: '1px solid #e4e4d0' }}>
+                    <div className="text-center pt-3 mt-4" style={{ borderTop: '1px solid #e2e8f0' }}>
                         <span className="fw-bold text-muted" style={{ fontSize: '10.5px', letterSpacing: '0.12em' }}>
                             93.01% ENSEMBLE BENCHMARK // SECURE CLINICAL SESSION
                         </span>

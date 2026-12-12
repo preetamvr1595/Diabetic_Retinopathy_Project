@@ -95,7 +95,7 @@ const SegmentationStep = ({ imageId, onNext = () => { } }) => {
                             <span className="small fw-bold text-muted">SOURCE FUNDUS</span>
                             <span className="med-badge badge-orange">ORIGINAL</span>
                         </div>
-                        <div className="position-relative overflow-hidden rounded-4" style={{ minHeight: '280px', border: '2px solid #1a1a1a', background: '#121211' }}>
+                        <div className="position-relative overflow-hidden rounded-4" style={{ minHeight: '280px', border: '1.5px solid #cbd5e1', background: '#061331' }}>
                             {data?.original ? (
                                 <img src={`data:image/jpeg;base64,${data.original}`} className="img-fluid w-100" alt="Original" />
                             ) : (
@@ -113,7 +113,7 @@ const SegmentationStep = ({ imageId, onNext = () => { } }) => {
                             </span>
                             <span className="med-badge badge-blue">{engineName.toUpperCase()}</span>
                         </div>
-                        <div className="position-relative overflow-hidden rounded-4" style={{ minHeight: '280px', border: '2px solid #1a1a1a', background: '#121211' }}>
+                        <div className="position-relative overflow-hidden rounded-4" style={{ minHeight: '280px', border: '1.5px solid #bfdbfe', background: '#061331' }}>
                             {data?.mask ? (
                                 <img
                                     src={`data:image/jpeg;base64,${showOverlay && data?.overlay ? data.overlay : data.mask}`}
@@ -139,11 +139,11 @@ const SegmentationStep = ({ imageId, onNext = () => { } }) => {
                             Vessel extraction executed via <strong>{engineName}</strong>. Measured retinal vascular coverage is <strong>{vesselDensity}</strong> across the image field.
                         </p>
                     </div>
-                    <div className="col-md-3 text-md-end" style={{ borderLeft: '1.5px solid #e4e4d0' }}>
+                    <div className="col-md-3 text-md-end" style={{ borderLeft: '1.5px solid #e2e8f0' }}>
                         <div className="h2 fw-bold text-primary mb-0">{vesselDensity}</div>
                         <span className="small fw-bold text-muted" style={{ fontSize: '11px' }}>VESSEL DENSITY</span>
                     </div>
-                    <div className="col-md-3 text-md-end" style={{ borderLeft: '1.5px solid #e4e4d0' }}>
+                    <div className="col-md-3 text-md-end" style={{ borderLeft: '1.5px solid #e2e8f0' }}>
                         <div className="h2 fw-bold text-main mb-0">{mappingConf}</div>
                         <span className="small fw-bold text-muted" style={{ fontSize: '11px' }}>MEAN CONFIDENCE</span>
                     </div>

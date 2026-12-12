@@ -255,15 +255,15 @@
 }
 
 .rc-nav--dark .rc-chap a {
-  color: rgba(255, 255, 235, 0.72);
+  color: rgba(241, 245, 249, 0.78);
 }
 
 .rc-chap a:hover {
-  background: rgba(26, 26, 26, 0.08);
+  background: rgba(15, 23, 42, 0.06);
 }
 
 .rc-nav--dark .rc-chap a:hover {
-  background: rgba(255, 255, 235, 0.12);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .rc-chap a.on {
@@ -292,11 +292,11 @@
 }
 
 .rc-nav-login:hover {
-  background: rgba(26, 26, 26, 0.08);
+  background: rgba(15, 23, 42, 0.06);
 }
 
 .rc-nav--dark .rc-nav-login:hover {
-  background: rgba(255, 255, 235, 0.12);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .rc-nav-burger {
@@ -444,7 +444,7 @@
 }
 
 .rc-sub2 {
-  color: rgba(255, 255, 235, 0.82);
+  color: rgba(241, 245, 249, 0.85);
   max-width: 34em;
   font-size: clamp(16px, 1.25vw, 18.5px);
   line-height: 1.55;
@@ -696,7 +696,7 @@
 .rc-people-h {
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 235, 0.62);
+  color: rgba(241, 245, 249, 0.68);
   font-size: 11.5px;
   font-weight: 700;
   display: flex;
@@ -706,7 +706,7 @@
 
 .rc-people-h::after {
   content: "";
-  background: rgba(255, 255, 235, 0.16);
+  background: rgba(241, 245, 249, 0.2);
   flex: 1;
   height: 1px;
 }
@@ -1066,11 +1066,11 @@
 
 .rc-rs-board {
   z-index: 2;
-  border: 3px solid var(--rc-ink);
-  box-shadow: inset 0 0 0 5px #ffcf26, inset 0 0 0 7px var(--rc-ink), 0 14px 22px rgba(26, 26, 26, 0.14);
+  border: 2px solid #0041ca;
+  box-shadow: inset 0 0 0 4px #ffffff, inset 0 0 0 6px #bfdbfe, 0 14px 24px rgba(15, 23, 42, 0.1);
   text-align: center;
-  background: #ffcf26;
-  border-radius: 10px;
+  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+  border-radius: 12px;
   flex-direction: column;
   align-items: center;
   padding: 16px 14px 0;
@@ -1144,10 +1144,10 @@
 
 .rc-rs-plat {
   z-index: 3;
-  border: 2px solid var(--rc-ink);
+  border: 2px solid var(--rc-line);
   height: 18px;
-  box-shadow: inset 0 5px 0 #ffcf26, inset 0 7px 0 var(--rc-ink);
-  background: #e4e4d0;
+  box-shadow: inset 0 5px 0 #38bdf8, inset 0 7px 0 #0041ca;
+  background: #e0ecff;
   border-radius: 4px;
   position: absolute;
   bottom: 8px;
@@ -2379,7 +2379,7 @@
 .rc-pill-cap .pc-l {
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 235, 0.6);
+  color: rgba(241, 245, 249, 0.7);
   font-size: 10px;
   font-weight: 700;
 }

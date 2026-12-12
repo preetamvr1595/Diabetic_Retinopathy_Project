@@ -77,7 +77,7 @@ const ClassificationStep = ({ imageId, onNext = () => { } }) => {
             <div className="text-center mb-4">
                 <div
                     className="d-inline-flex p-3 rounded-circle mb-2"
-                    style={{ background: '#f0d7ff', color: '#1a1a1a', border: '2px solid #1a1a1a' }}
+                    style={{ background: '#e0ecff', color: '#0041ca', border: '1px solid #bfdbfe' }}
                 >
                     <i className="bi bi-graph-up-arrow fs-3"></i>
                 </div>
@@ -103,12 +103,12 @@ const ClassificationStep = ({ imageId, onNext = () => { } }) => {
 
                         <div className="row g-4 mt-2">
                             <div className="col-md-6">
-                                <div className="p-4 rounded-4 text-start h-100" style={{ background: '#f6f6e0', border: '1.5px solid #1a1a1a' }}>
+                                <div className="p-4 rounded-4 text-start h-100" style={{ background: '#f4f8ff', border: '1px solid #cbd5e1' }}>
                                     <div className="small fw-bold text-muted mb-3 d-flex justify-content-between">
                                         <span>ENSEMBLE CONFIDENCE</span>
                                         <span className="text-primary">{confidenceScore.toFixed(1)}%</span>
                                     </div>
-                                    <div className="bg-white rounded-pill p-1 overflow-hidden mb-3" style={{ height: '14px', border: '1.5px solid #1a1a1a' }}>
+                                    <div className="bg-white rounded-pill p-1 overflow-hidden mb-3" style={{ height: '14px', border: '1px solid #bfdbfe' }}>
                                         <div className="h-100 bg-primary rounded-pill" style={{ width: `${confidenceScore}%`, transition: 'width 1s ease-out' }}></div>
                                     </div>
 
@@ -126,11 +126,11 @@ const ClassificationStep = ({ imageId, onNext = () => { } }) => {
                             </div>
 
                             <div className="col-md-6">
-                                <div className="p-4 rounded-4 text-start h-100" style={{ background: '#f6f6e0', border: '1.5px solid #1a1a1a' }}>
+                                <div className="p-4 rounded-4 text-start h-100" style={{ background: '#f4f8ff', border: '1px solid #cbd5e1' }}>
                                     <h6 className="small fw-bold text-muted mb-3">ENSEMBLE MODEL BREAKDOWN</h6>
                                     <div className="d-flex flex-column gap-2">
                                         {modelsList.map((m, idx) => (
-                                            <div key={idx} className="d-flex justify-content-between align-items-center bg-white px-3 py-2 rounded-3" style={{ border: '1.5px solid #1a1a1a' }}>
+                                            <div key={idx} className="d-flex justify-content-between align-items-center bg-white px-3 py-2 rounded-3" style={{ border: '1px solid #cbd5e1' }}>
                                                 <span className="small fw-bold text-main">{m.name}</span>
                                                 <span className="small fw-bold text-primary">
                                                     {m.predicted_class.replace(/_/g, ' ')} ({(m.confidence * 100).toFixed(1)}%)
@@ -138,9 +138,9 @@ const ClassificationStep = ({ imageId, onNext = () => { } }) => {
                                             </div>
                                         ))}
                                         {ensembleBenchmark && (
-                                            <div className="d-flex justify-content-between align-items-center pt-2 mt-1" style={{ borderTop: '1px solid #c9c9b8' }}>
+                                            <div className="d-flex justify-content-between align-items-center pt-2 mt-1" style={{ borderTop: '1px solid #cbd5e1' }}>
                                                 <span className="small text-muted" style={{ fontSize: '11.5px' }}>HELD-OUT BENCHMARK</span>
-                                                <span className="small fw-bold" style={{ color: '#034f46', fontSize: '12px' }}>
+                                                <span className="small fw-bold" style={{ color: '#059669', fontSize: '12px' }}>
                                                     {(ensembleBenchmark.accuracy * 100).toFixed(1)}% Acc &middot; Kappa {ensembleBenchmark.quadratic_kappa}
                                                 </span>
                                             </div>

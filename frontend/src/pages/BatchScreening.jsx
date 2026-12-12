@@ -85,7 +85,7 @@ const BatchScreening = ({ user }) => {
 
             <div className="med-card p-4 mb-4">
                 {error && (
-                    <div className="p-3 rounded-3 small fw-bold mb-3" style={{ background: '#ffe2bf', border: '1.5px solid #1a1a1a', color: '#8a2d00' }}>
+                    <div className="p-3 rounded-3 small fw-bold mb-3" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c' }}>
                         {error}
                     </div>
                 )}
@@ -141,8 +141,8 @@ const BatchScreening = ({ user }) => {
                     className="p-4 rounded-4 text-center transition-all"
                     style={{
                         cursor: 'pointer',
-                        border: '2px dashed #1a1a1a',
-                        background: isDragActive ? '#f0d7ff' : '#ffffeb'
+                        border: isDragActive ? '2px dashed #0041ca' : '2px dashed #93c5fd',
+                        background: isDragActive ? '#e0ecff' : '#f8fbff'
                     }}
                 >
                     <input {...getInputProps()} />
@@ -158,16 +158,16 @@ const BatchScreening = ({ user }) => {
                 <div className="med-card p-4">
                     <div className="row g-3 mb-4">
                         <div className="col-md-3">
-                            <div className="p-3 rounded-4 text-center" style={{ background: '#e3ecff', border: '1.5px solid #1a1a1a' }}>
+                            <div className="p-3 rounded-4 text-center" style={{ background: '#eff6ff', border: '1px solid #bfdbfe' }}>
                                 <div className="h2 fw-bold text-primary mb-0">{batchResult.total_processed}</div>
                                 <div className="small fw-bold text-muted" style={{ fontSize: '11px' }}>TOTAL SCREENED</div>
                             </div>
                         </div>
                         {Object.entries(batchResult.stage_counts || {}).map(([stage, count], idx) => {
-                            const tints = ['#d6f0e0', '#ffe2bf', '#f0d7ff', '#ffd6f4', '#e4e4d0'];
+                            const tints = ['#ecfdf5', '#fff7ed', '#f5f3ff', '#eff6ff', '#f1f5f9'];
                             return (
                                 <div key={stage} className="col-md-3">
-                                    <div className="p-3 rounded-4 text-center" style={{ background: tints[idx % tints.length], border: '1.5px solid #1a1a1a' }}>
+                                    <div className="p-3 rounded-4 text-center" style={{ background: tints[idx % tints.length], border: '1px solid #cbd5e1' }}>
                                         <div className="h2 fw-bold text-main mb-0">{count}</div>
                                         <div className="small fw-bold text-muted" style={{ fontSize: '11px' }}>{stage.replace(/_/g, ' ').toUpperCase()}</div>
                                     </div>
@@ -206,7 +206,7 @@ const BatchScreening = ({ user }) => {
                                             ) : r.status === 'error' ? (
                                                 <span className="text-danger">{r.error}</span>
                                             ) : (
-                                                <span style={{ color: r.label === 'No_DR' ? '#034f46' : '#c2410c' }}>
+                                                <span style={{ color: r.label === 'No_DR' ? '#059669' : '#c2410c' }}>
                                                     {r.dr_binary ? `${r.dr_binary} — ` : ''}{r.verdict}
                                                 </span>
                                             )}
