@@ -2,6 +2,13 @@ import React, { useEffect, useState } from 'react';
 import './LandingPage.css';
 import retinacoreLogo from '../assets/retinacore_logo.png';
 import retinacoreEye from '../assets/retinacore_eye.png';
+import trackFundusOrig from '../assets/tracks/seg_original.webp';
+import trackFilterClahe from '../assets/tracks/filter_CLAHE_Wavelet.webp';
+import trackFilterAce from '../assets/tracks/filter_ACE_ME_Novel.webp';
+import trackSegOverlay from '../assets/tracks/seg_overlay.webp';
+import trackSegMask from '../assets/tracks/seg_mask.webp';
+import trackGradcam from '../assets/tracks/cls_gradcam.webp';
+import trackReportPreview from '../assets/tracks/report_preview.webp';
 
 const EyeLogoIcon = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -67,15 +74,12 @@ const CLINICAL_TRACKS = [
     eg: 'Cosine similarity >= 0.441 + structural validation',
     unlocks: 'Blocks documents, blank captures, and everyday photos with HTTP 422 before classification runs.',
     art: (
-      <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
-        <rect x="28" y="24" width="204" height="132" rx="18" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2.5" />
-        <circle cx="130" cy="90" r="46" fill="#eff6ff" stroke="#0041ca" strokeWidth="2.5" />
-        <circle cx="130" cy="90" r="24" fill="#061331" />
-        <circle cx="138" cy="82" r="7" fill="#ffffff" />
-        <path d="M52 90h18M190 90h18M130 34v14M130 132v14" stroke="#0041ca" strokeWidth="2.5" strokeLinecap="round" />
-        <rect x="84" y="128" width="92" height="22" rx="11" fill="#dcfce7" stroke="#059669" strokeWidth="2" />
-        <text x="130" y="143" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">VALID FUNDUS</text>
-      </svg>
+      <div className="rc-track-visual" aria-hidden="true">
+        <div className="rc-track-photo-card">
+          <img src={trackFundusOrig} alt="" />
+          <span className="rc-track-tag tag-mint">VALID FUNDUS &middot; 0.846</span>
+        </div>
+      </div>
     )
   },
   {
@@ -86,16 +90,18 @@ const CLINICAL_TRACKS = [
     eg: 'CLAHE L-channel, green extraction, Ben Graham normalization',
     unlocks: 'Surfaces subtle microaneurysms, hemorrhages, and hard exudates under uneven fundus lighting.',
     art: (
-      <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
-        <rect x="26" y="28" width="94" height="56" rx="12" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2.2" />
-        <rect x="140" y="28" width="94" height="56" rx="12" fill="#f0f7ff" stroke="#93c5fd" strokeWidth="2.2" />
-        <rect x="26" y="96" width="94" height="56" rx="12" fill="#e0ecff" stroke="#60a5fa" strokeWidth="2.2" />
-        <rect x="140" y="96" width="94" height="56" rx="12" fill="#061331" stroke="#0041ca" strokeWidth="2.2" />
-        <circle cx="73" cy="56" r="16" fill="#0041ca" />
-        <circle cx="187" cy="56" r="16" stroke="#0041ca" strokeWidth="2.5" strokeDasharray="4 3" />
-        <path d="M52 124c12-16 30-16 42 0" stroke="#0041ca" strokeWidth="3" strokeLinecap="round" />
-        <text x="187" y="128" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">16x SUITES</text>
-      </svg>
+      <div className="rc-track-visual" aria-hidden="true">
+        <div className="rc-track-pair">
+          <div className="rc-track-tile">
+            <img src={trackFilterClahe} alt="" />
+            <span>CLAHE Wavelet</span>
+          </div>
+          <div className="rc-track-tile">
+            <img src={trackFilterAce} alt="" />
+            <span>ACE-ME Novel</span>
+          </div>
+        </div>
+      </div>
     )
   },
   {
@@ -106,12 +112,18 @@ const CLINICAL_TRACKS = [
     eg: '92.08% pixel accuracy · 69.32% Dice · 53.05% IoU',
     unlocks: 'Isolates fine retinal vasculature from the optic background so clinicians inspect vessel health directly.',
     art: (
-      <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
-        <rect x="34" y="22" width="192" height="136" rx="20" fill="#061331" stroke="#0041ca" strokeWidth="2.5" />
-        <path d="M74 134C96 108 112 88 148 80c24-5 44-16 58-34" stroke="#34d399" strokeWidth="4" strokeLinecap="round" />
-        <path d="M126 94c14 14 28 24 52 30M112 104c-10-16-8-34 2-50M148 80c6-18 18-28 32-34" stroke="#93c5fd" strokeWidth="2.8" strokeLinecap="round" />
-        <circle cx="192" cy="84" r="14" fill="#38bdf8" stroke="#ffffff" strokeWidth="2.5" />
-      </svg>
+      <div className="rc-track-visual" aria-hidden="true">
+        <div className="rc-track-pair">
+          <div className="rc-track-tile">
+            <img src={trackSegOverlay} alt="" />
+            <span>Vessel Overlay</span>
+          </div>
+          <div className="rc-track-tile">
+            <img src={trackSegMask} alt="" />
+            <span>U-Net Mask</span>
+          </div>
+        </div>
+      </div>
     )
   },
   {
@@ -122,15 +134,19 @@ const CLINICAL_TRACKS = [
     eg: 'EfficientNetB0 (93.01%) + DenseNet121 (91.96%) 50/50 Fusion',
     unlocks: 'Delivers 0.9792 Macro AUC across 5 ICDR grades with zero severe cases misclassified as No_DR.',
     art: (
-      <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
-        <rect x="24" y="34" width="90" height="44" rx="12" fill="#ffffff" stroke="#93c5fd" strokeWidth="2.2" />
-        <rect x="24" y="102" width="90" height="44" rx="12" fill="#ffffff" stroke="#93c5fd" strokeWidth="2.2" />
-        <rect x="148" y="64" width="92" height="52" rx="14" fill="#0041ca" stroke="#1e40af" strokeWidth="2.2" />
-        <path d="M114 56l34 26M114 124l34-26" stroke="#0041ca" strokeWidth="2.5" />
-        <text x="69" y="60" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">EffNetB0</text>
-        <text x="69" y="128" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">DenseNet</text>
-        <text x="194" y="95" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">93.01% FUSE</text>
-      </svg>
+      <div className="rc-track-visual" aria-hidden="true">
+        <div className="rc-track-ensemble-wrap">
+          <div className="rc-track-nodes">
+            <span>EffNetB0</span>
+            <span>DenseNet121</span>
+            <b>93.01% FUSE</b>
+          </div>
+          <div className="rc-track-tile">
+            <img src={trackGradcam} alt="" />
+            <span>Grad-CAM Map</span>
+          </div>
+        </div>
+      </div>
     )
   },
   {
@@ -141,13 +157,11 @@ const CLINICAL_TRACKS = [
     eg: 'Binary DR: YES / NO verdict · ICDR 0–4 · Batch CSV · Analytics',
     unlocks: 'Generates explainable spatial heatmaps and dual Doctor/Patient printable summaries in seconds.',
     art: (
-      <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
-        <rect x="44" y="20" width="172" height="140" rx="16" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2.5" />
-        <rect x="62" y="38" width="76" height="22" rx="11" fill="#059669" />
-        <text x="100" y="53" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">DR: VERDICT</text>
-        <circle cx="178" cy="54" r="18" fill="#e0ecff" stroke="#0041ca" strokeWidth="2" />
-        <path d="M62 84h136M62 104h104M62 124h88" stroke="#64748b" strokeWidth="3" strokeLinecap="round" />
-      </svg>
+      <div className="rc-track-visual" aria-hidden="true">
+        <div className="rc-track-report-sheet">
+          <img src={trackReportPreview} alt="" />
+        </div>
+      </div>
     )
   }
 ];

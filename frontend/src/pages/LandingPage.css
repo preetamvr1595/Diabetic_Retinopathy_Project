@@ -870,7 +870,7 @@
 
 .rc-tg-art {
   position: absolute;
-  inset: 14% 8% 42%;
+  inset: 11% 6% 42%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -883,6 +883,156 @@
 .rc-tg-art svg {
   max-width: 100%;
   max-height: 100%;
+}
+
+.rc-track-visual {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rc-track-photo-card {
+  position: relative;
+  height: 100%;
+  max-height: 184px;
+  aspect-ratio: 1 / 1;
+  background: #061331;
+  border: 2px solid var(--rc-ink);
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 var(--rc-ink);
+  overflow: hidden;
+  padding: 5px;
+}
+
+.rc-track-photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+.rc-track-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--rc-ink);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.rc-track-tag.tag-mint {
+  background: #dcfce7;
+  color: #065f46;
+}
+
+.rc-track-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  max-height: 184px;
+}
+
+.rc-track-tile {
+  position: relative;
+  height: 100%;
+  max-height: 172px;
+  aspect-ratio: 1 / 1;
+  background: #061331;
+  border: 2px solid var(--rc-ink);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 var(--rc-ink);
+  overflow: hidden;
+}
+
+.rc-track-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rc-track-tile span {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--rc-ink);
+  border-radius: 999px;
+  padding: 2px 6px;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--rc-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-track-ensemble-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  max-height: 176px;
+}
+
+.rc-track-nodes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rc-track-nodes span,
+.rc-track-nodes b {
+  border: 1.5px solid var(--rc-ink);
+  border-radius: 10px;
+  padding: 6px 11px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--rc-ink);
+}
+
+.rc-track-nodes span {
+  background: #ffffff;
+  color: var(--rc-ink);
+}
+
+.rc-track-nodes b {
+  background: #0041ca;
+  color: #ffffff;
+}
+
+.rc-track-report-sheet {
+  height: 100%;
+  max-height: 196px;
+  background: #ffffff;
+  border: 2px solid var(--rc-ink);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--rc-ink);
+  overflow: hidden;
+  padding: 4px;
+}
+
+.rc-track-report-sheet img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .rc-tg-c.on .rc-tg-art {
