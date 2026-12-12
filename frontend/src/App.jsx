@@ -24,7 +24,7 @@ function App() {
     const [step, setStep] = useState(1);
     const [imageId, setImageId] = useState(null);
     const [reportNotes, setReportNotes] = useState('');
-    const [reportView, setReportView] = useState('doctor'); // 'doctor' | 'patient' | 'combined'
+    const [reportView, setReportView] = useState('doctor'); // 'doctor' | 'patient'
     const [downloadingFmt, setDownloadingFmt] = useState(null);
     const [exportError, setExportError] = useState('');
     const [analysisData, setAnalysisData] = useState({
@@ -231,8 +231,7 @@ function App() {
                                 <div className="d-flex justify-content-center gap-2 flex-wrap mb-3">
                                     {[
                                         { id: 'doctor', label: 'Doctor Clinical Report' },
-                                        { id: 'patient', label: 'Patient Guidance Report' },
-                                        { id: 'combined', label: 'Complete (Doctor + Patient)' }
+                                        { id: 'patient', label: 'Patient Guidance Report' }
                                     ].map((opt) => (
                                         <button
                                             key={opt.id}
@@ -287,7 +286,7 @@ function App() {
                         <PrescriptionSection
                             analysisData={analysisData}
                             user={user}
-                            view={reportView === 'combined' ? 'doctor' : reportView}
+                            view={reportView}
                             onViewChange={setReportView}
                             notes={reportNotes}
                             onNotesChange={setReportNotes}
