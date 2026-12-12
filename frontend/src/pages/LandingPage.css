@@ -1190,7 +1190,7 @@
   margin-top: 14px;
 }
 
-.rc-rs-when span {
+.rc-rs-when > span {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--rc-mute);
@@ -1202,21 +1202,33 @@
 
 .rc-rs-when ol {
   display: grid;
-  gap: 7px;
+  gap: 8px;
   list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
 .rc-rs-when li {
   display: grid;
-  grid-template-columns: 76px 1fr;
+  grid-template-columns: minmax(126px, max-content) minmax(0, 1fr);
   align-items: baseline;
-  gap: 10px;
-  font-size: 13.5px;
+  gap: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
+.rc-rs-when li > span {
+  color: var(--rc-ink2);
+  font-weight: 500;
+  min-width: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
 .rc-rs-when li b {
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--rc-ink);
   white-space: nowrap;
@@ -2179,9 +2191,12 @@
 .rc-pw-back li {
   border-bottom: 1px solid rgba(26, 26, 26, 0.16);
   justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
   padding-bottom: 7px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
+  text-align: right;
   display: flex;
 }
 
@@ -2190,6 +2205,7 @@
   text-transform: uppercase;
   color: var(--rc-mute);
   font-size: 10px;
+  flex: none;
 }
 
 .rc-pw-bk-bc {
