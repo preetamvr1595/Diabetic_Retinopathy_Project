@@ -79,64 +79,84 @@ const Chatbot = ({ initialOpen = false, analysisData = {} }) => {
                         initial={{ opacity: 0, scale: 0.9, y: 20 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                        className="med-card shadow-lg mb-4 d-flex flex-column p-0 overflow-hidden"
+                        className="mb-3 d-flex flex-column overflow-hidden"
                         style={{
                             width: '380px',
-                            height: '550px',
-                            border: '1px solid var(--med-border)',
+                            maxWidth: 'calc(100vw - 2rem)',
+                            height: '540px',
+                            border: '2px solid #1a1a1a',
                             borderRadius: '24px',
-                            background: 'rgba(255, 255, 255, 0.98)',
-                            backdropFilter: 'blur(10px)'
+                            boxShadow: '6px 6px 0 #1a1a1a',
+                            background: '#ffffeb'
                         }}
                     >
-                        {/* Clinical Header */}
-                        <div className="p-4 bg-primary text-white d-flex justify-content-between align-items-center shadow-sm">
+                        {/* Dark Editorial Clinical Header */}
+                        <div
+                            className="p-3 px-4 d-flex justify-content-between align-items-center"
+                            style={{
+                                background: '#1a1a1a',
+                                color: '#ffffeb',
+                                borderBottom: '2px solid #1a1a1a'
+                            }}
+                        >
                             <div className="d-flex align-items-center gap-3">
                                 <div className="position-relative">
-                                    <div className="bg-white p-1 rounded-circle">
-                                        <img src={avatarImg} alt="AI" style={{ width: '40px', height: '40px', borderRadius: '50%' }} />
+                                    <div className="p-1 rounded-circle" style={{ background: '#f0d7ff', border: '1.5px solid #ffffeb' }}>
+                                        <img src={avatarImg} alt="AI" style={{ width: '36px', height: '36px', borderRadius: '50%' }} />
                                     </div>
-                                    <span className="position-absolute bottom-0 end-0 bg-success border border-white border-2 rounded-circle" style={{ width: '12px', height: '12px' }}></span>
+                                    <span
+                                        className="position-absolute bottom-0 end-0 rounded-circle"
+                                        style={{ width: '11px', height: '11px', background: '#34d399', border: '2px solid #1a1a1a' }}
+                                    ></span>
                                 </div>
                                 <div>
-                                    <h6 className="mb-0 fw-bold">Clinical AI Bot</h6>
-                                    <span style={{ fontSize: '0.7rem', opacity: 0.9 }}>{provider}</span>
+                                    <h6 className="mb-0 fw-bold" style={{ color: '#ffffeb', fontSize: '0.95rem' }}>
+                                        RetinaCore <span style={{ fontFamily: 'var(--font-serif-italic)', fontStyle: 'italic', color: '#f0d7ff', fontWeight: 400 }}>Assistant</span>
+                                    </h6>
+                                    <span style={{ fontSize: '0.7rem', color: 'rgba(255,255,235,0.68)' }}>{provider}</span>
                                 </div>
                             </div>
                             <button
-                                className="btn btn-sm btn-light rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm"
-                                style={{ width: '32px', height: '32px' }}
+                                type="button"
+                                className="btn btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
+                                style={{ width: '32px', height: '32px', background: '#f0d7ff', color: '#1a1a1a', border: '1.5px solid #ffffeb' }}
                                 onClick={() => setIsOpen(false)}
+                                aria-label="Close Assistant"
                             >
-                                <i className="bi bi-x-lg text-primary fw-bold" style={{ fontSize: '0.9rem' }}></i>
+                                <i className="bi bi-x-lg fw-bold" style={{ fontSize: '0.85rem' }}></i>
                             </button>
                         </div>
 
                         {/* Chat Body */}
                         <div
                             ref={scrollRef}
-                            className="flex-grow-1 p-4 overflow-auto bg-light bg-opacity-10"
-                            style={{ scrollBehavior: 'smooth' }}
+                            className="flex-grow-1 p-3 overflow-auto"
+                            style={{ scrollBehavior: 'smooth', background: '#ffffeb' }}
                         >
                             {messages.map((m, i) => (
                                 <div
                                     key={i}
-                                    className={`d-flex mb-4 ${m.role === 'user' ? 'justify-content-end' : 'justify-content-start'}`}
+                                    className={`d-flex mb-3 ${m.role === 'user' ? 'justify-content-end' : 'justify-content-start'}`}
                                 >
                                     {m.role === 'assistant' && (
                                         <div className="me-2 mt-auto">
-                                            <img src={avatarImg} alt="Bot" style={{ width: '24px', height: '24px', borderRadius: '50%' }} />
+                                            <img
+                                                src={avatarImg}
+                                                alt="Bot"
+                                                style={{ width: '24px', height: '24px', borderRadius: '50%', border: '1px solid #1a1a1a' }}
+                                            />
                                         </div>
                                     )}
                                     <div
-                                        className={`p-3 rounded-4 shadow-sm ${m.role === 'user'
-                                            ? 'bg-primary text-white'
-                                            : 'bg-white text-main border'
-                                            }`}
+                                        className="p-3"
                                         style={{
-                                            maxWidth: '80%',
+                                            maxWidth: '82%',
                                             fontSize: '0.85rem',
                                             lineHeight: '1.5',
+                                            background: m.role === 'user' ? '#0041ca' : '#ffffff',
+                                            color: m.role === 'user' ? '#ffffff' : '#1a1a1a',
+                                            border: '1.5px solid #1a1a1a',
+                                            borderRadius: '16px',
                                             borderBottomRightRadius: m.role === 'user' ? '4px' : '16px',
                                             borderBottomLeftRadius: m.role === 'user' ? '16px' : '4px'
                                         }}
@@ -147,15 +167,15 @@ const Chatbot = ({ initialOpen = false, analysisData = {} }) => {
                             ))}
 
                             {isTyping && (
-                                <div className="d-flex justify-content-start mb-4">
+                                <div className="d-flex justify-content-start mb-3">
                                     <div className="me-2 mt-auto">
                                         <img src={avatarImg} alt="Bot" style={{ width: '24px', height: '24px', borderRadius: '50%' }} />
                                     </div>
-                                    <div className="px-3 py-2 bg-white rounded-4 shadow-sm text-muted border">
+                                    <div className="px-3 py-2 bg-white rounded-4 text-muted" style={{ border: '1.5px solid #1a1a1a' }}>
                                         <div className="d-flex gap-1 align-items-center">
-                                            <motion.span animate={{ opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 1.5, delay: 0 }} className="bg-primary rounded-circle" style={{ width: '4px', height: '4px' }} />
-                                            <motion.span animate={{ opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 1.5, delay: 0.2 }} className="bg-primary rounded-circle" style={{ width: '4px', height: '4px' }} />
-                                            <motion.span animate={{ opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 1.5, delay: 0.4 }} className="bg-primary rounded-circle" style={{ width: '4px', height: '4px' }} />
+                                            <motion.span animate={{ opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 1.5, delay: 0 }} className="bg-primary rounded-circle" style={{ width: '5px', height: '5px' }} />
+                                            <motion.span animate={{ opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 1.5, delay: 0.2 }} className="bg-primary rounded-circle" style={{ width: '5px', height: '5px' }} />
+                                            <motion.span animate={{ opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 1.5, delay: 0.4 }} className="bg-primary rounded-circle" style={{ width: '5px', height: '5px' }} />
                                         </div>
                                     </div>
                                 </div>
@@ -163,13 +183,19 @@ const Chatbot = ({ initialOpen = false, analysisData = {} }) => {
                         </div>
 
                         {/* Quick Prompts */}
-                        <div className="px-3 py-3 bg-white border-top">
+                        <div className="px-3 py-2" style={{ background: '#f6f6e0', borderTop: '1.5px solid #1a1a1a' }}>
                             <div className="d-flex gap-2 overflow-auto pb-1 no-scrollbar">
                                 {quickPrompts.map((p, i) => (
                                     <button
                                         key={i}
-                                        className="btn btn-sm btn-outline-primary rounded-pill py-1 px-3 white-space-nowrap"
-                                        style={{ fontSize: '0.75rem', fontWeight: '500' }}
+                                        type="button"
+                                        className="btn btn-sm rounded-pill py-1 px-3 fw-bold text-nowrap"
+                                        style={{
+                                            fontSize: '0.73rem',
+                                            background: '#ffffff',
+                                            color: '#1a1a1a',
+                                            border: '1.5px solid #1a1a1a'
+                                        }}
                                         onClick={() => handleSend(p)}
                                     >
                                         {p}
@@ -179,23 +205,25 @@ const Chatbot = ({ initialOpen = false, analysisData = {} }) => {
                         </div>
 
                         {/* Input Area */}
-                        <div className="p-4 bg-white border-top">
+                        <div className="p-3 bg-white" style={{ borderTop: '1.5px solid #1a1a1a' }}>
                             <div className="d-flex gap-2 align-items-center">
                                 <input
                                     type="text"
-                                    className="form-control border-0 bg-light rounded-pill px-4 py-2"
-                                    style={{ fontSize: '0.9rem' }}
-                                    placeholder="Type your message..."
+                                    className="med-input py-2"
+                                    style={{ fontSize: '0.88rem', borderRadius: '999px' }}
+                                    placeholder="Ask clinical assistant..."
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
-                                    onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                                 />
                                 <motion.button
-                                    whileHover={{ scale: 1.1 }}
-                                    whileTap={{ scale: 0.9 }}
-                                    className="btn btn-primary rounded-circle p-0 d-flex align-items-center justify-content-center"
-                                    style={{ width: '42px', height: '42px' }}
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    type="button"
+                                    className="btn p-0 rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                                    style={{ width: '42px', height: '42px', background: '#0041ca', color: '#fff', border: '1.5px solid #1a1a1a' }}
                                     onClick={() => handleSend()}
+                                    aria-label="Send message"
                                 >
                                     <i className="bi bi-send-fill"></i>
                                 </motion.button>
@@ -208,26 +236,31 @@ const Chatbot = ({ initialOpen = false, analysisData = {} }) => {
             {/* Floating Avatar Button */}
             <motion.div
                 initial={false}
-                animate={{
-                    y: [0, -10, 0],
-                }}
-                transition={{
-                    duration: 4,
-                    repeat: Infinity,
-                    ease: "easeInOut"
-                }}
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
                 className={`position-relative ${isOpen ? 'd-none' : ''}`}
             >
                 <motion.button
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    whileTap={{ scale: 0.9 }}
-                    className="btn p-0 shadow-lg rounded-circle overflow-hidden border-4 border-white bg-white"
-                    style={{ width: '80px', height: '80px' }}
+                    whileHover={{ scale: 1.06 }}
+                    whileTap={{ scale: 0.94 }}
+                    type="button"
+                    className="btn p-0 rounded-circle overflow-hidden"
+                    style={{
+                        width: '74px',
+                        height: '74px',
+                        border: '2.5px solid #1a1a1a',
+                        boxShadow: '4px 4px 0 #1a1a1a',
+                        background: '#f0d7ff'
+                    }}
                     onClick={() => setIsOpen(!isOpen)}
+                    aria-label="Open RetinaCore AI Assistant"
                 >
                     <img src={avatarImg} alt="Chatbot" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </motion.button>
-                <div className="position-absolute top-0 end-0 bg-danger rounded-circle border border-white border-3" style={{ width: '20px', height: '20px' }}></div>
+                <div
+                    className="position-absolute top-0 end-0 rounded-circle"
+                    style={{ width: '18px', height: '18px', background: '#34d399', border: '2px solid #1a1a1a' }}
+                ></div>
             </motion.div>
         </div>
     );

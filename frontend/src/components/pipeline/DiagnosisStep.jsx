@@ -60,14 +60,15 @@ const DiagnosisStep = ({ imageId, onNext }) => {
     const modelsList = Array.isArray(diagnosis?.models) ? diagnosis.models : [];
 
     return (
-        <div className="animate-fade-in py-4">
-            <div className="d-flex justify-content-between align-items-end mb-4">
+        <div className="animate-fade-in py-3">
+            <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
                 <div>
-                    <h2 className="fw-bold h3 mb-1">IMAGE DIAGNOSIS</h2>
-                    <p className="text-muted small mb-0">Multi-model ensemble screening with Grad-CAM explainability</p>
+                    <span className="med-badge badge-orange mb-2">Step 04 &middot; 50/50 RGB Fusion + Grad-CAM</span>
+                    <h2 className="h2 mb-1 rc-editorial-title">Multi-Model <em>Diagnosis</em></h2>
+                    <p className="text-muted small mb-0">Ensemble pathology detection with visual lesion attribution</p>
                 </div>
                 <button
-                    className="btn-med btn-med-primary shadow-sm"
+                    className="btn-med btn-med-primary"
                     onClick={() => onNext(diagnosis)}
                     disabled={!diagnosis || !!diagnosis?.error}
                 >
@@ -78,14 +79,21 @@ const DiagnosisStep = ({ imageId, onNext }) => {
 
             <div className="row g-4 mb-4">
                 <div className={diagnosis?.gradcam ? 'col-lg-7' : 'col-lg-12'}>
-                    <div className="med-card p-5 text-center shadow-lg border-0 h-100">
+                    <div className="med-card p-4 p-sm-5 text-center h-100">
                         <div className="mb-4">
-                            <div className={`d-inline-flex p-4 rounded-circle mb-3 ${isHealthy ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger'}`}>
+                            <div
+                                className="d-inline-flex p-4 rounded-circle mb-3"
+                                style={{
+                                    background: isHealthy ? '#d6f0e0' : '#ffe2bf',
+                                    color: isHealthy ? '#034f46' : '#8a2d00',
+                                    border: '2px solid #1a1a1a'
+                                }}
+                            >
                                 <i className={`bi ${isHealthy ? 'bi-shield-check' : 'bi-exclamation-triangle'} display-4`}></i>
                             </div>
-                            <h4 className="fw-bold h2 mb-1">DIAGNOSTIC VERDICT</h4>
-                            <div className="d-flex justify-content-center gap-2 align-items-center mb-4">
-                                <span className="med-badge badge-blue px-3 py-2 fs-5">
+                            <h4 className="fw-bold h3 mb-2">Diagnostic Verdict</h4>
+                            <div className="d-flex justify-content-center gap-2 align-items-center flex-wrap mb-4">
+                                <span className="med-badge badge-blue px-3 py-2" style={{ fontSize: '0.9rem' }}>
                                     {diagnosis?.verdict?.toUpperCase() || 'ERROR'}
                                 </span>
                                 {diagnosis?.consensus && (
@@ -98,10 +106,10 @@ const DiagnosisStep = ({ imageId, onNext }) => {
                             {/* Confidence Index */}
                             <div className="mx-auto" style={{ maxWidth: '420px' }}>
                                 <div className="d-flex justify-content-between align-items-center mb-2">
-                                    <span className="smaller fw-bold text-muted">ENSEMBLE CONFIDENCE INDEX</span>
-                                    <span className="smaller fw-bold text-primary">{(diagnosis?.confidence * 100).toFixed(1)}%</span>
+                                    <span className="small fw-bold text-muted" style={{ fontSize: '11px' }}>ENSEMBLE CONFIDENCE INDEX</span>
+                                    <span className="small fw-bold text-primary">{(diagnosis?.confidence * 100).toFixed(1)}%</span>
                                 </div>
-                                <div className="bg-light rounded-pill p-1 shadow-sm overflow-hidden" style={{ height: '12px' }}>
+                                <div className="rounded-pill p-1 overflow-hidden" style={{ height: '14px', background: '#f6f6e0', border: '1.5px solid #1a1a1a' }}>
                                     <motion.div
                                         initial={{ width: 0 }}
                                         animate={{ width: `${diagnosis?.confidence * 100}%` }}
@@ -117,10 +125,14 @@ const DiagnosisStep = ({ imageId, onNext }) => {
                                 <h6 className="small fw-bold text-muted mb-3">ATTACHED MODEL VOTES ({modelsList.length})</h6>
                                 <div className="d-flex flex-column gap-2">
                                     {modelsList.map((m, idx) => (
-                                        <div key={idx} className="d-flex justify-content-between align-items-center p-3 bg-light rounded-3 border">
+                                        <div
+                                            key={idx}
+                                            className="d-flex justify-content-between align-items-center p-3 rounded-3"
+                                            style={{ background: '#f6f6e0', border: '1.5px solid #1a1a1a' }}
+                                        >
                                             <div>
                                                 <div className="small fw-bold text-main">{m.name}</div>
-                                                <div className="smaller text-muted" style={{ fontSize: '11px' }}>
+                                                <div className="text-muted" style={{ fontSize: '11px', fontWeight: 600 }}>
                                                     Weight: {(m.weight * 100).toFixed(0)}%
                                                 </div>
                                             </div>
@@ -138,12 +150,15 @@ const DiagnosisStep = ({ imageId, onNext }) => {
 
                 {diagnosis?.gradcam && (
                     <div className="col-lg-5">
-                        <div className="med-card med-card-blue p-4 shadow-lg border-0 h-100 d-flex flex-column">
+                        <div className="med-card med-card-blue p-4 h-100 d-flex flex-column">
                             <div className="d-flex justify-content-between align-items-center mb-3">
                                 <span className="small fw-bold text-muted">AI ATTENTION MAP</span>
                                 <span className="med-badge badge-blue">GRAD-CAM</span>
                             </div>
-                            <div className="bg-white rounded-4 p-2 border shadow-sm text-center flex-grow-1 d-flex align-items-center justify-content-center">
+                            <div
+                                className="rounded-4 p-2 text-center flex-grow-1 d-flex align-items-center justify-content-center"
+                                style={{ background: '#121211', border: '2px solid #1a1a1a' }}
+                            >
                                 <img
                                     src={`data:image/jpeg;base64,${diagnosis.gradcam}`}
                                     alt="Grad-CAM Attention Heatmap"
@@ -151,8 +166,8 @@ const DiagnosisStep = ({ imageId, onNext }) => {
                                     style={{ maxHeight: '340px' }}
                                 />
                             </div>
-                            <p className="smaller text-muted mt-3 mb-0">
-                                Warmer regions (red/yellow) highlight retinal features that contributed most strongly to the model prediction.
+                            <p className="small text-muted mt-3 mb-0">
+                                Warmer regions (red/yellow) highlight retinal features contributing most strongly to the ensemble decision.
                             </p>
                         </div>
                     </div>

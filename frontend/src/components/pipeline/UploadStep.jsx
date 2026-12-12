@@ -87,18 +87,21 @@ const UploadStep = ({ onUpload, initialPatient }) => {
     if (rejectedUpload) {
         const { message, quality, preview } = rejectedUpload;
         return (
-            <div className="d-flex flex-column align-items-center justify-content-center py-5">
+            <div className="d-flex flex-column align-items-center justify-content-center py-4">
                 <motion.div
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="med-card p-5 w-100 shadow-lg border-0 bg-white"
-                    style={{ maxWidth: '640px', borderRadius: 'var(--radius-lg)', borderTop: '6px solid #dc3545' }}
+                    className="med-card p-4 p-sm-5 w-100 bg-white"
+                    style={{ maxWidth: '640px', borderTop: '8px solid #ffa946' }}
                 >
                     <div className="text-center mb-4">
-                        <div className="d-inline-flex p-3 rounded-circle bg-danger bg-opacity-10 text-danger mb-3">
+                        <div
+                            className="d-inline-flex p-3 rounded-circle mb-3"
+                            style={{ background: '#ffe2bf', color: '#8a2d00', border: '2px solid #1a1a1a' }}
+                        >
                             <i className="bi bi-shield-x fs-1"></i>
                         </div>
-                        <h3 className="fw-bold h4 text-danger mb-1">NON-RETINAL IMAGE BLOCKED</h3>
+                        <h3 className="h3 mb-1 rc-editorial-title">Non-Retinal Image <em>Blocked</em></h3>
                         <p className="text-muted small mb-0">
                             Quality Score: <strong>{quality?.quality_score ?? 0}/100</strong>
                             {quality?.fundus_similarity != null && (
@@ -112,13 +115,13 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                             <img
                                 src={`data:image/jpeg;base64,${preview}`}
                                 alt="Rejected non-retinal input"
-                                className="img-fluid rounded-4 border border-danger shadow-sm"
-                                style={{ maxHeight: '210px', opacity: 0.85 }}
+                                className="img-fluid rounded-4"
+                                style={{ maxHeight: '210px', opacity: 0.9, border: '2px solid #1a1a1a' }}
                             />
                         </div>
                     )}
 
-                    <div className="alert alert-danger border-0 bg-danger bg-opacity-10 text-danger small mb-4">
+                    <div className="p-3 rounded-3 small mb-4" style={{ background: '#ffe2bf', border: '1.5px solid #1a1a1a', color: '#1a1a1a' }}>
                         <div className="fw-bold mb-1">{message}</div>
                         {Array.isArray(quality?.warnings) && quality.warnings.length > 0 && (
                             <ul className="mb-0 ps-3 mt-1">
@@ -130,10 +133,10 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                     </div>
 
                     <button
-                        className="btn-med btn-med-primary w-100 justify-content-center py-3"
+                        className="btn-med btn-med-primary w-100 justify-content-center"
                         onClick={() => setRejectedUpload(null)}
                     >
-                        <i className="bi bi-arrow-repeat me-2"></i>
+                        <i className="bi bi-arrow-repeat me-1"></i>
                         UPLOAD A VALID RETINAL FUNDUS IMAGE
                     </button>
                 </motion.div>
@@ -144,18 +147,21 @@ const UploadStep = ({ onUpload, initialPatient }) => {
     if (pendingUpload) {
         const { id, quality, base64, patientData } = pendingUpload;
         return (
-            <div className="d-flex flex-column align-items-center justify-content-center py-5">
+            <div className="d-flex flex-column align-items-center justify-content-center py-4">
                 <motion.div
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="med-card p-5 w-100 shadow-lg border-0 bg-white"
-                    style={{ maxWidth: '640px', borderRadius: 'var(--radius-lg)' }}
+                    className="med-card p-4 p-sm-5 w-100 bg-white"
+                    style={{ maxWidth: '640px' }}
                 >
                     <div className="text-center mb-4">
-                        <div className="d-inline-flex p-3 rounded-circle bg-warning bg-opacity-10 text-warning mb-3">
+                        <div
+                            className="d-inline-flex p-3 rounded-circle mb-3"
+                            style={{ background: '#ffe2bf', color: '#1a1a1a', border: '2px solid #1a1a1a' }}
+                        >
                             <i className="bi bi-exclamation-triangle-fill fs-2"></i>
                         </div>
-                        <h3 className="fw-bold h4 mb-1">FUNDUS QUALITY CHECK</h3>
+                        <h3 className="h3 mb-1 rc-editorial-title">Fundus Quality <em>Check</em></h3>
                         <p className="text-muted small mb-0">
                             Quality Score: <strong>{quality.quality_score}/100</strong> &middot; Valid fundus with minor warnings
                         </p>
@@ -166,13 +172,13 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                             <img
                                 src={`data:image/jpeg;base64,${base64}`}
                                 alt="Uploaded preview"
-                                className="img-fluid rounded-4 border shadow-sm"
-                                style={{ maxHeight: '220px' }}
+                                className="img-fluid rounded-4"
+                                style={{ maxHeight: '220px', border: '2px solid #1a1a1a' }}
                             />
                         </div>
                     )}
 
-                    <div className="alert alert-warning border-0 bg-warning bg-opacity-10 text-dark small mb-4">
+                    <div className="p-3 rounded-3 small mb-4" style={{ background: '#f6f6e0', border: '1.5px solid #1a1a1a', color: '#1a1a1a' }}>
                         <ul className="mb-0 ps-3">
                             {quality.warnings.map((w, idx) => (
                                 <li key={idx}>{w}</li>
@@ -202,30 +208,35 @@ const UploadStep = ({ onUpload, initialPatient }) => {
     }
 
     return (
-        <div className="d-flex flex-column align-items-center justify-content-center py-4">
+        <div className="d-flex flex-column align-items-center justify-content-center py-3">
             <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
+                initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="med-card med-card-blue p-5 w-100 text-center shadow-lg border-0"
-                style={{ maxWidth: '680px', borderRadius: 'var(--radius-lg)' }}
+                className="med-card p-4 p-sm-5 w-100 text-center"
+                style={{ maxWidth: '720px' }}
             >
                 <div className="mb-4">
                     {error && (
-                        <div className="alert alert-danger py-2 small mb-4 border-0 bg-danger bg-opacity-10 text-danger fw-bold">
+                        <div className="p-3 rounded-3 small mb-4 fw-bold" style={{ background: '#ffe2bf', border: '1.5px solid #1a1a1a', color: '#8a2d00' }}>
                             <i className="bi bi-exclamation-triangle me-2"></i>
                             {error.toUpperCase()}
                         </div>
                     )}
-                    <div className="d-inline-flex p-4 rounded-circle bg-primary bg-opacity-10 text-primary mb-3">
-                        <i className="bi bi-cloud-arrow-up display-5"></i>
+                    <div
+                        className="d-inline-flex p-3 rounded-circle mb-3"
+                        style={{ background: '#f0d7ff', color: '#1a1a1a', border: '2px solid #1a1a1a' }}
+                    >
+                        <i className="bi bi-cloud-arrow-up fs-2"></i>
                     </div>
-                    <h2 className="fw-bold h3 mb-2">SOURCE ACQUISITION</h2>
-                    <p className="text-muted small">Enter patient details and upload retinal fundus photography</p>
+                    <h2 className="h2 mb-1 rc-editorial-title">Source <em>Acquisition</em></h2>
+                    <p className="text-muted small mb-0">Enter optional patient metadata and drop a retinal fundus image</p>
                 </div>
 
                 {/* Patient Intake Fields */}
-                <div className="bg-white rounded-4 p-3 mb-4 border text-start shadow-sm">
-                    <div className="smaller fw-bold text-muted mb-2 text-uppercase">Patient &amp; Laterality Intake (Optional)</div>
+                <div className="rounded-4 p-3 mb-4 text-start" style={{ background: '#f6f6e0', border: '1.5px solid #1a1a1a' }}>
+                    <div className="fw-bold text-muted mb-2 text-uppercase" style={{ fontSize: '11px', letterSpacing: '0.1em' }}>
+                        Patient &amp; Laterality Intake (Optional)
+                    </div>
                     <div className="row g-2">
                         <div className="col-md-5">
                             <input
@@ -277,33 +288,39 @@ const UploadStep = ({ onUpload, initialPatient }) => {
 
                 <div
                     {...getRootProps()}
-                    className={`p-5 mb-4 rounded-4 border-2 border-dashed transition-all d-flex flex-column align-items-center justify-content-center ${isDragActive ? 'border-primary bg-primary bg-opacity-5' : 'border-light bg-white'
-                        }`}
-                    style={{ cursor: 'pointer', minHeight: '210px' }}
+                    className="p-5 mb-4 rounded-4 transition-all d-flex flex-column align-items-center justify-content-center"
+                    style={{
+                        cursor: 'pointer',
+                        minHeight: '205px',
+                        border: '2px dashed #1a1a1a',
+                        background: isDragActive ? '#f0d7ff' : '#ffffeb'
+                    }}
                 >
                     <input {...getInputProps({ ref: fileInputRef })} />
-                    <div className="mb-3">
-                        <i className={`bi bi-images h1 ${isDragActive ? 'text-primary' : 'text-muted'}`}></i>
+                    <div className="mb-2">
+                        <i className={`bi bi-images h1 ${isDragActive ? 'text-primary' : 'text-main'}`}></i>
                     </div>
                     <p className="fw-bold text-main mb-1">
-                        {isDragActive ? 'Drop your image here' : 'Drop retinal image or click to browse'}
+                        {isDragActive ? 'Drop retinal image here' : 'Drop retinal image or click to browse'}
                     </p>
-                    <p className="text-muted small">Only retinal fundus scans accepted &middot; Non-retinal/paper photos blocked automatically</p>
+                    <p className="text-muted small mb-0">Fundus gatekeeper active &middot; Non-retinal/paper photos blocked automatically</p>
                 </div>
 
-                <div className="d-flex align-items-center justify-content-center gap-4 mb-4">
-                    <div className="d-flex align-items-center gap-2">
-                        <i className="bi bi-shield-check text-success"></i>
-                        <span className="smaller fw-bold text-muted" style={{ fontSize: '10px' }}>RETINAL GATEKEEPER</span>
-                    </div>
-                    <div className="d-flex align-items-center gap-2">
-                        <i className="bi bi-cpu text-primary"></i>
-                        <span className="smaller fw-bold text-muted" style={{ fontSize: '10px' }}>MULTI-MODEL ENSEMBLE</span>
-                    </div>
+                <div className="d-flex align-items-center justify-content-center flex-wrap gap-2 mb-4">
+                    <span className="med-badge badge-mint">
+                        <i className="bi bi-shield-check"></i> GATEKEEPER &ge; 0.441
+                    </span>
+                    <span className="med-badge badge-blue">
+                        <i className="bi bi-cpu"></i> 50/50 DUAL-RGB ENSEMBLE
+                    </span>
+                    <span className="med-badge badge-pink">
+                        <i className="bi bi-layers"></i> ATTENTION U-NET + 16 FILTERS
+                    </span>
                 </div>
 
                 <button
-                    className="btn-med btn-med-primary w-100 py-3 justify-content-center"
+                    className="btn-med btn-med-primary w-100 justify-content-center"
+                    style={{ height: '50px' }}
                     disabled={isUploading}
                     onClick={() => document.querySelector('input[type="file"]')?.click()}
                 >
@@ -315,7 +332,7 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                     ) : (
                         <>
                             <i className="bi bi-plus-lg"></i>
-                            SELECT CLINICAL RECORD
+                            SELECT RETINAL FUNDUS RECORD
                         </>
                     )}
                 </button>

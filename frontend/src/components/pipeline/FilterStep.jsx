@@ -62,14 +62,15 @@ const FilterStep = ({ imageId, onNext }) => {
     );
 
     return (
-        <div className="animate-fade-in py-4">
-            <div className="d-flex justify-content-between align-items-end mb-4">
+        <div className="animate-fade-in py-3">
+            <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
                 <div>
-                    <h2 className="fw-bold h3 mb-1">IMAGE ENHANCEMENT</h2>
-                    <p className="text-muted small mb-0">Select the optimal enhancement algorithm for final diagnosis</p>
+                    <span className="med-badge badge-pink mb-2">Step 02 &middot; 16 Clinical Filters</span>
+                    <h2 className="h2 mb-1 rc-editorial-title">Image <em>Enhancement</em></h2>
+                    <p className="text-muted small mb-0">Inspect ACE-ME, CLAHE, green-channel &amp; Ben Graham lesion views before vessel segmentation</p>
                 </div>
                 <button
-                    className="btn-med btn-med-primary shadow-sm"
+                    className="btn-med btn-med-primary"
                     onClick={() => onNext(filters)}
                     disabled={filters.length === 0}
                 >
@@ -78,57 +79,64 @@ const FilterStep = ({ imageId, onNext }) => {
                 </button>
             </div>
 
-            <div className="row g-4 mb-5">
+            <div className="row g-4 mb-4">
                 <div className="col-lg-12">
-                    <div className="med-card p-0 overflow-hidden shadow-lg border-0">
+                    <div className="med-card p-0 overflow-hidden">
                         <div className="row g-0">
                             {/* Study Selection Panel */}
-                            <div className="col-md-3 border-end bg-light bg-opacity-30 p-4">
-                                <h6 className="small fw-bold text-muted mb-4">ALGORITHM SELECTION</h6>
-                                <div className="d-flex flex-column gap-2 overflow-auto pe-2" style={{ maxHeight: '600px' }}>
-                                    {filters.map((f, i) => (
-                                        <div
-                                            key={i}
-                                            onClick={() => setSelectedFilter(f.name)}
-                                            className={`p-3 rounded-3 cursor-pointer border transition-all ${selectedFilter === f.name
-                                                ? 'border-primary bg-white shadow-sm'
-                                                : 'border-transparent opacity-75'
-                                                }`}
-                                            style={{ cursor: 'pointer' }}
-                                        >
-                                            <div className="d-flex justify-content-between align-items-center mb-1">
-                                                <span className={`small fw-bold ${selectedFilter === f.name ? 'text-primary' : 'text-main'}`}>
-                                                    {f.name.replace(/_/g, ' ')}
-                                                </span>
-                                                {selectedFilter === f.name && (
-                                                    <div className="bg-primary rounded-circle" style={{ width: '6px', height: '6px' }}></div>
-                                                )}
+                            <div className="col-md-4 col-lg-3 p-4" style={{ background: '#f6f6e0', borderRight: '2px solid #1a1a1a' }}>
+                                <h6 className="small fw-bold text-muted mb-3 text-uppercase" style={{ letterSpacing: '0.1em' }}>
+                                    Algorithm Selection
+                                </h6>
+                                <div className="d-flex flex-column gap-2 overflow-auto pe-1" style={{ maxHeight: '560px' }}>
+                                    {filters.map((f, i) => {
+                                        const isOn = selectedFilter === f.name;
+                                        return (
+                                            <div
+                                                key={i}
+                                                onClick={() => setSelectedFilter(f.name)}
+                                                className="p-3 rounded-3 transition-all"
+                                                style={{
+                                                    cursor: 'pointer',
+                                                    background: isOn ? '#f0d7ff' : '#ffffff',
+                                                    border: isOn ? '2px solid #1a1a1a' : '1.5px solid #d4d4be',
+                                                    boxShadow: isOn ? '3px 3px 0 #1a1a1a' : 'none'
+                                                }}
+                                            >
+                                                <div className="d-flex justify-content-between align-items-center mb-1">
+                                                    <span className="small fw-bold text-main">
+                                                        {f.name.replace(/_/g, ' ')}
+                                                    </span>
+                                                    {isOn && (
+                                                        <span className="rounded-circle" style={{ width: '8px', height: '8px', background: '#0041ca' }}></span>
+                                                    )}
+                                                </div>
+                                                <div className="text-muted fw-bold" style={{ fontSize: '10.5px' }}>
+                                                    SSIM FIDELITY: {f.metrics?.SSIM?.toFixed(3)}
+                                                </div>
                                             </div>
-                                            <div className="smaller text-muted" style={{ fontSize: '10px' }}>
-                                                SSIM FIDELITY: {f.metrics?.SSIM?.toFixed(3)}
-                                            </div>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             </div>
 
                             {/* Viewport */}
-                            <div className="col-md-9 p-5 position-relative bg-white">
-                                <div className="text-center mb-5">
-                                    <div className="med-badge badge-blue mb-2">{selectedFilter.replace(/_/g, ' ')}</div>
-                                    <h4 className="fw-bold h5 mb-0">Active Viewport</h4>
+                            <div className="col-md-8 col-lg-9 p-4 p-sm-5 bg-white">
+                                <div className="text-center mb-4">
+                                    <span className="med-badge badge-blue mb-2">{selectedFilter.replace(/_/g, ' ')}</span>
+                                    <h4 className="fw-bold h5 mb-0">Active Enhancement Viewport</h4>
                                 </div>
 
-                                <div className="mx-auto position-relative" style={{ maxWidth: '500px' }}>
+                                <div className="mx-auto" style={{ maxWidth: '480px' }}>
                                     <img
                                         src={`data:image/jpeg;base64,${activeFilter?.image}`}
-                                        className="img-fluid rounded-4 shadow-lg border shadow-sm"
-                                        style={{ width: '100%', height: 'auto', background: '#f8fafc' }}
+                                        className="img-fluid rounded-4"
+                                        style={{ width: '100%', height: 'auto', background: '#121211', border: '2px solid #1a1a1a' }}
                                         alt="Enhanced View"
                                     />
-                                    <div className="mt-3 d-flex justify-content-between align-items-center px-2">
-                                        <span className="smaller fw-bold text-muted">RESOLUTION: 1240x1240 PX</span>
-                                        <span className="smaller fw-bold text-primary">SCAN COMPLETED</span>
+                                    <div className="mt-3 d-flex justify-content-between align-items-center px-1">
+                                        <span className="small fw-bold text-muted" style={{ fontSize: '11.5px' }}>FUNDUS CONTRAST ENHANCEMENT</span>
+                                        <span className="small fw-bold text-primary" style={{ fontSize: '11.5px' }}>SSIM {activeFilter?.metrics?.SSIM?.toFixed(4)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -138,42 +146,42 @@ const FilterStep = ({ imageId, onNext }) => {
             </div>
 
             {/* Validation Table */}
-            <div className="med-card shadow-lg border-0 p-4">
-                <div className="mb-4">
-                    <h4 className="fw-bold h5 mb-1">VALIDATION METRICS</h4>
-                    <p className="text-muted smaller">Comparative performance analysis of all available enhancement algorithms</p>
+            <div className="med-card p-4">
+                <div className="mb-3">
+                    <h4 className="fw-bold h5 mb-1">Validation Metrics</h4>
+                    <p className="text-muted small mb-0">Comparative performance analysis of all 16 enhancement algorithms</p>
                 </div>
 
                 <div className="table-responsive">
                     <table className="table table-hover align-middle mb-0">
-                        <thead className="bg-light">
+                        <thead>
                             <tr>
-                                <th className="border-0 small fw-bold text-muted py-3">NAME</th>
-                                <th className="border-0 small fw-bold text-muted py-3 text-center">SSIM FIDELITY</th>
-                                <th className="border-0 small fw-bold text-muted py-3 text-center">PSNR (dB)</th>
-                                <th className="border-0 small fw-bold text-muted py-3 text-center">MSE ERROR</th>
-                                <th className="border-0 small fw-bold text-muted py-3 text-end">STATUS</th>
+                                <th className="small fw-bold py-3">Algorithm</th>
+                                <th className="small fw-bold py-3 text-center">SSIM Fidelity</th>
+                                <th className="small fw-bold py-3 text-center">PSNR (dB)</th>
+                                <th className="small fw-bold py-3 text-center">MSE Error</th>
+                                <th className="small fw-bold py-3 text-end">Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             {filters.map((f, i) => (
-                                <tr key={i} className={f?.name === selectedFilter ? 'bg-primary bg-opacity-5' : ''}>
+                                <tr key={i} style={f?.name === selectedFilter ? { background: '#f0d7ff40' } : undefined}>
                                     <td className="py-3 fw-bold small text-main">{f?.name?.replace(/_/g, ' ')}</td>
                                     <td className="text-center py-3">
                                         <div className="d-flex align-items-center justify-content-center gap-3">
-                                            <div className="flex-grow-1 bg-light rounded-pill overflow-hidden" style={{ maxWidth: '100px', height: '6px' }}>
+                                            <div className="flex-grow-1 rounded-pill overflow-hidden" style={{ maxWidth: '100px', height: '8px', background: '#e4e4d0', border: '1px solid #1a1a1a' }}>
                                                 <div className="h-100 bg-primary" style={{ width: `${(f?.metrics?.SSIM || 0) * 100}%` }}></div>
                                             </div>
-                                            <span className="smaller fw-bold text-main">{f?.metrics?.SSIM?.toFixed(4)}</span>
+                                            <span className="small fw-bold text-main">{f?.metrics?.SSIM?.toFixed(4)}</span>
                                         </div>
                                     </td>
-                                    <td className="text-center py-3 smaller text-muted">{f?.metrics?.PSNR?.toFixed(2)}</td>
-                                    <td className="text-center py-3 smaller text-muted">{f?.metrics?.MSE?.toFixed(2)}</td>
+                                    <td className="text-center py-3 small text-muted">{f?.metrics?.PSNR?.toFixed(2)}</td>
+                                    <td className="text-center py-3 small text-muted">{f?.metrics?.MSE?.toFixed(2)}</td>
                                     <td className="text-end py-3">
                                         {f?.name === selectedFilter ? (
-                                            <span className="med-badge badge-blue">ACTIVE</span>
+                                            <span className="med-badge badge-pink">ACTIVE</span>
                                         ) : (
-                                            <span className="smaller fw-bold text-muted opacity-50">READY</span>
+                                            <span className="small fw-bold text-muted">READY</span>
                                         )}
                                     </td>
                                 </tr>

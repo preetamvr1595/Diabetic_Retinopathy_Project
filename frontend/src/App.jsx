@@ -145,27 +145,46 @@ function App() {
                 return (
                     <div className="animate-fade-in text-center pb-5">
                         <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
+                            initial={{ scale: 0.94, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            className="med-card p-5 border-0 shadow-lg bg-white mb-4 no-print"
+                            className="med-card p-5 mb-4 no-print"
+                            style={{ background: isDR ? '#fff8f4' : '#f4fff9' }}
                         >
-                            <div className={`mb-3 d-inline-flex p-4 rounded-circle ${isDR ? 'bg-danger bg-opacity-10 text-danger' : 'bg-success bg-opacity-10 text-success'}`}>
+                            <div
+                                className="mb-3 d-inline-flex p-4 rounded-circle"
+                                style={{
+                                    background: isDR ? '#ffe2bf' : '#d6f0e0',
+                                    color: isDR ? '#8a2d00' : '#034f46',
+                                    border: '2px solid #1a1a1a'
+                                }}
+                            >
                                 <i className={`bi ${isDR ? 'bi-exclamation-octagon-fill' : 'bi-shield-check'} display-4`}></i>
                             </div>
-                            <div className="mb-2">
-                                <span className={`badge rounded-pill px-4 py-2 fs-6 ${isDR ? 'bg-danger' : 'bg-success'}`}>
+                            <div className="mb-3">
+                                <span
+                                    className="med-badge px-4 py-2"
+                                    style={{
+                                        fontSize: '0.85rem',
+                                        background: isDR ? '#ffa946' : '#34d399',
+                                        color: '#1a1a1a'
+                                    }}
+                                >
                                     DIABETIC RETINOPATHY: {drBinary} ({isDR ? 'POSITIVE' : 'NEGATIVE'})
                                 </span>
                             </div>
-                            <h1 className="fw-bold h2 mb-2 text-main">
-                                {isDR ? `DR DETECTED — ${(cls?.verdict || cls?.label || '').toUpperCase()}` : 'NO DIABETIC RETINOPATHY DETECTED'}
+                            <h1 className="h2 mb-2 rc-editorial-title">
+                                {isDR ? (
+                                    <>DR Detected &mdash; <em>{(cls?.verdict || cls?.label || '').replace(/_/g, ' ')}</em></>
+                                ) : (
+                                    <>No Diabetic Retinopathy <em>Detected</em></>
+                                )}
                             </h1>
                             <p className="text-muted mb-3 small fw-bold">
                                 Ensemble Confidence: <span className="text-primary">{confPct}%</span> &middot; Consensus: <span>{cls?.consensus || 'Multi-Model'}</span>
                             </p>
                             {analysisData.savedCase && (
                                 <div className="mb-4">
-                                    <span className="med-badge badge-blue px-3 py-2">
+                                    <span className="med-badge badge-pink px-3 py-2">
                                         <i className="bi bi-database-check me-1"></i>
                                         SAVED TO CLINIC DB: {analysisData.savedCase.case_code}
                                     </span>
@@ -173,16 +192,16 @@ function App() {
                             )}
 
                             <div className="d-flex justify-content-center gap-3 flex-wrap">
-                                <button className="btn-med btn-med-outline px-5 py-3" onClick={() => window.print()}>
-                                    <i className="bi bi-file-earmark-pdf me-2"></i>
+                                <button className="btn-med btn-med-outline px-4" onClick={() => window.print()}>
+                                    <i className="bi bi-file-earmark-pdf me-1"></i>
                                     PRINT / SAVE PDF REPORT
                                 </button>
-                                <button className="btn-med btn-med-outline px-4 py-3" onClick={() => setActiveTab('analytics')}>
-                                    <i className="bi bi-clock-history me-2"></i>
+                                <button className="btn-med btn-med-secondary px-4" onClick={() => setActiveTab('analytics')}>
+                                    <i className="bi bi-clock-history me-1"></i>
                                     VIEW CASE HISTORY
                                 </button>
-                                <button className="btn-med btn-med-primary px-5 py-3 shadow-sm" onClick={reset}>
-                                    <i className="bi bi-plus-lg me-2"></i>
+                                <button className="btn-med btn-med-primary px-4" onClick={reset}>
+                                    <i className="bi bi-plus-lg me-1"></i>
                                     NEW CASE STUDY
                                 </button>
                             </div>
@@ -215,10 +234,28 @@ function App() {
             />
 
             {/* Mobile Tab Switcher */}
-            <div className="d-flex d-md-none justify-content-center gap-2 p-2 bg-white border-bottom no-print">
-                <button className={`btn btn-sm rounded-pill ${activeTab === 'scan' ? 'btn-primary' : 'btn-light'}`} onClick={() => setActiveTab('scan')}>Single Scan</button>
-                <button className={`btn btn-sm rounded-pill ${activeTab === 'batch' ? 'btn-primary' : 'btn-light'}`} onClick={() => setActiveTab('batch')}>Batch</button>
-                <button className={`btn btn-sm rounded-pill ${activeTab === 'analytics' ? 'btn-primary' : 'btn-light'}`} onClick={() => setActiveTab('analytics')}>Analytics</button>
+            <div className="d-flex d-md-none justify-content-center gap-2 p-2 border-bottom no-print" style={{ background: '#ffffeb', borderBottomColor: '#1a1a1a' }}>
+                <button
+                    className="btn btn-sm rounded-pill px-3 fw-bold"
+                    style={activeTab === 'scan' ? { background: '#1a1a1a', color: '#ffffeb' } : { background: '#f6f6e0', color: '#1a1a1a', border: '1px solid #1a1a1a' }}
+                    onClick={() => setActiveTab('scan')}
+                >
+                    Single Scan
+                </button>
+                <button
+                    className="btn btn-sm rounded-pill px-3 fw-bold"
+                    style={activeTab === 'batch' ? { background: '#1a1a1a', color: '#ffffeb' } : { background: '#f6f6e0', color: '#1a1a1a', border: '1px solid #1a1a1a' }}
+                    onClick={() => setActiveTab('batch')}
+                >
+                    Batch
+                </button>
+                <button
+                    className="btn btn-sm rounded-pill px-3 fw-bold"
+                    style={activeTab === 'analytics' ? { background: '#1a1a1a', color: '#ffffeb' } : { background: '#f6f6e0', color: '#1a1a1a', border: '1px solid #1a1a1a' }}
+                    onClick={() => setActiveTab('analytics')}
+                >
+                    Analytics
+                </button>
             </div>
 
             <main className="main-content">

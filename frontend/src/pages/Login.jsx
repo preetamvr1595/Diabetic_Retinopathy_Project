@@ -69,144 +69,194 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
     };
 
     return (
-        <div className="min-vh-100 d-flex align-items-center justify-content-center p-4" style={{ background: 'var(--med-bg)' }}>
+        <div
+            className="min-vh-100 d-flex align-items-center justify-content-center p-4 position-relative"
+            style={{
+                background:
+                    'radial-gradient(55% 60% at 85% 20%, rgba(3, 79, 70, 0.72), transparent 70%), radial-gradient(40% 50% at 15% 85%, rgba(240, 215, 255, 0.14), transparent 70%), #121211'
+            }}
+        >
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="med-card p-5 w-100 shadow-lg border-0"
-                style={{ maxWidth: '480px', borderRadius: 'var(--radius-lg)' }}
+                className="w-100 bg-white overflow-hidden"
+                style={{
+                    maxWidth: '490px',
+                    borderRadius: '26px',
+                    border: '2px solid #ffffeb',
+                    boxShadow: '8px 8px 0 #f0d7ff',
+                    background: '#ffffeb'
+                }}
             >
-                {/* Brand Header */}
-                {onBackToHome && (
-                    <div className="text-start mb-3">
+                {/* Top Editorial Banner Strip */}
+                <div
+                    className="d-flex justify-content-between align-items-center px-4 py-3"
+                    style={{
+                        background: '#1a1a1a',
+                        color: '#ffffeb',
+                        borderBottom: '2px solid #1a1a1a'
+                    }}
+                >
+                    <span className="d-inline-flex align-items-center gap-2 fw-bold" style={{ fontFamily: 'var(--font-display)', fontSize: '1rem' }}>
+                        <span
+                            className="d-inline-flex align-items-center justify-content-center"
+                            style={{
+                                width: '26px',
+                                height: '26px',
+                                borderRadius: '7px',
+                                background: '#0041ca',
+                                border: '1.5px solid #ffffeb'
+                            }}
+                        >
+                            <i className="bi bi-eye text-white" style={{ fontSize: '13px' }}></i>
+                        </span>
+                        RetinaCore
+                    </span>
+                    {onBackToHome && (
                         <button
                             type="button"
                             onClick={onBackToHome}
-                            className="btn btn-sm btn-link text-decoration-none p-0 text-muted fw-bold"
+                            className="btn btn-sm rounded-pill px-3 fw-bold"
+                            style={{
+                                background: 'rgba(255, 255, 235, 0.12)',
+                                color: '#ffffeb',
+                                border: '1px solid rgba(255, 255, 235, 0.35)',
+                                fontSize: '12px'
+                            }}
                         >
                             &larr; Back to Home
                         </button>
-                    </div>
-                )}
-                <div className="text-center mb-5">
-                    <div className="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 mb-3">
-                        <i className="bi bi-activity fs-1 text-primary"></i>
-                    </div>
-                    <h1 className="h3 mb-1 fw-bold tracking-tighter">RETINACORE</h1>
-                    <p className="text-muted small uppercase fw-800 opacity-50" style={{ letterSpacing: '1px' }}>Clinical Diagnostic Platform</p>
+                    )}
                 </div>
 
-                {/* Mode Toggle */}
-                <div className="d-flex p-1 bg-light rounded-pill mb-5 border">
-                    <button
-                        type="button"
-                        className={`btn flex-grow-1 rounded-pill py-2 fw-bold small ${mode === 'login' ? 'bg-white shadow-sm text-primary' : 'text-muted'}`}
-                        onClick={() => { setMode('login'); setError(''); }}
+                <div className="p-4 p-sm-5">
+                    <div className="text-center mb-4">
+                        <span className="med-badge badge-pink mb-3">
+                            <span className="rounded-circle d-inline-block" style={{ width: '7px', height: '7px', background: '#034f46' }}></span>
+                            CLINICAL WORKSPACE ACCESS
+                        </span>
+                        <h1 className="h2 mb-1 rc-editorial-title">
+                            Clinician <em>Portal.</em>
+                        </h1>
+                        <p className="text-muted small mb-0">Sign in to run fundus validation, ensemble staging &amp; PDF reports.</p>
+                    </div>
+
+                    {/* Mode Toggle */}
+                    <div
+                        className="d-flex p-1 rounded-pill mb-4"
+                        style={{ background: '#e4e4d0', border: '1.5px solid #1a1a1a' }}
                     >
-                        SIGN IN
-                    </button>
-                    <button
-                        type="button"
-                        className={`btn flex-grow-1 rounded-pill py-2 fw-bold small ${mode === 'signup' ? 'bg-white shadow-sm text-pink' : 'text-muted'}`}
-                        style={{ color: mode === 'signup' ? 'var(--med-secondary)' : '' }}
-                        onClick={() => { setMode('signup'); setError(''); }}
-                    >
-                        CREATE ACCOUNT
-                    </button>
-                </div>
+                        <button
+                            type="button"
+                            className="btn flex-grow-1 rounded-pill py-2 fw-bold small"
+                            style={mode === 'login' ? { background: '#1a1a1a', color: '#ffffeb' } : { color: '#4a4a43', background: 'transparent', border: 0 }}
+                            onClick={() => { setMode('login'); setError(''); }}
+                        >
+                            SIGN IN
+                        </button>
+                        <button
+                            type="button"
+                            className="btn flex-grow-1 rounded-pill py-2 fw-bold small"
+                            style={mode === 'signup' ? { background: '#1a1a1a', color: '#ffffeb' } : { color: '#4a4a43', background: 'transparent', border: 0 }}
+                            onClick={() => { setMode('signup'); setError(''); }}
+                        >
+                            CREATE ACCOUNT
+                        </button>
+                    </div>
 
-                <AnimatePresence mode="wait">
-                    <motion.form
-                        key={mode}
-                        initial={{ opacity: 0, x: 10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -10 }}
-                        onSubmit={handleSubmit}
-                    >
-                        {error && (
-                            <div className="alert alert-danger py-2 small mb-4 border-0 bg-danger bg-opacity-10 text-danger fw-bold">
-                                <i className="bi bi-exclamation-triangle me-2"></i>
-                                {error}
-                            </div>
-                        )}
-
-                        {mode === 'signup' && (
-                            <div className="mb-4">
-                                <label className="smaller fw-800 text-muted mb-2 d-block tracking-widest uppercase">FULL NAME</label>
-                                <input name="name" value={formData.name} onChange={handleChange} type="text" className="med-input" placeholder="Dr. John Doe" required />
-                            </div>
-                        )}
-
-                        <div className="mb-4">
-                            <label className="smaller fw-800 text-muted mb-2 d-block tracking-widest uppercase">EMAIL ADDRESS</label>
-                            <input name="email" value={formData.email} onChange={handleChange} type="email" className="med-input" placeholder="clinician@hospital.org" required />
-                        </div>
-
-                        <div className="mb-2">
-                            <label className="smaller fw-800 text-muted mb-2 d-block tracking-widest uppercase">PASSWORD</label>
-                            <input name="password" value={formData.password} onChange={handleChange} type="password" className="med-input" placeholder="••••••••" required />
-                        </div>
-
-                        {mode === 'signup' && formData.password && (
-                            <div className="mb-4 animate-fade-in text-start">
-                                <div className="d-flex justify-content-between align-items-center mb-1">
-                                    <span className="smaller fw-800 opacity-50" style={{ fontSize: '9px' }}>SECURITY ANALYSIS</span>
-                                    <span className={`smaller fw-800 uppercase ${passwordStrength === 'strong' ? 'text-success' : 'text-warning'}`} style={{ fontSize: '9px' }}>
-                                        {passwordStrength}
-                                    </span>
+                    <AnimatePresence mode="wait">
+                        <motion.form
+                            key={mode}
+                            initial={{ opacity: 0, x: 10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -10 }}
+                            onSubmit={handleSubmit}
+                        >
+                            {error && (
+                                <div className="p-3 rounded-3 mb-4 small fw-bold" style={{ background: '#ffe2bf', border: '1.5px solid #1a1a1a', color: '#8a2d00' }}>
+                                    <i className="bi bi-exclamation-triangle me-2"></i>
+                                    {error}
                                 </div>
-                                <div className="p-1 bg-light rounded-pill border" style={{ height: '8px' }}>
-                                    <motion.div
-                                        animate={{ width: passwordStrength === 'strong' ? '100%' : '50%' }}
-                                        className={`h-100 rounded-pill ${passwordStrength === 'strong' ? 'bg-success' : 'bg-warning'}`}
-                                    />
+                            )}
+
+                            {mode === 'signup' && (
+                                <div className="mb-3">
+                                    <label className="small fw-bold text-muted mb-1 d-block text-uppercase" style={{ letterSpacing: '0.1em', fontSize: '11px' }}>
+                                        FULL NAME
+                                    </label>
+                                    <input name="name" value={formData.name} onChange={handleChange} type="text" className="med-input" placeholder="Dr. John Doe" required />
                                 </div>
+                            )}
+
+                            <div className="mb-3">
+                                <label className="small fw-bold text-muted mb-1 d-block text-uppercase" style={{ letterSpacing: '0.1em', fontSize: '11px' }}>
+                                    EMAIL ADDRESS
+                                </label>
+                                <input name="email" value={formData.email} onChange={handleChange} type="email" className="med-input" placeholder="clinician@hospital.org" required />
                             </div>
-                        )}
 
-                        <div className="mt-4 d-grid gap-2">
-                            <button
-                                type="submit"
-                                className={`btn-med w-100 py-3 justify-content-center ${mode === 'login' ? 'btn-med-primary' : 'btn-med-secondary'}`}
-                                disabled={isLoading}
-                            >
-                                {isLoading ? (
-                                    <>
-                                        <span className="spinner-border spinner-border-sm" role="status"></span>
-                                        <span className="ms-2">AUTHENTICATING...</span>
-                                    </>
-                                ) : (
-                                    mode === 'login' ? 'SIGN IN TO DASHBOARD' : 'CREATE ACCOUNT & ENTER'
-                                )}
-                            </button>
+                            <div className="mb-2">
+                                <label className="small fw-bold text-muted mb-1 d-block text-uppercase" style={{ letterSpacing: '0.1em', fontSize: '11px' }}>
+                                    PASSWORD
+                                </label>
+                                <input name="password" value={formData.password} onChange={handleChange} type="password" className="med-input" placeholder="••••••••" required />
+                            </div>
 
-                            <button
-                                type="button"
-                                onClick={handleDemoAccess}
-                                className="btn-med btn-med-outline w-100 py-2 justify-content-center small"
-                            >
-                                <i className="bi bi-lightning-charge me-1 text-primary"></i>
-                                QUICK DEMO CLINICIAN ACCESS
-                            </button>
-                        </div>
-                    </motion.form>
-                </AnimatePresence>
+                            {mode === 'signup' && formData.password && (
+                                <div className="mb-3 mt-2 text-start">
+                                    <div className="d-flex justify-content-between align-items-center mb-1">
+                                        <span className="fw-bold text-muted" style={{ fontSize: '10px', letterSpacing: '0.08em' }}>PASSWORD STRENGTH</span>
+                                        <span className={`fw-bold text-uppercase ${passwordStrength === 'strong' ? 'text-success' : 'text-warning'}`} style={{ fontSize: '10px' }}>
+                                            {passwordStrength}
+                                        </span>
+                                    </div>
+                                    <div className="p-1 rounded-pill" style={{ height: '9px', background: '#f6f6e0', border: '1px solid #1a1a1a' }}>
+                                        <motion.div
+                                            animate={{ width: passwordStrength === 'strong' ? '100%' : '50%' }}
+                                            className="h-100 rounded-pill"
+                                            style={{ background: passwordStrength === 'strong' ? '#34d399' : '#ffa946' }}
+                                        />
+                                    </div>
+                                </div>
+                            )}
 
-                <div className="text-center pt-4 border-top mt-5">
-                    <div className="d-flex align-items-center justify-content-center gap-2 mb-2">
-                        <div className="p-1 rounded-circle bg-success"></div>
-                        <span className="smaller fw-800 text-muted opacity-50" style={{ fontSize: '10px' }}>SECURE CLINICAL SESSION // RETINACORE</span>
+                            <div className="mt-4 d-grid gap-2">
+                                <button
+                                    type="submit"
+                                    className="btn-med btn-med-primary w-100"
+                                    style={{ height: '50px' }}
+                                    disabled={isLoading}
+                                >
+                                    {isLoading ? (
+                                        <>
+                                            <span className="spinner-border spinner-border-sm" role="status"></span>
+                                            <span className="ms-2">AUTHENTICATING...</span>
+                                        </>
+                                    ) : (
+                                        mode === 'login' ? 'Sign In to Console →' : 'Create Account & Enter →'
+                                    )}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={handleDemoAccess}
+                                    className="btn-med btn-med-secondary w-100"
+                                    style={{ height: '48px' }}
+                                >
+                                    <i className="bi bi-lightning-charge"></i>
+                                    Quick Demo Clinician Access
+                                </button>
+                            </div>
+                        </motion.form>
+                    </AnimatePresence>
+
+                    <div className="text-center pt-3 mt-4" style={{ borderTop: '1px solid #e4e4d0' }}>
+                        <span className="fw-bold text-muted" style={{ fontSize: '10.5px', letterSpacing: '0.12em' }}>
+                            93.01% ENSEMBLE BENCHMARK // SECURE CLINICAL SESSION
+                        </span>
                     </div>
                 </div>
             </motion.div>
-
-            {/* Decorative Palette Elements */}
-            <div className="position-absolute bottom-0 start-0 p-5 opacity-20 d-none d-lg-block" style={{ pointerEvents: 'none' }}>
-                <div className="rounded-circle" style={{ width: '300px', height: '300px', background: 'var(--med-primary-soft)', filter: 'blur(80px)' }}></div>
-            </div>
-            <div className="position-absolute top-0 end-0 p-5 opacity-20 d-none d-lg-block" style={{ pointerEvents: 'none' }}>
-                <div className="rounded-circle" style={{ width: '300px', height: '300px', background: 'var(--med-secondary-soft)', filter: 'blur(80px)' }}></div>
-            </div>
         </div>
     );
 };

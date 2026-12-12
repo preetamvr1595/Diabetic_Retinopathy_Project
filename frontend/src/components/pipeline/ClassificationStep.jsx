@@ -73,46 +73,49 @@ const ClassificationStep = ({ imageId, onNext = () => { } }) => {
     );
 
     return (
-        <div className="animate-fade-in py-4">
-            <div className="text-center mb-5">
-                <div className="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 text-primary mb-2">
-                    <i className="bi bi-graph-up-arrow fs-2"></i>
+        <div className="animate-fade-in py-3">
+            <div className="text-center mb-4">
+                <div
+                    className="d-inline-flex p-3 rounded-circle mb-2"
+                    style={{ background: '#f0d7ff', color: '#1a1a1a', border: '2px solid #1a1a1a' }}
+                >
+                    <i className="bi bi-graph-up-arrow fs-3"></i>
                 </div>
-                <h2 className="fw-bold h3 mb-1">VASCULAR SEVERITY INDEX</h2>
-                <p className="text-muted small">Multi-model consensus grading based on RGB retinal features</p>
+                <h2 className="h2 mb-1 rc-editorial-title">Vascular Severity <em>Index</em></h2>
+                <p className="text-muted small mb-0">Multi-model ICDR consensus grading across the dual-RGB ensemble</p>
             </div>
 
             <div className="row g-4 justify-content-center">
                 <div className="col-lg-10">
-                    <div className="med-card p-5 shadow-lg border-0 text-center mb-4">
+                    <div className="med-card p-4 p-sm-5 text-center mb-4">
                         <div className="mb-4">
-                            <div className="d-flex justify-content-center gap-2 mb-3">
-                                <span className={`med-badge ${color} px-4 py-2 fs-6`}>{id}</span>
+                            <div className="d-flex justify-content-center gap-2 flex-wrap mb-3">
+                                <span className={`med-badge ${color} px-4 py-2`} style={{ fontSize: '0.85rem' }}>{id}</span>
                                 {result?.consensus && (
-                                    <span className="med-badge badge-blue px-3 py-2 fs-6">
+                                    <span className="med-badge badge-blue px-3 py-2" style={{ fontSize: '0.85rem' }}>
                                         {result.consensus.toUpperCase()} CONSENSUS
                                     </span>
                                 )}
                             </div>
-                            <h1 className="display-3 fw-bold text-main mb-2">{text}</h1>
-                            <p className="text-muted fw-bold">{full.toUpperCase()}</p>
+                            <h1 className="display-4 fw-bold text-main mb-2" style={{ letterSpacing: '-0.04em' }}>{text}</h1>
+                            <p className="text-muted fw-bold small">{full.toUpperCase()}</p>
                         </div>
 
                         <div className="row g-4 mt-2">
                             <div className="col-md-6">
-                                <div className="p-4 bg-light rounded-4 border text-start h-100">
+                                <div className="p-4 rounded-4 text-start h-100" style={{ background: '#f6f6e0', border: '1.5px solid #1a1a1a' }}>
                                     <div className="small fw-bold text-muted mb-3 d-flex justify-content-between">
                                         <span>ENSEMBLE CONFIDENCE</span>
                                         <span className="text-primary">{confidenceScore.toFixed(1)}%</span>
                                     </div>
-                                    <div className="bg-white rounded-pill p-1 shadow-sm overflow-hidden mb-3" style={{ height: '14px' }}>
+                                    <div className="bg-white rounded-pill p-1 overflow-hidden mb-3" style={{ height: '14px', border: '1.5px solid #1a1a1a' }}>
                                         <div className="h-100 bg-primary rounded-pill" style={{ width: `${confidenceScore}%`, transition: 'width 1s ease-out' }}></div>
                                     </div>
 
                                     {Object.keys(probs).length > 0 && (
                                         <div className="d-flex flex-column gap-2 mt-3">
                                             {Object.entries(probs).map(([cls, p]) => (
-                                                <div key={cls} className="d-flex justify-content-between align-items-center smaller">
+                                                <div key={cls} className="d-flex justify-content-between align-items-center small">
                                                     <span className="text-muted">{cls.replace(/_/g, ' ')}</span>
                                                     <span className="fw-bold text-main">{(p * 100).toFixed(1)}%</span>
                                                 </div>
@@ -123,21 +126,21 @@ const ClassificationStep = ({ imageId, onNext = () => { } }) => {
                             </div>
 
                             <div className="col-md-6">
-                                <div className="p-4 bg-light rounded-4 border text-start h-100">
+                                <div className="p-4 rounded-4 text-start h-100" style={{ background: '#f6f6e0', border: '1.5px solid #1a1a1a' }}>
                                     <h6 className="small fw-bold text-muted mb-3">ENSEMBLE MODEL BREAKDOWN</h6>
                                     <div className="d-flex flex-column gap-2">
                                         {modelsList.map((m, idx) => (
-                                            <div key={idx} className="d-flex justify-content-between align-items-center bg-white px-3 py-2 rounded-3 border">
-                                                <span className="smaller fw-bold text-main">{m.name}</span>
-                                                <span className="smaller fw-bold text-primary">
+                                            <div key={idx} className="d-flex justify-content-between align-items-center bg-white px-3 py-2 rounded-3" style={{ border: '1.5px solid #1a1a1a' }}>
+                                                <span className="small fw-bold text-main">{m.name}</span>
+                                                <span className="small fw-bold text-primary">
                                                     {m.predicted_class.replace(/_/g, ' ')} ({(m.confidence * 100).toFixed(1)}%)
                                                 </span>
                                             </div>
                                         ))}
                                         {ensembleBenchmark && (
-                                            <div className="d-flex justify-content-between align-items-center pt-2 border-top mt-1">
-                                                <span className="smaller text-muted">HELD-OUT TEST BENCHMARK</span>
-                                                <span className="smaller fw-bold text-success">
+                                            <div className="d-flex justify-content-between align-items-center pt-2 mt-1" style={{ borderTop: '1px solid #c9c9b8' }}>
+                                                <span className="small text-muted" style={{ fontSize: '11.5px' }}>HELD-OUT BENCHMARK</span>
+                                                <span className="small fw-bold" style={{ color: '#034f46', fontSize: '12px' }}>
                                                     {(ensembleBenchmark.accuracy * 100).toFixed(1)}% Acc &middot; Kappa {ensembleBenchmark.quadratic_kappa}
                                                 </span>
                                             </div>
@@ -147,10 +150,10 @@ const ClassificationStep = ({ imageId, onNext = () => { } }) => {
                             </div>
                         </div>
 
-                        <div className="mt-5">
-                            <button className="btn-med btn-med-primary px-5 py-3 shadow-sm" onClick={() => onNext(result)}>
+                        <div className="mt-4 pt-2">
+                            <button className="btn-med btn-med-primary px-5" style={{ height: '52px' }} onClick={() => onNext(result)}>
                                 COMMIT TO PATIENT FILE &amp; GENERATE REPORT
-                                <i className="bi bi-file-earmark-medical ms-2"></i>
+                                <i className="bi bi-file-earmark-medical ms-1"></i>
                             </button>
                         </div>
                     </div>

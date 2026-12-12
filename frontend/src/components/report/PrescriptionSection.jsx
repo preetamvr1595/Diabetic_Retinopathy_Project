@@ -210,18 +210,18 @@ const PrescriptionSection = ({ analysisData, user }) => {
             <div className="d-flex justify-content-center gap-3 mb-4 no-print">
                 <button
                     onClick={() => setView('doctor')}
-                    className={`btn px-4 py-2 rounded-pill fw-bold transition-all shadow-sm ${view === 'doctor' ? 'btn-primary' : 'btn-outline-primary bg-white'}`}
-                    style={{ flex: 1, maxWidth: '250px' }}
+                    className={`btn-med ${view === 'doctor' ? 'btn-med-primary' : 'btn-med-outline'}`}
+                    style={{ flex: 1, maxWidth: '240px' }}
                 >
-                    <i className="bi bi-file-medical me-2"></i>
+                    <i className="bi bi-file-medical"></i>
                     DOCTOR VIEW
                 </button>
                 <button
                     onClick={() => setView('patient')}
-                    className={`btn px-4 py-2 rounded-pill fw-bold transition-all shadow-sm ${view === 'patient' ? 'btn-med-pink' : 'btn-outline-secondary bg-white text-muted'}`}
-                    style={{ flex: 1, maxWidth: '250px' }}
+                    className={`btn-med ${view === 'patient' ? 'btn-med-secondary' : 'btn-med-outline'}`}
+                    style={{ flex: 1, maxWidth: '240px' }}
                 >
-                    <i className="bi bi-person-check me-2"></i>
+                    <i className="bi bi-person-check"></i>
                     PATIENT VIEW
                 </button>
             </div>
@@ -233,8 +233,8 @@ const PrescriptionSection = ({ analysisData, user }) => {
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: 20 }}
-                        className="bg-white shadow-lg overflow-hidden"
-                        style={{ borderTop: '6px solid #2196f3', borderRadius: '12px' }}
+                        className="med-card p-0 overflow-hidden bg-white"
+                        style={{ borderTop: '8px solid #0041ca' }}
                     >
                         <div className="p-5">
                             {/* Report Header */}
@@ -425,8 +425,8 @@ const PrescriptionSection = ({ analysisData, user }) => {
                         initial={{ opacity: 0, x: 20 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -20 }}
-                        className="bg-white shadow-lg overflow-hidden"
-                        style={{ borderTop: '6px solid #e91e63', borderRadius: '12px' }}
+                        className="med-card p-0 overflow-hidden bg-white"
+                        style={{ borderTop: '8px solid #034f46' }}
                     >
                         <div className="p-5">
                             <h2 className="fw-bold h4 mb-3 text-main">Patient Guidance &amp; Next Steps</h2>
@@ -492,8 +492,8 @@ const PrescriptionSection = ({ analysisData, user }) => {
                             </div>
 
                             {/* Disclaimer */}
-                            <div className="mt-4 p-3 rounded-3 text-start border" style={{ borderColor: 'rgba(233, 30, 99, 0.2)', backgroundColor: '#fffcfd' }}>
-                                <h6 className="text-pink fw-bold small mb-1 text-uppercase">Patient Disclaimer</h6>
+                            <div className="mt-4 p-3 rounded-3 text-start" style={{ border: '1.5px solid #1a1a1a', backgroundColor: '#f6f6e0' }}>
+                                <h6 className="fw-bold small mb-1 text-uppercase" style={{ color: '#034f46' }}>Patient Disclaimer</h6>
                                 <p className="mb-0 text-muted" style={{ fontSize: '0.75rem', lineHeight: '1.5' }}>
                                     This information is for educational purposes only and is intended to support your conversation with your doctor. It is not a final diagnosis or a substitute for professional medical advice.
                                 </p>

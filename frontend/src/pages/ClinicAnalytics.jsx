@@ -83,10 +83,11 @@ const ClinicAnalytics = () => {
     const total = analytics?.total_cases || 0;
 
     return (
-        <div className="animate-fade-in py-4">
-            <div className="d-flex justify-content-between align-items-end mb-4">
+        <div className="animate-fade-in py-3">
+            <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
                 <div>
-                    <h2 className="fw-bold h3 mb-1">CLINIC ANALYTICS &amp; CASE HISTORY</h2>
+                    <span className="med-badge badge-pink mb-2">Clinical Registry &middot; Population Trends</span>
+                    <h2 className="h2 mb-1 rc-editorial-title">Clinic <em>Analytics</em> &amp; Case History</h2>
                     <p className="text-muted small mb-0">Persistent database of patient retinal screenings and population risk metrics</p>
                 </div>
                 <div className="d-flex gap-2">
@@ -102,49 +103,49 @@ const ClinicAnalytics = () => {
             {/* KPI Cards */}
             <div className="row g-3 mb-4">
                 <div className="col-md-3">
-                    <div className="med-card p-4 text-center border-0 shadow-sm">
-                        <div className="h2 fw-bold text-primary mb-1">{analytics?.total_cases ?? 0}</div>
-                        <div className="smaller fw-bold text-muted">TOTAL SCREENINGS</div>
+                    <div className="med-card p-4 text-center" style={{ background: '#f0d7ff' }}>
+                        <div className="h1 fw-bold text-main mb-1">{analytics?.total_cases ?? 0}</div>
+                        <div className="small fw-bold text-muted" style={{ fontSize: '11px', letterSpacing: '0.08em' }}>TOTAL SCREENINGS</div>
                     </div>
                 </div>
                 <div className="col-md-3">
-                    <div className="med-card p-4 text-center border-0 shadow-sm">
-                        <div className="h2 fw-bold text-danger mb-1">{analytics?.high_risk_count ?? 0}</div>
-                        <div className="smaller fw-bold text-muted">URGENT (SEVERE / PDR)</div>
+                    <div className="med-card p-4 text-center" style={{ background: '#ffe2bf' }}>
+                        <div className="h1 fw-bold mb-1" style={{ color: '#8a2d00' }}>{analytics?.high_risk_count ?? 0}</div>
+                        <div className="small fw-bold text-muted" style={{ fontSize: '11px', letterSpacing: '0.08em' }}>URGENT (SEVERE / PDR)</div>
                     </div>
                 </div>
                 <div className="col-md-3">
-                    <div className="med-card p-4 text-center border-0 shadow-sm">
-                        <div className="h2 fw-bold text-main mb-1">
+                    <div className="med-card p-4 text-center" style={{ background: '#e3ecff' }}>
+                        <div className="h1 fw-bold text-primary mb-1">
                             {analytics?.avg_confidence != null ? `${(analytics.avg_confidence * 100).toFixed(1)}%` : '—'}
                         </div>
-                        <div className="smaller fw-bold text-muted">AVG ENSEMBLE CONFIDENCE</div>
+                        <div className="small fw-bold text-muted" style={{ fontSize: '11px', letterSpacing: '0.08em' }}>AVG ENSEMBLE CONFIDENCE</div>
                     </div>
                 </div>
                 <div className="col-md-3">
-                    <div className="med-card p-4 text-center border-0 shadow-sm">
-                        <div className="h2 fw-bold text-main mb-1">
+                    <div className="med-card p-4 text-center" style={{ background: '#d6f0e0' }}>
+                        <div className="h1 fw-bold mb-1" style={{ color: '#034f46' }}>
                             {analytics?.avg_vessel_density != null ? `${analytics.avg_vessel_density}%` : '—'}
                         </div>
-                        <div className="smaller fw-bold text-muted">AVG VESSEL DENSITY</div>
+                        <div className="small fw-bold text-muted" style={{ fontSize: '11px', letterSpacing: '0.08em' }}>AVG VESSEL DENSITY</div>
                     </div>
                 </div>
             </div>
 
             {/* Stage Distribution Bar */}
             {total > 0 && (
-                <div className="med-card p-4 border-0 shadow-sm mb-4">
+                <div className="med-card p-4 mb-4">
                     <h6 className="small fw-bold text-muted mb-3">DR SEVERITY DISTRIBUTION</h6>
-                    <div className="d-flex flex-column gap-2">
+                    <div className="d-flex flex-column gap-3">
                         {Object.entries(stageDist).map(([stage, count]) => {
                             const pct = total > 0 ? Math.round((count / total) * 100) : 0;
                             return (
                                 <div key={stage}>
-                                    <div className="d-flex justify-content-between smaller mb-1">
+                                    <div className="d-flex justify-content-between small mb-1">
                                         <span className="fw-bold text-main">{stage.replace(/_/g, ' ')}</span>
-                                        <span className="text-muted">{count} ({pct}%)</span>
+                                        <span className="text-muted fw-semibold">{count} ({pct}%)</span>
                                     </div>
-                                    <div className="bg-light rounded-pill overflow-hidden" style={{ height: '8px' }}>
+                                    <div className="rounded-pill overflow-hidden" style={{ height: '10px', background: '#f6f6e0', border: '1px solid #1a1a1a' }}>
                                         <div className="h-100 bg-primary rounded-pill" style={{ width: `${pct}%` }}></div>
                                     </div>
                                 </div>
@@ -156,8 +157,8 @@ const ClinicAnalytics = () => {
 
             {/* Selected Case Detail Card */}
             {selectedCase && (
-                <div className="med-card p-4 border-0 shadow-lg mb-4 bg-white">
-                    <div className="d-flex justify-content-between align-items-center mb-3">
+                <div className="med-card p-4 mb-4" style={{ background: '#f6f6e0' }}>
+                    <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                         <div>
                             <span className="med-badge badge-blue me-2">{selectedCase.case_code}</span>
                             <strong className="h5 mb-0">{selectedCase.patient_name}</strong>
@@ -165,7 +166,7 @@ const ClinicAnalytics = () => {
                                 ID: {selectedCase.patient_id} &middot; Eye: {selectedCase.eye_side}
                             </span>
                         </div>
-                        <button className="btn btn-sm btn-outline-secondary rounded-pill" onClick={() => setSelectedCase(null)}>
+                        <button className="btn-med btn-med-outline" style={{ height: '36px', padding: '0 14px', fontSize: '12.5px' }} onClick={() => setSelectedCase(null)}>
                             Close
                         </button>
                     </div>
@@ -175,8 +176,8 @@ const ClinicAnalytics = () => {
                                 <img
                                     src={`data:image/jpeg;base64,${selectedCase.image_base64}`}
                                     alt="Fundus"
-                                    className="img-fluid rounded-3 border"
-                                    style={{ maxHeight: '160px' }}
+                                    className="img-fluid rounded-3"
+                                    style={{ maxHeight: '160px', border: '2px solid #1a1a1a' }}
                                 />
                             </div>
                         )}
@@ -185,8 +186,8 @@ const ClinicAnalytics = () => {
                                 <img
                                     src={`data:image/jpeg;base64,${selectedCase.overlay_base64}`}
                                     alt="Vessel Overlay"
-                                    className="img-fluid rounded-3 border"
-                                    style={{ maxHeight: '160px' }}
+                                    className="img-fluid rounded-3"
+                                    style={{ maxHeight: '160px', border: '2px solid #1a1a1a' }}
                                 />
                             </div>
                         )}
@@ -202,7 +203,7 @@ const ClinicAnalytics = () => {
             )}
 
             {/* Case History Table */}
-            <div className="med-card p-4 border-0 shadow-lg">
+            <div className="med-card p-4">
                 <form className="row g-2 mb-4" onSubmit={handleSearchSubmit}>
                     <div className="col-md-6">
                         <input
@@ -228,7 +229,7 @@ const ClinicAnalytics = () => {
                         </select>
                     </div>
                     <div className="col-md-2">
-                        <button type="submit" className="btn-med btn-med-primary w-100 py-2 justify-content-center">
+                        <button type="submit" className="btn-med btn-med-primary w-100 justify-content-center" style={{ height: '42px' }}>
                             SEARCH
                         </button>
                     </div>
@@ -243,46 +244,48 @@ const ClinicAnalytics = () => {
                 ) : (
                     <div className="table-responsive">
                         <table className="table table-hover align-middle mb-0">
-                            <thead className="bg-light">
+                            <thead>
                                 <tr>
-                                    <th className="border-0 small fw-bold text-muted">CASE CODE</th>
-                                    <th className="border-0 small fw-bold text-muted">PATIENT</th>
-                                    <th className="border-0 small fw-bold text-muted text-center">EYE</th>
-                                    <th className="border-0 small fw-bold text-muted">VERDICT</th>
-                                    <th className="border-0 small fw-bold text-muted text-center">CONFIDENCE</th>
-                                    <th className="border-0 small fw-bold text-muted text-center">VESSEL %</th>
-                                    <th className="border-0 small fw-bold text-muted text-end">ACTIONS</th>
+                                    <th className="small fw-bold">Case Code</th>
+                                    <th className="small fw-bold">Patient</th>
+                                    <th className="small fw-bold text-center">Eye</th>
+                                    <th className="small fw-bold">Verdict</th>
+                                    <th className="small fw-bold text-center">Confidence</th>
+                                    <th className="small fw-bold text-center">Vessel %</th>
+                                    <th className="small fw-bold text-end">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {cases.map((c) => (
                                     <tr key={c.id}>
-                                        <td className="smaller fw-bold text-primary">{c.case_code}</td>
+                                        <td className="small fw-bold text-primary">{c.case_code}</td>
                                         <td className="small">
                                             <div className="fw-bold text-main">{c.patient_name}</div>
-                                            <div className="smaller text-muted">{c.patient_id}</div>
+                                            <div className="small text-muted" style={{ fontSize: '11.5px' }}>{c.patient_id}</div>
                                         </td>
-                                        <td className="text-center smaller fw-bold">{c.eye_side}</td>
+                                        <td className="text-center small fw-bold">{c.eye_side}</td>
                                         <td className="small fw-bold">
-                                            <span className={c.label === 'No_DR' ? 'text-success' : 'text-danger'}>
+                                            <span style={{ color: c.label === 'No_DR' ? '#034f46' : '#c2410c' }}>
                                                 {c.verdict}
                                             </span>
                                         </td>
                                         <td className="text-center small fw-bold text-primary">
                                             {(c.confidence * 100).toFixed(1)}%
                                         </td>
-                                        <td className="text-center smaller text-muted">
+                                        <td className="text-center small text-muted">
                                             {c.vessel_density_pct != null ? `${c.vessel_density_pct}%` : '—'}
                                         </td>
                                         <td className="text-end">
                                             <button
-                                                className="btn btn-sm btn-outline-primary rounded-pill me-2"
+                                                className="btn btn-sm rounded-pill px-3 fw-bold me-2"
+                                                style={{ background: '#e3ecff', color: '#0041ca', border: '1.5px solid #1a1a1a' }}
                                                 onClick={() => openCaseDetail(c.id)}
                                             >
                                                 View
                                             </button>
                                             <button
-                                                className="btn btn-sm btn-outline-danger rounded-pill"
+                                                className="btn btn-sm rounded-pill px-3 fw-bold"
+                                                style={{ background: '#ffe2bf', color: '#8a2d00', border: '1.5px solid #1a1a1a' }}
                                                 onClick={() => handleDelete(c.id)}
                                             >
                                                 Delete

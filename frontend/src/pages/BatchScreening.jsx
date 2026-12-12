@@ -68,30 +68,31 @@ const BatchScreening = ({ user }) => {
     };
 
     return (
-        <div className="animate-fade-in py-4">
-            <div className="d-flex justify-content-between align-items-end mb-4">
+        <div className="animate-fade-in py-3">
+            <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
                 <div>
-                    <h2 className="fw-bold h3 mb-1">BATCH CLINIC SCREENING</h2>
-                    <p className="text-muted small mb-0">Screen multiple retinal fundus scans simultaneously with the multi-model ensemble</p>
+                    <span className="med-badge badge-orange mb-2">Clinic Queue &middot; Multi-Image Runner</span>
+                    <h2 className="h2 mb-1 rc-editorial-title">Batch <em>Screening</em></h2>
+                    <p className="text-muted small mb-0">Screen multiple retinal fundus scans simultaneously with automatic non-retinal filtering</p>
                 </div>
                 {batchResult && (
                     <button className="btn-med btn-med-outline" onClick={downloadCsv}>
-                        <i className="bi bi-download me-2"></i>
+                        <i className="bi bi-download me-1"></i>
                         EXPORT CSV REPORT
                     </button>
                 )}
             </div>
 
-            <div className="med-card p-4 shadow-lg border-0 mb-4">
+            <div className="med-card p-4 mb-4">
                 {error && (
-                    <div className="alert alert-danger small border-0 bg-danger bg-opacity-10 text-danger fw-bold mb-3">
+                    <div className="p-3 rounded-3 small fw-bold mb-3" style={{ background: '#ffe2bf', border: '1.5px solid #1a1a1a', color: '#8a2d00' }}>
                         {error}
                     </div>
                 )}
 
                 <div className="row g-3 align-items-center mb-3">
                     <div className="col-md-4">
-                        <label className="smaller fw-bold text-muted d-block mb-1">EYE LATERALITY</label>
+                        <label className="small fw-bold text-muted d-block mb-1" style={{ fontSize: '11px', letterSpacing: '0.08em' }}>EYE LATERALITY</label>
                         <select className="med-input py-2 small" value={eyeSide} onChange={(e) => setEyeSide(e.target.value)}>
                             <option value="OU">OU (Mixed / Both Eyes)</option>
                             <option value="OD">OD (Right Eye)</option>
@@ -99,7 +100,7 @@ const BatchScreening = ({ user }) => {
                         </select>
                     </div>
                     <div className="col-md-4">
-                        <label className="smaller fw-bold text-muted d-block mb-1">CLINIC PERSISTENCE</label>
+                        <label className="small fw-bold text-muted d-block mb-1" style={{ fontSize: '11px', letterSpacing: '0.08em' }}>CLINIC PERSISTENCE</label>
                         <div className="form-check form-switch mt-2">
                             <input
                                 className="form-check-input"
@@ -108,14 +109,15 @@ const BatchScreening = ({ user }) => {
                                 checked={saveCases}
                                 onChange={(e) => setSaveCases(e.target.checked)}
                             />
-                            <label className="form-check-label small" htmlFor="saveBatchSwitch">
+                            <label className="form-check-label small fw-semibold" htmlFor="saveBatchSwitch">
                                 Auto-save scans to Case History DB
                             </label>
                         </div>
                     </div>
                     <div className="col-md-4 text-md-end">
                         <button
-                            className="btn-med btn-med-primary w-100 justify-content-center py-3"
+                            className="btn-med btn-med-primary w-100 justify-content-center"
+                            style={{ height: '48px' }}
                             disabled={loading || files.length === 0}
                             onClick={runBatch}
                         >
@@ -136,54 +138,61 @@ const BatchScreening = ({ user }) => {
 
                 <div
                     {...getRootProps()}
-                    className={`p-4 rounded-4 border-2 border-dashed text-center ${isDragActive ? 'border-primary bg-primary bg-opacity-5' : 'border-light bg-light bg-opacity-50'}`}
-                    style={{ cursor: 'pointer' }}
+                    className="p-4 rounded-4 text-center transition-all"
+                    style={{
+                        cursor: 'pointer',
+                        border: '2px dashed #1a1a1a',
+                        background: isDragActive ? '#f0d7ff' : '#ffffeb'
+                    }}
                 >
                     <input {...getInputProps()} />
                     <i className="bi bi-folder-plus fs-1 text-primary mb-2 d-block"></i>
                     <div className="fw-bold text-main">
                         {files.length > 0 ? `${files.length} retinal image(s) queued` : 'Drop multiple fundus images here or click to select'}
                     </div>
-                    <div className="smaller text-muted">Ideal for screening camps and clinic batch workflows</div>
+                    <div className="small text-muted">Ideal for screening camps and clinic batch workflows</div>
                 </div>
             </div>
 
             {batchResult && (
-                <div className="med-card p-4 shadow-lg border-0">
+                <div className="med-card p-4">
                     <div className="row g-3 mb-4">
                         <div className="col-md-3">
-                            <div className="p-3 bg-light rounded-3 border text-center">
-                                <div className="h3 fw-bold text-primary mb-0">{batchResult.total_processed}</div>
-                                <div className="smaller fw-bold text-muted">TOTAL SCREENED</div>
+                            <div className="p-3 rounded-4 text-center" style={{ background: '#e3ecff', border: '1.5px solid #1a1a1a' }}>
+                                <div className="h2 fw-bold text-primary mb-0">{batchResult.total_processed}</div>
+                                <div className="small fw-bold text-muted" style={{ fontSize: '11px' }}>TOTAL SCREENED</div>
                             </div>
                         </div>
-                        {Object.entries(batchResult.stage_counts || {}).map(([stage, count]) => (
-                            <div key={stage} className="col-md-3">
-                                <div className="p-3 bg-light rounded-3 border text-center">
-                                    <div className="h3 fw-bold text-main mb-0">{count}</div>
-                                    <div className="smaller fw-bold text-muted">{stage.replace(/_/g, ' ').toUpperCase()}</div>
+                        {Object.entries(batchResult.stage_counts || {}).map(([stage, count], idx) => {
+                            const tints = ['#d6f0e0', '#ffe2bf', '#f0d7ff', '#ffd6f4', '#e4e4d0'];
+                            return (
+                                <div key={stage} className="col-md-3">
+                                    <div className="p-3 rounded-4 text-center" style={{ background: tints[idx % tints.length], border: '1.5px solid #1a1a1a' }}>
+                                        <div className="h2 fw-bold text-main mb-0">{count}</div>
+                                        <div className="small fw-bold text-muted" style={{ fontSize: '11px' }}>{stage.replace(/_/g, ' ').toUpperCase()}</div>
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
 
                     <div className="table-responsive">
                         <table className="table table-hover align-middle mb-0">
-                            <thead className="bg-light">
+                            <thead>
                                 <tr>
-                                    <th className="border-0 small fw-bold text-muted">FILE</th>
-                                    <th className="border-0 small fw-bold text-muted">CASE CODE</th>
-                                    <th className="border-0 small fw-bold text-muted text-center">QUALITY</th>
-                                    <th className="border-0 small fw-bold text-muted">VERDICT</th>
-                                    <th className="border-0 small fw-bold text-muted text-center">CONFIDENCE</th>
-                                    <th className="border-0 small fw-bold text-muted text-end">CONSENSUS</th>
+                                    <th className="small fw-bold">File</th>
+                                    <th className="small fw-bold">Case Code</th>
+                                    <th className="small fw-bold text-center">Quality</th>
+                                    <th className="small fw-bold">Verdict</th>
+                                    <th className="small fw-bold text-center">Confidence</th>
+                                    <th className="small fw-bold text-end">Consensus</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {batchResult.results.map((r, i) => (
                                     <tr key={i}>
                                         <td className="small fw-bold text-main">{r.filename}</td>
-                                        <td className="smaller text-muted">{r.case_code || '—'}</td>
+                                        <td className="small text-muted">{r.case_code || '—'}</td>
                                         <td className="text-center small">
                                             {r.quality_score != null ? (
                                                 <span className={`med-badge ${r.is_valid_fundus ? 'badge-blue' : 'badge-pink'}`}>
@@ -193,11 +202,11 @@ const BatchScreening = ({ user }) => {
                                         </td>
                                         <td className="small fw-bold">
                                             {r.status === 'rejected' ? (
-                                                <span className="text-warning">REJECTED: {r.error}</span>
+                                                <span style={{ color: '#c2410c' }}>REJECTED: {r.error}</span>
                                             ) : r.status === 'error' ? (
                                                 <span className="text-danger">{r.error}</span>
                                             ) : (
-                                                <span className={r.label === 'No_DR' ? 'text-success' : 'text-danger'}>
+                                                <span style={{ color: r.label === 'No_DR' ? '#034f46' : '#c2410c' }}>
                                                     {r.dr_binary ? `${r.dr_binary} — ` : ''}{r.verdict}
                                                 </span>
                                             )}
@@ -205,7 +214,7 @@ const BatchScreening = ({ user }) => {
                                         <td className="text-center small fw-bold text-primary">
                                             {r.confidence != null ? `${(r.confidence * 100).toFixed(1)}%` : '—'}
                                         </td>
-                                        <td className="text-end smaller fw-bold text-muted">{r.consensus || '—'}</td>
+                                        <td className="text-end small fw-bold text-muted">{r.consensus || '—'}</td>
                                     </tr>
                                 ))}
                             </tbody>

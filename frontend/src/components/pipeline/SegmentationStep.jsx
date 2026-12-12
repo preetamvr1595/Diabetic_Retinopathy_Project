@@ -65,13 +65,14 @@ const SegmentationStep = ({ imageId, onNext = () => { } }) => {
         : '—';
 
     return (
-        <div className="animate-fade-in py-4">
-            <div className="d-flex justify-content-between align-items-end mb-4">
+        <div className="animate-fade-in py-3">
+            <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
                 <div>
-                    <h2 className="fw-bold h3 mb-1">CLINICAL SEGMENTATION</h2>
-                    <p className="text-muted small mb-0">Structural isolation of the vascular tree ({engineName})</p>
+                    <span className="med-badge badge-mint mb-2">Step 03 &middot; Attention U-Net</span>
+                    <h2 className="h2 mb-1 rc-editorial-title">Clinical <em>Segmentation</em></h2>
+                    <p className="text-muted small mb-0">Structural isolation of the retinal vascular tree ({engineName})</p>
                 </div>
-                <div className="d-flex gap-3">
+                <div className="d-flex flex-wrap gap-2">
                     <button
                         className={`btn-med ${showOverlay ? 'btn-med-secondary' : 'btn-med-outline'}`}
                         onClick={() => setShowOverlay(!showOverlay)}
@@ -80,21 +81,21 @@ const SegmentationStep = ({ imageId, onNext = () => { } }) => {
                         <i className={`bi bi-eye${showOverlay ? '-slash' : ''}`}></i>
                         {showOverlay ? 'VIEW BINARY MASK' : 'SHOW VESSEL OVERLAY'}
                     </button>
-                    <button className="btn-med btn-med-primary shadow-sm" onClick={() => onNext(data)} disabled={!data}>
+                    <button className="btn-med btn-med-primary" onClick={() => onNext(data)} disabled={!data}>
                         PROCEED TO DIAGNOSIS
                         <i className="bi bi-chevron-right"></i>
                     </button>
                 </div>
             </div>
 
-            <div className="row g-4 mb-5">
+            <div className="row g-4 mb-4">
                 <div className="col-lg-6">
-                    <div className="med-card med-card-pink p-4 h-100 shadow-lg border-0">
+                    <div className="med-card med-card-cream p-4 h-100">
                         <div className="mb-3 d-flex justify-content-between align-items-center">
                             <span className="small fw-bold text-muted">SOURCE FUNDUS</span>
-                            <span className="med-badge badge-pink">ORIGINAL</span>
+                            <span className="med-badge badge-orange">ORIGINAL</span>
                         </div>
-                        <div className="position-relative overflow-hidden rounded-4 border bg-white shadow-sm" style={{ minHeight: '300px' }}>
+                        <div className="position-relative overflow-hidden rounded-4" style={{ minHeight: '280px', border: '2px solid #1a1a1a', background: '#121211' }}>
                             {data?.original ? (
                                 <img src={`data:image/jpeg;base64,${data.original}`} className="img-fluid w-100" alt="Original" />
                             ) : (
@@ -105,14 +106,14 @@ const SegmentationStep = ({ imageId, onNext = () => { } }) => {
                 </div>
 
                 <div className="col-lg-6">
-                    <div className="med-card med-card-blue p-4 h-100 shadow-lg border-0">
+                    <div className="med-card med-card-blue p-4 h-100">
                         <div className="mb-3 d-flex justify-content-between align-items-center">
                             <span className="small fw-bold text-muted">
                                 {showOverlay && data?.overlay ? 'VASCULAR OVERLAY' : 'SEGMENTATION MASK'}
                             </span>
                             <span className="med-badge badge-blue">{engineName.toUpperCase()}</span>
                         </div>
-                        <div className="position-relative overflow-hidden rounded-4 border bg-white shadow-sm" style={{ minHeight: '300px' }}>
+                        <div className="position-relative overflow-hidden rounded-4" style={{ minHeight: '280px', border: '2px solid #1a1a1a', background: '#121211' }}>
                             {data?.mask ? (
                                 <img
                                     src={`data:image/jpeg;base64,${showOverlay && data?.overlay ? data.overlay : data.mask}`}
@@ -127,8 +128,8 @@ const SegmentationStep = ({ imageId, onNext = () => { } }) => {
                 </div>
             </div>
 
-            <div className="med-card shadow-lg border-0 p-4">
-                <div className="row align-items-center">
+            <div className="med-card p-4">
+                <div className="row align-items-center g-3">
                     <div className="col-md-6">
                         <div className="d-flex align-items-center gap-2 mb-2">
                             <i className="bi bi-info-circle text-primary"></i>
@@ -138,13 +139,13 @@ const SegmentationStep = ({ imageId, onNext = () => { } }) => {
                             Vessel extraction executed via <strong>{engineName}</strong>. Measured retinal vascular coverage is <strong>{vesselDensity}</strong> across the image field.
                         </p>
                     </div>
-                    <div className="col-md-3 text-end border-start">
+                    <div className="col-md-3 text-md-end" style={{ borderLeft: '1.5px solid #e4e4d0' }}>
                         <div className="h2 fw-bold text-primary mb-0">{vesselDensity}</div>
-                        <span className="smaller fw-bold text-muted">VESSEL DENSITY</span>
+                        <span className="small fw-bold text-muted" style={{ fontSize: '11px' }}>VESSEL DENSITY</span>
                     </div>
-                    <div className="col-md-3 text-end border-start">
-                        <div className="h2 fw-bold text-primary mb-0">{mappingConf}</div>
-                        <span className="smaller fw-bold text-muted">MEAN CONFIDENCE</span>
+                    <div className="col-md-3 text-md-end" style={{ borderLeft: '1.5px solid #e4e4d0' }}>
+                        <div className="h2 fw-bold text-main mb-0">{mappingConf}</div>
+                        <span className="small fw-bold text-muted" style={{ fontSize: '11px' }}>MEAN CONFIDENCE</span>
                     </div>
                 </div>
             </div>
