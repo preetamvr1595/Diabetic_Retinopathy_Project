@@ -16,3 +16,5 @@ matplotlib
 werkzeug
 gunicorn
 python-dotenv
+reportlab
+python-docx

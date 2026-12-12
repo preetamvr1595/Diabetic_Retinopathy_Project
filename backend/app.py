@@ -1,5 +1,6 @@
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, send_file
 from flask_cors import CORS
+import io
 import os
 import sys
 import cv2
@@ -15,13 +16,14 @@ if BASE_DIR not in sys.path:
 from src.core.config import UPLOAD_FOLDER
 from src.core.database import db, init_db, User, PatientCase
 from src.services.chat_service import generate_chat_reply
+from src.services.report_generator import generate_docx_report, generate_pdf_report
 from src.ml.filters import apply_all_filters
 from src.ml.segmentation import segment_image_detailed, get_model as get_seg_model
 from src.ml.classification import classify_image_detailed, get_models_status
 from src.ml.fundus_validator import validate_fundus_image
 
 app = Flask(__name__)
-CORS(app)  # Enable CORS for React frontend
+CORS(app, expose_headers=["Content-Disposition"])  # Enable CORS for React frontend
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024  # 64MB limit for single & batch uploads
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -414,6 +416,76 @@ def handle_case_detail(case_id):
         payload["image_base64"] = encode_image(img_path)
         payload["overlay_base64"] = encode_image(overlay_path)
     return jsonify(payload), 200
+
+
+@app.route("/api/report/export", methods=["POST"])
+def export_official_report():
+    """Generate an official clinical PDF (.pdf) or Word (.docx) diagnostic report."""
+    data = request.get_json(silent=True) or {}
+    fmt = (data.get("format") or "pdf").strip().lower()
+    if fmt not in ("pdf", "docx"):
+        return jsonify({"error": "Unsupported report format. Use 'pdf' or 'docx'."}), 400
+
+    try:
+        saved_case = data.get("savedCase") or {}
+        case_code = saved_case.get("case_code") or data.get("case_code") or "RetinaCore_Report"
+        safe_code = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in str(case_code))
+        report_type = (data.get("report_type") or "doctor").strip().lower()
+
+        if fmt == "docx":
+            raw_bytes = generate_docx_report(data, upload_folder=UPLOAD_FOLDER)
+            mimetype = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            ext = "docx"
+        else:
+            raw_bytes = generate_pdf_report(data, upload_folder=UPLOAD_FOLDER)
+            mimetype = "application/pdf"
+            ext = "pdf"
+
+        return send_file(
+            io.BytesIO(raw_bytes),
+            mimetype=mimetype,
+            as_attachment=True,
+            download_name=f"RetinaCore_{safe_code}_{report_type}.{ext}",
+        )
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": f"Failed to generate report: {e}"}), 500
+
+
+@app.route("/api/cases/<int:case_id>/report", methods=["GET"])
+def export_saved_case_report(case_id):
+    """Stream an official PDF or DOCX report directly for a stored patient case."""
+    case = db.session.get(PatientCase, case_id)
+    if not case:
+        return jsonify({"error": "Case not found"}), 404
+
+    fmt = (request.args.get("format") or "pdf").strip().lower()
+    report_type = (request.args.get("report_type") or "doctor").strip().lower()
+    if fmt not in ("pdf", "docx"):
+        return jsonify({"error": "Unsupported report format. Use 'pdf' or 'docx'."}), 400
+
+    case_dict = case.to_dict()
+    case_dict["report_type"] = report_type
+    case_dict["image_id"] = case.image_id
+
+    raw_bytes = (
+        generate_docx_report(case_dict, upload_folder=UPLOAD_FOLDER)
+        if fmt == "docx"
+        else generate_pdf_report(case_dict, upload_folder=UPLOAD_FOLDER)
+    )
+    mimetype = (
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        if fmt == "docx"
+        else "application/pdf"
+    )
+    safe_code = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in str(case.case_code or f"CASE_{case_id}"))
+    return send_file(
+        io.BytesIO(raw_bytes),
+        mimetype=mimetype,
+        as_attachment=True,
+        download_name=f"RetinaCore_{safe_code}_{report_type}.{fmt}",
+    )
 
 
 @app.route("/api/analytics", methods=["GET"])

@@ -13,6 +13,7 @@ import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import TopBar from './layouts/TopBar';
 import api from './api/axiosConfig';
+import { downloadOfficialReport } from './utils/reportExport';
 import { motion, AnimatePresence } from 'framer-motion';
 
 function App() {
@@ -22,6 +23,10 @@ function App() {
     const [activeTab, setActiveTab] = useState('scan'); // 'scan' | 'batch' | 'analytics'
     const [step, setStep] = useState(1);
     const [imageId, setImageId] = useState(null);
+    const [reportNotes, setReportNotes] = useState('');
+    const [reportView, setReportView] = useState('doctor'); // 'doctor' | 'patient' | 'combined'
+    const [downloadingFmt, setDownloadingFmt] = useState(null);
+    const [exportError, setExportError] = useState('');
     const [analysisData, setAnalysisData] = useState({
         patient: null,
         quality: null,
@@ -38,6 +43,9 @@ function App() {
     const reset = () => {
         setStep(1);
         setImageId(null);
+        setReportNotes('');
+        setReportView('doctor');
+        setExportError('');
         setAnalysisData({
             patient: null,
             quality: null,
@@ -143,6 +151,26 @@ function App() {
                 const isDR = cls?.is_diabetic_retinopathy ?? (cls?.label !== 'No_DR');
                 const drBinary = cls?.dr_binary || (isDR ? 'YES' : 'NO');
                 const confPct = ((cls?.confidence || 0) * 100).toFixed(1);
+                const handleExport = async (fmt, customType) => {
+                    const targetType = customType || reportView;
+                    setDownloadingFmt(fmt);
+                    setExportError('');
+                    try {
+                        await downloadOfficialReport({
+                            format: fmt,
+                            reportType: targetType,
+                            analysisData,
+                            imageId,
+                            user,
+                            notes: reportNotes
+                        });
+                    } catch (err) {
+                        console.error('Official report export failed:', err);
+                        setExportError('Could not generate official report file. Please verify the backend API is running.');
+                    } finally {
+                        setDownloadingFmt(null);
+                    }
+                };
                 return (
                     <div className="animate-fade-in text-center pb-5">
                         <motion.div
@@ -195,12 +223,57 @@ function App() {
                                 </div>
                             )}
 
+                            {/* Report Format & Edition Export Box */}
+                            <div className="p-3 rounded-4 mb-4 mx-auto" style={{ maxWidth: '720px', background: '#f4f8ff', border: '1.5px solid #0f172a' }}>
+                                <div className="small fw-bold text-uppercase text-muted mb-2" style={{ fontSize: '11px', letterSpacing: '0.08em' }}>
+                                    Official Diagnostic Report Format &amp; Edition
+                                </div>
+                                <div className="d-flex justify-content-center gap-2 flex-wrap mb-3">
+                                    {[
+                                        { id: 'doctor', label: 'Doctor Clinical Report' },
+                                        { id: 'patient', label: 'Patient Guidance Report' },
+                                        { id: 'combined', label: 'Complete (Doctor + Patient)' }
+                                    ].map((opt) => (
+                                        <button
+                                            key={opt.id}
+                                            type="button"
+                                            onClick={() => setReportView(opt.id)}
+                                            className={`btn btn-sm rounded-pill px-3 fw-bold rc-btn-pill-3d`}
+                                            style={{
+                                                background: reportView === opt.id ? '#0041ca' : '#ffffff',
+                                                color: reportView === opt.id ? '#ffffff' : '#0f172a',
+                                                fontSize: '12px'
+                                            }}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="d-flex justify-content-center gap-3 flex-wrap">
+                                    <button
+                                        className="btn-med btn-med-primary px-4"
+                                        disabled={!!downloadingFmt}
+                                        onClick={() => handleExport('pdf')}
+                                    >
+                                        <i className="bi bi-file-earmark-pdf-fill me-1"></i>
+                                        {downloadingFmt === 'pdf' ? 'GENERATING PDF...' : 'DOWNLOAD OFFICIAL PDF'}
+                                    </button>
+                                    <button
+                                        className="btn-med btn-med-secondary px-4"
+                                        disabled={!!downloadingFmt}
+                                        onClick={() => handleExport('docx')}
+                                    >
+                                        <i className="bi bi-file-earmark-word-fill me-1"></i>
+                                        {downloadingFmt === 'docx' ? 'GENERATING WORD...' : 'DOWNLOAD WORD (.DOCX)'}
+                                    </button>
+                                </div>
+                                {exportError && (
+                                    <div className="text-danger small fw-bold mt-2">{exportError}</div>
+                                )}
+                            </div>
+
                             <div className="d-flex justify-content-center gap-3 flex-wrap">
-                                <button className="btn-med btn-med-outline px-4" onClick={() => window.print()}>
-                                    <i className="bi bi-file-earmark-pdf me-1"></i>
-                                    PRINT / SAVE PDF REPORT
-                                </button>
-                                <button className="btn-med btn-med-secondary px-4" onClick={() => setActiveTab('analytics')}>
+                                <button className="btn-med btn-med-outline px-4" onClick={() => setActiveTab('analytics')}>
                                     <i className="bi bi-clock-history me-1"></i>
                                     VIEW CASE HISTORY
                                 </button>
@@ -211,7 +284,16 @@ function App() {
                             </div>
                         </motion.div>
 
-                        <PrescriptionSection analysisData={analysisData} user={user} />
+                        <PrescriptionSection
+                            analysisData={analysisData}
+                            user={user}
+                            view={reportView === 'combined' ? 'doctor' : reportView}
+                            onViewChange={setReportView}
+                            notes={reportNotes}
+                            onNotesChange={setReportNotes}
+                            onExportReport={handleExport}
+                            downloadingFmt={downloadingFmt}
+                        />
                     </div>
                 );
             }

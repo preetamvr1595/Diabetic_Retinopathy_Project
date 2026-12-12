@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import api from '../api/axiosConfig';
+import { downloadSavedCaseReport } from '../utils/reportExport';
 
 const ClinicAnalytics = () => {
     const [analytics, setAnalytics] = useState(null);
@@ -8,6 +9,7 @@ const ClinicAnalytics = () => {
     const [stageFilter, setStageFilter] = useState('ALL');
     const [selectedCase, setSelectedCase] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [downloadingId, setDownloadingId] = useState(null);
 
     const loadData = async () => {
         setLoading(true);
@@ -166,9 +168,53 @@ const ClinicAnalytics = () => {
                                 ID: {selectedCase.patient_id} &middot; Eye: {selectedCase.eye_side}
                             </span>
                         </div>
-                        <button className="btn-med btn-med-outline" style={{ height: '36px', padding: '0 14px', fontSize: '12.5px' }} onClick={() => setSelectedCase(null)}>
-                            Close
-                        </button>
+                        <div className="d-flex gap-2 flex-wrap">
+                            <button
+                                className="btn-med btn-med-primary"
+                                style={{ height: '36px', padding: '0 14px', fontSize: '12px' }}
+                                disabled={downloadingId === `${selectedCase.id}-pdf`}
+                                onClick={async () => {
+                                    setDownloadingId(`${selectedCase.id}-pdf`);
+                                    try {
+                                        await downloadSavedCaseReport({
+                                            caseId: selectedCase.id,
+                                            caseCode: selectedCase.case_code,
+                                            format: 'pdf',
+                                            reportType: 'doctor'
+                                        });
+                                    } finally {
+                                        setDownloadingId(null);
+                                    }
+                                }}
+                            >
+                                <i className="bi bi-file-earmark-pdf-fill"></i>
+                                {downloadingId === `${selectedCase.id}-pdf` ? 'Generating...' : 'Official PDF'}
+                            </button>
+                            <button
+                                className="btn-med btn-med-secondary"
+                                style={{ height: '36px', padding: '0 14px', fontSize: '12px' }}
+                                disabled={downloadingId === `${selectedCase.id}-docx`}
+                                onClick={async () => {
+                                    setDownloadingId(`${selectedCase.id}-docx`);
+                                    try {
+                                        await downloadSavedCaseReport({
+                                            caseId: selectedCase.id,
+                                            caseCode: selectedCase.case_code,
+                                            format: 'docx',
+                                            reportType: 'doctor'
+                                        });
+                                    } finally {
+                                        setDownloadingId(null);
+                                    }
+                                }}
+                            >
+                                <i className="bi bi-file-earmark-word-fill"></i>
+                                {downloadingId === `${selectedCase.id}-docx` ? 'Generating...' : 'Word (.docx)'}
+                            </button>
+                            <button className="btn-med btn-med-outline" style={{ height: '36px', padding: '0 14px', fontSize: '12.5px' }} onClick={() => setSelectedCase(null)}>
+                                Close
+                            </button>
+                        </div>
                     </div>
                     <div className="row g-3 align-items-center">
                         {selectedCase.image_base64 && (

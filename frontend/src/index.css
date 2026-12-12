@@ -562,7 +562,10 @@ h6 {
 }
 
 @media print {
-  .no-print {
+  body .no-print,
+  body .med-navbar,
+  body .rc-tab-well,
+  body footer {
     display: none !important;
   }
   body,

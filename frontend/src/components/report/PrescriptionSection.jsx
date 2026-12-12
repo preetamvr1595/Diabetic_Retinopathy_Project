@@ -1,9 +1,22 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const PrescriptionSection = ({ analysisData, user }) => {
-    const [view, setView] = useState('doctor'); // 'doctor' or 'patient'
-    const [notes, setNotes] = useState('');
+const PrescriptionSection = ({
+    analysisData,
+    user,
+    view: controlledView,
+    onViewChange,
+    notes: controlledNotes,
+    onNotesChange,
+    onExportReport,
+    downloadingFmt
+}) => {
+    const [localView, setLocalView] = useState('doctor'); // 'doctor' or 'patient'
+    const [localNotes, setLocalNotes] = useState('');
+    const view = controlledView ?? localView;
+    const setView = onViewChange ?? setLocalView;
+    const notes = controlledNotes ?? localNotes;
+    const setNotes = onNotesChange ?? setLocalNotes;
     const { classification, segmentation, quality, patient, diagnosis, savedCase } = analysisData;
 
     if (!classification) return null;
@@ -502,6 +515,39 @@ const PrescriptionSection = ({ analysisData, user }) => {
                     </motion.div>
                 )}
             </AnimatePresence>
+
+            {onExportReport && (
+                <div className="med-card p-3 mt-4 d-flex justify-content-between align-items-center flex-wrap gap-3 no-print" style={{ background: '#f4f8ff' }}>
+                    <div className="text-start">
+                        <div className="small fw-bold text-main">EXPORT OFFICIAL {view.toUpperCase()} REPORT</div>
+                        <div className="text-muted" style={{ fontSize: '12px' }}>
+                            Formal A4 clinical report with RetinaCore letterhead, images &amp; clinician remarks
+                        </div>
+                    </div>
+                    <div className="d-flex gap-2 flex-wrap">
+                        <button
+                            type="button"
+                            className="btn-med btn-med-primary"
+                            style={{ height: '42px', fontSize: '0.82rem' }}
+                            disabled={!!downloadingFmt}
+                            onClick={() => onExportReport('pdf', view)}
+                        >
+                            <i className="bi bi-file-earmark-pdf-fill"></i>
+                            {downloadingFmt === 'pdf' ? 'Generating PDF...' : 'Download PDF'}
+                        </button>
+                        <button
+                            type="button"
+                            className="btn-med btn-med-secondary"
+                            style={{ height: '42px', fontSize: '0.82rem' }}
+                            disabled={!!downloadingFmt}
+                            onClick={() => onExportReport('docx', view)}
+                        >
+                            <i className="bi bi-file-earmark-word-fill"></i>
+                            {downloadingFmt === 'docx' ? 'Generating Word...' : 'Download Word (.docx)'}
+                        </button>
+                    </div>
+                </div>
+            )}
 
             <div className="mt-4 text-center p-3">
                 <p className="text-muted smaller fw-bold mb-0 opacity-40 text-uppercase" style={{ letterSpacing: '2px' }}>
