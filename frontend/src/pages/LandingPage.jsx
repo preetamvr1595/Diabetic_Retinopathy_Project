@@ -1,6 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import './LandingPage.css';
 
+const FundusEmblem = ({ size = 30 }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <defs>
+      <radialGradient id="rcNavOrb" cx="45%" cy="45%" r="55%">
+        <stop offset="0%" stopColor="#fde68a" />
+        <stop offset="48%" stopColor="#f97316" />
+        <stop offset="88%" stopColor="#9a3412" />
+        <stop offset="100%" stopColor="#1e3a8a" />
+      </radialGradient>
+    </defs>
+    <circle cx="20" cy="20" r="18" fill="url(#rcNavOrb)" stroke="#38bdf8" strokeWidth="2.4" />
+    <circle cx="23" cy="18" r="4.5" fill="#fff7ed" fillOpacity="0.9" />
+    <path d="M23 18C18 14 14 14 9 17M23 18C18 22 14 25 10 27M23 18C26 23 28 27 25 32" stroke="#7c2d12" strokeWidth="1.3" strokeLinecap="round" opacity="0.72" />
+  </svg>
+);
+
 const EyeLogoIcon = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
@@ -318,9 +334,7 @@ export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
         <div className="rc-wrap rc-nav-in">
           <a href="#top" className="rc-lockup" aria-label="RetinaCore Clinical AI Home">
             <span className="rc-lockup-mark">
-              <span className="rc-lockup-eye">
-                <EyeLogoIcon size={16} />
-              </span>
+              <FundusEmblem size={32} />
               RetinaCore
             </span>
             <span className="rc-x" aria-hidden="true">&times;</span>
@@ -484,33 +498,40 @@ export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
                   <svg viewBox="0 0 600 560" fill="none">
                     <defs>
                       <radialGradient id="rcFundusGlow" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stopColor="#034f46" stopOpacity="0.65" />
-                        <stop offset="68%" stopColor="#034f46" stopOpacity="0.18" />
-                        <stop offset="100%" stopColor="#121211" stopOpacity="0" />
+                        <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.34" />
+                        <stop offset="55%" stopColor="#0041ca" stopOpacity="0.28" />
+                        <stop offset="100%" stopColor="#050f29" stopOpacity="0" />
+                      </radialGradient>
+                      <radialGradient id="rcHeroOrbCore" cx="44%" cy="46%" r="50%">
+                        <stop offset="0%" stopColor="#fef3c7" stopOpacity="0.28" />
+                        <stop offset="38%" stopColor="#fb923c" stopOpacity="0.22" />
+                        <stop offset="72%" stopColor="#f43f5e" stopOpacity="0.16" />
+                        <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.08" />
                       </radialGradient>
                       <pattern id="rcDotMatrix" width="14" height="14" patternUnits="userSpaceOnUse">
-                        <circle cx="3" cy="3" r="1.4" fill="#ffffeb" fillOpacity="0.16" />
+                        <circle cx="3" cy="3" r="1.4" fill="#93c5fd" fillOpacity="0.22" />
                       </pattern>
                     </defs>
 
-                    <circle cx="300" cy="285" r="235" fill="url(#rcFundusGlow)" />
-                    <circle cx="300" cy="285" r="218" fill="url(#rcDotMatrix)" stroke="#ffffeb" strokeOpacity="0.22" strokeWidth="1.5" />
-                    <circle cx="300" cy="285" r="145" stroke="#ffffeb" strokeOpacity="0.12" strokeWidth="1.2" strokeDasharray="6 6" />
-                    <circle cx="405" cy="245" r="36" fill="#ffa946" fillOpacity="0.16" stroke="#ffa946" strokeOpacity="0.6" strokeWidth="1.5" />
+                    <circle cx="300" cy="285" r="245" fill="url(#rcFundusGlow)" />
+                    <circle cx="300" cy="285" r="218" fill="url(#rcDotMatrix)" stroke="#93c5fd" strokeOpacity="0.34" strokeWidth="1.5" />
+                    <circle cx="300" cy="285" r="176" fill="url(#rcHeroOrbCore)" stroke="#38bdf8" strokeOpacity="0.4" strokeWidth="1.5" strokeDasharray="10 8" />
+                    <circle cx="300" cy="285" r="126" stroke="#f0d7ff" strokeOpacity="0.28" strokeWidth="1.2" strokeDasharray="6 6" />
+                    <circle cx="405" cy="245" r="36" fill="#fde68a" fillOpacity="0.22" stroke="#ffa946" strokeOpacity="0.72" strokeWidth="1.8" />
 
                     {/* Stylized Retinal Vasculature */}
                     <path
                       d="M405 245C360 175 270 155 190 190M405 245C348 218 282 222 224 252M405 245C358 318 266 346 184 316M405 245C428 292 430 342 394 388"
-                      stroke="#34d399"
-                      strokeOpacity="0.72"
+                      stroke="#38bdf8"
+                      strokeOpacity="0.82"
                       strokeWidth="3"
                       strokeLinecap="round"
                     />
                     <path
                       d="M270 185c-28-24-56-30-86-22M242 292c-32 24-62 34-94 28M340 165c10-28 24-46 44-62"
                       stroke="#f0d7ff"
-                      strokeOpacity="0.58"
-                      strokeWidth="2"
+                      strokeOpacity="0.72"
+                      strokeWidth="2.2"
                       strokeLinecap="round"
                     />
 
@@ -533,7 +554,7 @@ export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
                             cy={cy}
                             r={isOn ? 11 : 7}
                             fill={isOn ? '#ffa946' : '#f0d7ff'}
-                            stroke="#121211"
+                            stroke="#050f29"
                             strokeWidth="2.5"
                           />
                         </g>

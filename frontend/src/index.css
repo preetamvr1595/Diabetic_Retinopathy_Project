@@ -1,28 +1,28 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=DM+Serif+Display:ital@0;1&family=Outfit:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  /* Editorial Neo-Brutalist Clinical Palette (Synced with RetinaCore Landing Page) */
-  --med-cream: #ffffeb;
-  --med-cream2: #f6f6e0;
-  --med-line: #e4e4d0;
-  --med-ink: #1a1a1a;
-  --med-ink2: #4a4a43;
-  --med-mute: #7c7c70;
+  /* Editorial Clinical Palette (Synced with Sapphire & Motion HUD) */
+  --med-cream: #f4f7ff;
+  --med-cream2: #ebf1ff;
+  --med-line: #d4e0fa;
+  --med-ink: #0f172a;
+  --med-ink2: #334155;
+  --med-mute: #64748b;
 
   --med-primary: #0041ca;
   --med-primary-dark: #0033a3;
   --med-primary-soft: #e3ecff;
 
-  --med-lav: #f0d7ff;
+  --med-lav: #e9d5ff;
   --med-orange: #ffa946;
   --med-pink: #ffbcf2;
   --med-mint: #34d399;
-  --med-green: #034f46;
+  --med-green: #0041ca;
 
-  --med-secondary: #034f46;
-  --med-secondary-soft: #f0d7ff;
+  --med-secondary: #0041ca;
+  --med-secondary-soft: #e9d5ff;
 
-  --med-bg: #ffffeb;
+  --med-bg: #f4f7ff;
   --med-surface: #ffffff;
   --med-text-main: #1a1a1a;
   --med-text-muted: #5a5a52;

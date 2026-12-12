@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../api/axiosConfig';
+import RetinalMotionBackground from '../components/background/RetinalMotionBackground';
 
 const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
     const [mode, setMode] = useState(initialMode); // 'login' or 'signup'
@@ -69,32 +70,28 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
     };
 
     return (
-        <div
-            className="min-vh-100 d-flex align-items-center justify-content-center p-4 position-relative"
-            style={{
-                background:
-                    'radial-gradient(55% 60% at 85% 20%, rgba(3, 79, 70, 0.72), transparent 70%), radial-gradient(40% 50% at 15% 85%, rgba(240, 215, 255, 0.14), transparent 70%), #121211'
-            }}
-        >
+        <div className="min-vh-100 d-flex align-items-center justify-content-center p-4 position-relative">
+            <RetinalMotionBackground />
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="w-100 bg-white overflow-hidden"
+                className="w-100 bg-white overflow-hidden position-relative"
                 style={{
+                    zIndex: 1,
                     maxWidth: '490px',
                     borderRadius: '26px',
-                    border: '2px solid #ffffeb',
-                    boxShadow: '8px 8px 0 #f0d7ff',
-                    background: '#ffffeb'
+                    border: '2px solid #0f172a',
+                    boxShadow: '6px 6px 0 #0f172a',
+                    background: 'rgba(255, 255, 255, 0.96)'
                 }}
             >
-                {/* Top Editorial Banner Strip */}
+                {/* Top Sapphire Banner Strip */}
                 <div
                     className="d-flex justify-content-between align-items-center px-4 py-3"
                     style={{
-                        background: '#1a1a1a',
-                        color: '#ffffeb',
-                        borderBottom: '2px solid #1a1a1a'
+                        background: 'linear-gradient(135deg, #091d4d 0%, #0041ca 100%)',
+                        color: '#ffffff',
+                        borderBottom: '2px solid #0f172a'
                     }}
                 >
                     <span className="d-inline-flex align-items-center gap-2 fw-bold" style={{ fontFamily: 'var(--font-display)', fontSize: '1rem' }}>

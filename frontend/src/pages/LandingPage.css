@@ -2,17 +2,17 @@
    Scoped under .rc-landing so Bootstrap & authenticated clinical dashboard styles remain unaffected. */
 
 .rc-landing {
-  --rc-cream: #ffffeb;
-  --rc-cream2: #f6f6e0;
-  --rc-stone: #e4e4d0;
-  --rc-stone2: #ededdb;
-  --rc-line: #e4e4d0;
-  --rc-ink: #1a1a1a;
-  --rc-ink2: #4a4a43;
-  --rc-mute: #8c8c80;
-  --rc-ghost: #c9c9b8;
-  --rc-green: #034f46;
-  --rc-lav: #f0d7ff;
+  --rc-cream: #f4f7ff;
+  --rc-cream2: #ebf1ff;
+  --rc-stone: #dbe6ff;
+  --rc-stone2: #e3ecff;
+  --rc-line: #d4e0fa;
+  --rc-ink: #0f172a;
+  --rc-ink2: #334155;
+  --rc-mute: #64748b;
+  --rc-ghost: #cbd5e1;
+  --rc-green: #0041ca;
+  --rc-lav: #e9d5ff;
   --rc-orange: #ffa946;
   --rc-pink: #ffbcf2;
   --rc-mint: #34d399;
@@ -38,34 +38,34 @@
   min-height: 100vh;
 }
 
-.rc-landing *,
-.rc-landing *::before,
-.rc-landing *::after {
+:where(.rc-landing) *,
+:where(.rc-landing) *::before,
+:where(.rc-landing) *::after {
   box-sizing: border-box;
 }
 
-.rc-landing h1,
-.rc-landing h2,
-.rc-landing h3,
-.rc-landing h4,
-.rc-landing p,
-.rc-landing ul,
-.rc-landing ol,
-.rc-landing dl,
-.rc-landing dd,
-.rc-landing dt,
-.rc-landing figure,
-.rc-landing blockquote {
+:where(.rc-landing) h1,
+:where(.rc-landing) h2,
+:where(.rc-landing) h3,
+:where(.rc-landing) h4,
+:where(.rc-landing) p,
+:where(.rc-landing) ul,
+:where(.rc-landing) ol,
+:where(.rc-landing) dl,
+:where(.rc-landing) dd,
+:where(.rc-landing) dt,
+:where(.rc-landing) figure,
+:where(.rc-landing) blockquote {
   margin: 0;
   padding: 0;
 }
 
-.rc-landing a {
+:where(.rc-landing) a {
   color: inherit;
   text-decoration: none;
 }
 
-.rc-landing button {
+:where(.rc-landing) button {
   font: inherit;
   color: inherit;
   cursor: pointer;
@@ -73,7 +73,7 @@
   border: 0;
 }
 
-.rc-landing svg {
+:where(.rc-landing) svg {
   display: block;
 }
 
@@ -132,13 +132,15 @@
 
 .rc-btn-lav {
   background: var(--rc-lav);
-  border: 2px solid var(--rc-ink);
+  border: 2px solid #ffffff;
   color: var(--rc-ink);
+  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.24);
 }
 
 .rc-btn-lav:hover {
-  background: #e6c4fa;
+  background: #ffffff;
   color: var(--rc-ink);
+  transform: translateY(-2px);
 }
 
 .rc-btn-line {
@@ -152,14 +154,15 @@
 }
 
 .rc-btn-night-line {
-  background: transparent;
-  border: 2px solid rgba(255, 255, 235, 0.55);
-  color: var(--rc-cream);
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(191, 219, 254, 0.65);
+  color: #ffffff;
 }
 
 .rc-btn-night-line:hover {
-  border-color: var(--rc-cream);
-  background: rgba(255, 255, 235, 0.1);
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
 }
 
 .rc-btn.sm {
@@ -230,16 +233,23 @@
 }
 
 .rc-nav--dark {
-  color: var(--rc-cream);
-  background: rgba(18, 18, 17, 0.65);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 1px 0 rgba(255, 255, 235, 0.1);
+  color: #f8fafc;
+  background: rgba(5, 14, 38, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 rgba(191, 219, 254, 0.16);
+}
+
+.rc-nav--dark .rc-btn-blue {
+  background: linear-gradient(135deg, #2563eb 0%, #0041ca 100%);
+  border-color: rgba(255, 255, 255, 0.85);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45);
 }
 
 .rc-nav--scrolled {
   color: var(--rc-ink);
-  background: rgba(255, 255, 235, 0.92);
+  background: rgba(244, 247, 255, 0.92);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   box-shadow: 0 1px 0 var(--rc-line);
@@ -370,16 +380,16 @@
   margin-top: 18px;
 }
 
-/* Hero Section (.wf-hero.wf-night) */
+/* Hero Section: Deep Luminous Sapphire & Clinical Retinal Optical Glow */
 .rc-night {
-  color: var(--rc-cream);
+  color: #f8fafc;
   background:
-    radial-gradient(55% 60% at 78% 32%, rgba(3, 79, 70, 0.78), transparent 70%),
-    radial-gradient(35% 40% at 92% 75%, rgba(240, 215, 255, 0.14), transparent 70%),
-    radial-gradient(40% 50% at 10% 10%, rgba(3, 79, 70, 0.38), transparent 70%),
-    #121211;
+    radial-gradient(60% 66% at 78% 36%, rgba(0, 82, 212, 0.78), transparent 72%),
+    radial-gradient(44% 50% at 14% 16%, rgba(56, 189, 248, 0.25), transparent 68%),
+    radial-gradient(36% 42% at 88% 82%, rgba(192, 132, 252, 0.18), transparent 68%),
+    linear-gradient(155deg, #040d24 0%, #091d4d 54%, #0d2d78 100%);
   border-radius: 0 0 clamp(44px, 7vw, 110px) clamp(44px, 7vw, 110px);
-  padding-top: 124px;
+  padding-top: 120px;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -409,21 +419,21 @@
   gap: 10px;
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 235, 0.24);
-  background: rgba(255, 255, 235, 0.06);
+  border: 1.5px solid rgba(147, 197, 253, 0.36);
+  background: rgba(56, 189, 248, 0.12);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 235, 0.88);
+  color: #e0f2fe;
 }
 
 .rc-hero-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--rc-mint);
-  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
+  background: #38bdf8;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28);
   animation: rcPulse 2.4s ease-in-out infinite;
 }
 
@@ -475,20 +485,21 @@
 }
 
 .rc-facts {
-  border-top: 1px solid rgba(255, 255, 235, 0.16);
+  border-top: 1px solid rgba(191, 219, 254, 0.22);
   margin-top: 38px;
   padding-top: 24px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
+  gap: 8px;
 }
 
 .rc-facts > div {
   display: grid;
-  grid-template-columns: 38px 1fr;
-  align-items: center;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: start;
   column-gap: 12px;
-  padding: 0 18px;
+  padding: 0 14px;
+  min-width: 0;
 }
 
 .rc-facts > div:first-child {
@@ -496,7 +507,7 @@
 }
 
 .rc-facts > div + div {
-  border-left: 1px solid rgba(255, 255, 235, 0.16);
+  border-left: 1px solid rgba(191, 219, 254, 0.2);
 }
 
 .rc-facts .rc-ic {
@@ -504,43 +515,48 @@
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  border: 1.5px solid rgba(255, 255, 235, 0.22);
-  background: rgba(255, 255, 235, 0.06);
-  color: var(--rc-lav);
+  border: 1.5px solid rgba(191, 219, 254, 0.28);
+  background: rgba(56, 189, 248, 0.12);
+  color: #bae6fd;
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-top: 2px;
 }
 
 .rc-facts dt {
-  letter-spacing: 0.12em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: rgba(255, 255, 235, 0.6);
+  color: rgba(226, 232, 240, 0.68);
   font-size: 10.5px;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .rc-facts dd {
-  color: var(--rc-cream);
+  color: #ffffff;
   font-size: 17px;
   font-weight: 700;
-  margin-top: 2px;
-  white-space: nowrap;
+  margin-top: 3px;
+  min-width: 0;
 }
 
 .rc-facts dd b {
-  color: var(--rc-lav);
+  color: #e9d5ff;
   font-weight: 700;
+  display: block;
+  line-height: 1.15;
 }
 
 .rc-facts dd em {
   font-family: var(--rc-sans);
   font-style: normal;
-  font-weight: 400;
-  font-size: 12.5px;
-  color: rgba(255, 255, 235, 0.62);
-  margin-left: 6px;
+  font-weight: 500;
+  font-size: 12px;
+  color: rgba(226, 232, 240, 0.72);
+  display: block;
+  margin-left: 0;
+  margin-top: 2px;
 }
 
 /* Right Hero Interactive Retinal Fundus Radar Box */
@@ -693,8 +709,8 @@
 }
 
 .rc-people li {
-  border: 1.5px solid rgba(255, 255, 235, 0.18);
-  background: rgba(255, 255, 235, 0.05);
+  border: 1.5px solid rgba(191, 219, 254, 0.22);
+  background: rgba(255, 255, 255, 0.06);
   border-radius: 16px;
   padding: 14px 12px;
   display: flex;
@@ -705,36 +721,36 @@
 
 .rc-people li:hover {
   transform: translateY(-4px);
-  border-color: var(--rc-lav);
-  background: rgba(240, 215, 255, 0.1);
+  border-color: #93c5fd;
+  background: rgba(56, 189, 248, 0.14);
 }
 
-.rc-people-av {
+.rc-people li .rc-people-av {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: 1.5px solid var(--rc-ink);
-  color: var(--rc-ink);
+  border: 1.5px solid #0f172a;
+  color: #0f172a !important;
   font-family: var(--rc-serif);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   flex: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .rc-people b {
   display: block;
-  color: var(--rc-cream);
+  color: #f8fafc;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.25;
 }
 
-.rc-people span {
+.rc-people li > div span {
   display: block;
-  color: rgba(255, 255, 235, 0.58);
+  color: rgba(226, 232, 240, 0.68);
   font-size: 11.5px;
   margin-top: 2px;
 }
@@ -1808,10 +1824,12 @@
   line-height: 1.55;
 }
 
-/* Section 7: Final Dark Interactive Pass & Footer (.final) */
+/* Section 7: Final Dark Sapphire Pass & Footer */
 .rc-final {
-  background: var(--rc-ink);
-  color: var(--rc-cream);
+  background:
+    radial-gradient(50% 60% at 85% 20%, rgba(0, 65, 202, 0.52), transparent 72%),
+    linear-gradient(160deg, #050d24 0%, #091d4a 100%);
+  color: #f8fafc;
   position: relative;
   overflow: hidden;
   margin-top: 64px;
