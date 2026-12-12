@@ -1,0 +1,228 @@
+/* GPU-accelerated clinical retinal & ocular HUD motion-graphics canvas */
+
+.rc-motion-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(52% 48% at 50% 42%, rgba(255, 255, 255, 0.92) 0%, rgba(240, 247, 255, 0.45) 55%, transparent 100%),
+    radial-gradient(45% 55% at 10% 48%, rgba(191, 219, 254, 0.55) 0%, transparent 72%),
+    radial-gradient(45% 55% at 92% 48%, rgba(147, 197, 253, 0.52) 0%, transparent 72%),
+    linear-gradient(135deg, #e5f0ff 0%, #f6faff 48%, #dcebff 100%);
+}
+
+/* Soft ambient grid shimmer */
+.rc-motion-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(0, 65, 202, 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(0, 65, 202, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 65, 202, 0.025) 1px, transparent 1px);
+  background-size: 28px 28px, 112px 112px, 112px 112px;
+  -webkit-mask-image: radial-gradient(85% 80% at 50% 50%, rgba(0, 0, 0, 0.7), transparent 100%);
+  mask-image: radial-gradient(85% 80% at 50% 50%, rgba(0, 0, 0, 0.7), transparent 100%);
+}
+
+/* Flowing silky bottom light waves */
+.rc-motion-waves {
+  position: absolute;
+  inset: auto -10% -4%;
+  height: 36vh;
+  min-height: 220px;
+  opacity: 0.9;
+}
+
+.rc-wave-layer-1 {
+  animation: rcWaveDrift1 22s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+.rc-wave-layer-2 {
+  animation: rcWaveDrift2 28s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+@keyframes rcWaveDrift1 {
+  0% {
+    transform: translate3d(-2%, 4px, 0) scaleY(1);
+  }
+  100% {
+    transform: translate3d(2%, -8px, 0) scaleY(1.06);
+  }
+}
+
+@keyframes rcWaveDrift2 {
+  0% {
+    transform: translate3d(2.5%, -4px, 0) scaleY(1.04);
+  }
+  100% {
+    transform: translate3d(-2.5%, 6px, 0) scaleY(0.96);
+  }
+}
+
+/* Left Side: Retinal Fundus & Concentric Optical Scanner */
+.rc-bg-orb-left {
+  position: absolute;
+  top: 50%;
+  left: clamp(-140px, -4vw, 10px);
+  width: clamp(360px, 34vw, 560px);
+  height: clamp(360px, 34vw, 560px);
+  transform: translateY(-48%);
+  animation: rcOrbFloatLeft 9s ease-in-out infinite;
+  opacity: 0.92;
+}
+
+/* Right Side: Precision Ocular Telemetry Lens */
+.rc-bg-orb-right {
+  position: absolute;
+  top: 50%;
+  right: clamp(-150px, -4vw, 10px);
+  width: clamp(360px, 34vw, 560px);
+  height: clamp(360px, 34vw, 560px);
+  transform: translateY(-48%);
+  animation: rcOrbFloatRight 11s ease-in-out infinite;
+  opacity: 0.9;
+}
+
+@keyframes rcOrbFloatLeft {
+  0%, 100% {
+    transform: translate3d(0, -48%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, calc(-48% - 14px), 0) scale(1.015);
+  }
+}
+
+@keyframes rcOrbFloatRight {
+  0%, 100% {
+    transform: translate3d(0, -48%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, calc(-48% + 14px), 0) scale(0.985);
+  }
+}
+
+/* SVG Rotation Helpers */
+.rc-spin-cw-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rcSpinCW 42s linear infinite;
+}
+
+.rc-spin-ccw-med {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rcSpinCCW 28s linear infinite;
+}
+
+.rc-spin-cw-fast {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rcSpinCW 16s linear infinite;
+}
+
+.rc-sweep-wedge {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rcSpinCW 9s linear infinite;
+}
+
+.rc-pulse-soft {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rcSoftPulse 4.5s ease-in-out infinite;
+}
+
+@keyframes rcSpinCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rcSpinCCW {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes rcSoftPulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.03);
+  }
+}
+
+/* Floating Ambient Motes */
+.rc-motes {
+  position: absolute;
+  inset: 0;
+}
+
+.rc-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(56, 189, 248, 0.45) 55%, transparent 100%);
+  animation: rcMoteFloat var(--dur, 12s) ease-in-out var(--delay, 0s) infinite;
+}
+
+@keyframes rcMoteFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(var(--dx, 14px), var(--dy, -26px), 0) scale(1.25);
+    opacity: 0.85;
+  }
+}
+
+/* Responsive trimming on narrower viewports so center content always dominates */
+@media (max-width: 1100px) {
+  .rc-bg-orb-left,
+  .rc-bg-orb-right {
+    opacity: 0.42;
+    width: 320px;
+    height: 320px;
+  }
+}
+
+@media (max-width: 680px) {
+  .rc-bg-orb-left {
+    left: -130px;
+    top: 22%;
+    opacity: 0.28;
+  }
+  .rc-bg-orb-right {
+    right: -130px;
+    top: 78%;
+    opacity: 0.28;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-bg-orb-left,
+  .rc-bg-orb-right,
+  .rc-spin-cw-slow,
+  .rc-spin-ccw-med,
+  .rc-spin-cw-fast,
+  .rc-sweep-wedge,
+  .rc-pulse-soft,
+  .rc-wave-layer-1,
+  .rc-wave-layer-2,
+  .rc-mote {
+    animation: none !important;
+  }
+}

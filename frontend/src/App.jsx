@@ -8,6 +8,7 @@ import BatchScreening from './pages/BatchScreening';
 import ClinicAnalytics from './pages/ClinicAnalytics';
 import Chatbot from './components/chat/Chatbot';
 import PrescriptionSection from './components/report/PrescriptionSection';
+import RetinalMotionBackground from './components/background/RetinalMotionBackground';
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import TopBar from './layouts/TopBar';
@@ -224,6 +225,7 @@ function App() {
 
     return (
         <div className="app-container">
+            <RetinalMotionBackground />
             <TopBar
                 currentStep={step}
                 activeTab={activeTab}
@@ -277,7 +279,7 @@ function App() {
                 analysisData={analysisData}
             />
 
-            <footer className="py-4 text-center border-top border-light mt-auto no-print">
+            <footer className="py-4 text-center border-top border-light mt-auto no-print position-relative" style={{ zIndex: 1 }}>
                 <p className="text-muted small mb-0">
                     &copy; 2026 RETINACORE CLINICAL SYSTEMS // MULTI-MODEL AI DECISION SUPPORT
                 </p>

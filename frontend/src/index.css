@@ -57,14 +57,13 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Authenticated Workspace Subtle Dot Grid Background */
+/* Authenticated Workspace Layer over Retinal Motion Graphics Canvas */
 .app-container {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: var(--med-cream);
-  background-image: radial-gradient(var(--med-line) 1.3px, transparent 1.3px);
-  background-size: 24px 24px;
+  position: relative;
+  background: transparent;
 }
 
 .main-content {
@@ -73,6 +72,8 @@ body {
   max-width: 1280px;
   margin: 0 auto;
   width: 100%;
+  position: relative;
+  z-index: 1;
 }
 
 /* Typography */
@@ -128,7 +129,9 @@ h6 {
 
 /* Editorial Neo-Brutalist Clinical Cards */
 .med-card {
-  background: var(--med-surface);
+  background: rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border: 2px solid var(--med-ink) !important;
   border-radius: var(--radius-md) !important;
   box-shadow: var(--shadow-md) !important;
@@ -223,10 +226,10 @@ h6 {
   box-shadow: 3px 3px 0 var(--med-ink);
 }
 
-/* Workspace Fixed/Sticky Cream Header */
+/* Workspace Sticky Header over Motion Canvas */
 .med-navbar {
   min-height: 76px;
-  background: rgba(255, 255, 235, 0.94);
+  background: rgba(255, 255, 255, 0.9);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border-bottom: 2px solid var(--med-ink);
