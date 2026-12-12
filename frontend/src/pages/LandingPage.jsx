@@ -1,477 +1,1131 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import {
-    FiActivity,
-    FiArrowRight,
-    FiBarChart2,
-    FiCheckCircle,
-    FiCpu,
-    FiDatabase,
-    FiEye,
-    FiFileText,
-    FiLayers,
-    FiShield,
-    FiSliders,
-    FiUploadCloud,
-    FiUsers,
-} from 'react-icons/fi';
+import React, { useEffect, useState } from 'react';
+import './LandingPage.css';
 
-const LandingPage = ({ onNavigateAuth, onDemoLogin }) => {
-    const [previewTab, setPreviewTab] = useState('ensemble');
+const EyeLogoIcon = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+    <circle cx="12" cy="12" r="3.2" />
+  </svg>
+);
 
-    const pipelineStages = [
-        {
-            num: '01',
-            icon: <FiShield size={22} />,
-            title: 'Retinal Fundus Gatekeeper',
-            desc: 'Hybrid ImageNet embedding + optical check blocks non-retinal photos (paper, documents, external eyes) before inference.',
-            accent: 'primary',
-        },
-        {
-            num: '02',
-            icon: <FiSliders size={22} />,
-            title: '16-Filter Enhancement',
-            desc: 'Applies spatial, frequency, and novel ACE-ME multi-scale edge fusion filters with PSNR, SSIM, MSE, and CII metrics.',
-            accent: 'secondary',
-        },
-        {
-            num: '03',
-            icon: <FiEye size={22} />,
-            title: 'Attention U-Net Vessels',
-            desc: '32.4M-parameter neural segmentation isolates retinal vasculature, computing vessel density % and overlay maps.',
-            accent: 'primary',
-        },
-        {
-            num: '04',
-            icon: <FiCpu size={22} />,
-            title: '3-Model RGB Ensemble',
-            desc: 'Fuses EfficientNetB0-RGB, DenseNet121-RGB, and Legacy CNN votes with LAB-CLAHE color preservation.',
-            accent: 'secondary',
-        },
-        {
-            num: '05',
-            icon: <FiLayers size={22} />,
-            title: 'Grad-CAM Explainability',
-            desc: 'Generates spatial attention heatmaps highlighting hemorrhages and exudates alongside an unmistakable DR YES/NO verdict.',
-            accent: 'primary',
-        },
-        {
-            num: '06',
-            icon: <FiFileText size={22} />,
-            title: 'Dual Clinical PDF & DB',
-            desc: 'Produces Doctor & Patient print-ready PDF reports and persists longitudinal records in SQLite / PostgreSQL.',
-            accent: 'secondary',
-        },
-    ];
+const ArrowRight = () => (
+  <span className="rc-arr" aria-hidden="true">&rarr;</span>
+);
 
-    const benchmarks = [
-        {
-            model: 'EfficientNetB0-RGB',
-            acc: '93.01%',
-            kappa: '0.9349',
-            auc: '0.9809',
-            severeRecall: '92.68%',
-            note: '0 Severe cases missed as No_DR',
-        },
-        {
-            model: 'DenseNet121-RGB',
-            acc: '91.96%',
-            kappa: '0.9152',
-            auc: '0.9701',
-            severeRecall: '90.24%',
-            note: '0 Severe cases missed as No_DR',
-        },
-        {
-            model: 'RGB Ensemble (50/50)',
-            acc: '93.01%',
-            kappa: '0.9340',
-            auc: '0.9792',
-            severeRecall: '90.24%',
-            note: 'Highest Mild_DR F1 (87.34%)',
-        },
-        {
-            model: 'Attention U-Net (Seg.)',
-            acc: '92.08% Pixel',
-            kappa: '69.32% Dice',
-            auc: '53.05% IoU',
-            severeRecall: '32.4M Params',
-            note: 'Evaluated vs. OpenCV (36.42% Dice)',
-        },
-    ];
+const RADAR_NODES = [
+  {
+    id: 0,
+    x: 42,
+    y: 34,
+    label: 'Microaneurysm Detection',
+    meta: 'EfficientNetB0 + Grad-CAM',
+    stat: '93.01% Test Acc'
+  },
+  {
+    id: 1,
+    x: 68,
+    y: 44,
+    label: 'Optic Disc & Arcade Map',
+    meta: 'Attention U-Net Segmentation',
+    stat: '69.32% Vessel Dice'
+  },
+  {
+    id: 2,
+    x: 34,
+    y: 62,
+    label: 'Non-Retinal Gatekeeper',
+    meta: 'Centroid Cosine Validation',
+    stat: 'Threshold >= 0.441'
+  },
+  {
+    id: 3,
+    x: 63,
+    y: 67,
+    label: 'Zero Severe Missed',
+    meta: '50/50 Dual-RGB Ensemble',
+    stat: '0.9792 Macro AUC'
+  }
+];
 
-    return (
-        <div className="min-vh-100 d-flex flex-column" style={{ background: 'var(--med-bg)' }}>
-            {/* Sticky Landing Navbar */}
-            <header className="med-navbar px-3 px-md-5">
-                <div className="navbar-brand">
-                    <div className="p-2 rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center">
-                        <FiActivity className="text-primary" size={22} />
+const PIPELINE_ROLES = [
+  { num: '01', bg: '#F0D7FF', name: 'Fundus Gatekeeper', role: 'Rejects docs & photos' },
+  { num: '02', bg: '#FFD6F4', name: '16 Filters + ACE-ME', role: 'CLAHE & Green Channel' },
+  { num: '03', bg: '#E3ECFF', name: 'Attention U-Net', role: '92.08% Pixel Acc' },
+  { num: '04', bg: '#FFE2BF', name: 'EfficientNetB0-RGB', role: '0.9809 Macro AUC' },
+  { num: '05', bg: '#D6F0E0', name: 'DenseNet121-RGB', role: '0.9152 QWK Fusion' },
+  { num: '06', bg: '#FFA946', name: 'DR: YES / NO Report', role: 'Grad-CAM & PDF' }
+];
+
+const CLINICAL_TRACKS = [
+  {
+    id: 0,
+    num: '01',
+    color: '#F0D7FF',
+    title: 'Retinal Gatekeeper',
+    eg: 'Cosine similarity >= 0.441 + structural validation',
+    unlocks: 'Blocks documents, blank captures, and everyday photos with HTTP 422 before classification runs.',
+    art: (
+      <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
+        <rect x="28" y="24" width="204" height="132" rx="18" fill="#ffffeb" stroke="#1a1a1a" strokeWidth="2.5" />
+        <circle cx="130" cy="90" r="46" fill="#F0D7FF" stroke="#1a1a1a" strokeWidth="2.5" />
+        <circle cx="130" cy="90" r="24" fill="#1a1a1a" />
+        <circle cx="138" cy="82" r="7" fill="#ffffeb" />
+        <path d="M52 90h18M190 90h18M130 34v14M130 132v14" stroke="#0041ca" strokeWidth="2.5" strokeLinecap="round" />
+        <rect x="84" y="128" width="92" height="22" rx="11" fill="#34d399" stroke="#1a1a1a" strokeWidth="2" />
+        <text x="130" y="143" textAnchor="middle" fill="#1a1a1a" fontSize="10" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">VALID FUNDUS</text>
+      </svg>
+    )
+  },
+  {
+    id: 1,
+    num: '02',
+    color: '#FFD6F4',
+    title: 'ACE-ME & 16 Filters',
+    eg: 'CLAHE L-channel, green extraction, Ben Graham normalization',
+    unlocks: 'Surfaces subtle microaneurysms, hemorrhages, and hard exudates under uneven fundus lighting.',
+    art: (
+      <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
+        <rect x="26" y="28" width="94" height="56" rx="12" fill="#ffffeb" stroke="#1a1a1a" strokeWidth="2.2" />
+        <rect x="140" y="28" width="94" height="56" rx="12" fill="#FFD6F4" stroke="#1a1a1a" strokeWidth="2.2" />
+        <rect x="26" y="96" width="94" height="56" rx="12" fill="#E3ECFF" stroke="#1a1a1a" strokeWidth="2.2" />
+        <rect x="140" y="96" width="94" height="56" rx="12" fill="#1a1a1a" stroke="#1a1a1a" strokeWidth="2.2" />
+        <circle cx="73" cy="56" r="16" fill="#034f46" />
+        <circle cx="187" cy="56" r="16" stroke="#1a1a1a" strokeWidth="2.5" strokeDasharray="4 3" />
+        <path d="M52 124c12-16 30-16 42 0" stroke="#0041ca" strokeWidth="3" strokeLinecap="round" />
+        <text x="187" y="128" textAnchor="middle" fill="#ffffeb" fontSize="11" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">16x SUITES</text>
+      </svg>
+    )
+  },
+  {
+    id: 2,
+    num: '03',
+    color: '#E3ECFF',
+    title: 'Attention U-Net',
+    eg: '92.08% pixel accuracy · 69.32% Dice · 53.05% IoU',
+    unlocks: 'Isolates fine retinal vasculature from the optic background so clinicians inspect vessel health directly.',
+    art: (
+      <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
+        <rect x="34" y="22" width="192" height="136" rx="20" fill="#1a1a1a" stroke="#1a1a1a" strokeWidth="2.5" />
+        <path d="M74 134C96 108 112 88 148 80c24-5 44-16 58-34" stroke="#34d399" strokeWidth="4" strokeLinecap="round" />
+        <path d="M126 94c14 14 28 24 52 30M112 104c-10-16-8-34 2-50M148 80c6-18 18-28 32-34" stroke="#E3ECFF" strokeWidth="2.8" strokeLinecap="round" />
+        <circle cx="192" cy="84" r="14" fill="#ffa946" stroke="#1a1a1a" strokeWidth="2.5" />
+      </svg>
+    )
+  },
+  {
+    id: 3,
+    num: '04',
+    color: '#FFE2BF',
+    title: 'Dual-RGB Ensemble',
+    eg: 'EfficientNetB0 (93.01%) + DenseNet121 (91.96%) 50/50 Fusion',
+    unlocks: 'Delivers 0.9792 Macro AUC across 5 ICDR grades with zero severe cases misclassified as No_DR.',
+    art: (
+      <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
+        <rect x="24" y="34" width="90" height="44" rx="12" fill="#ffffeb" stroke="#1a1a1a" strokeWidth="2.2" />
+        <rect x="24" y="102" width="90" height="44" rx="12" fill="#ffffeb" stroke="#1a1a1a" strokeWidth="2.2" />
+        <rect x="148" y="64" width="92" height="52" rx="14" fill="#0041ca" stroke="#1a1a1a" strokeWidth="2.2" />
+        <path d="M114 56l34 26M114 124l34-26" stroke="#1a1a1a" strokeWidth="2.5" />
+        <text x="69" y="60" textAnchor="middle" fill="#1a1a1a" fontSize="11" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">EffNetB0</text>
+        <text x="69" y="128" textAnchor="middle" fill="#1a1a1a" fontSize="11" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">DenseNet</text>
+        <text x="194" y="95" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">93.01% FUSE</text>
+      </svg>
+    )
+  },
+  {
+    id: 4,
+    num: '05',
+    color: '#D6F0E0',
+    title: 'Grad-CAM & Clinical PDF',
+    eg: 'Binary DR: YES / NO verdict · ICDR 0–4 · Batch CSV · Analytics',
+    unlocks: 'Generates explainable spatial heatmaps and dual Doctor/Patient printable summaries in seconds.',
+    art: (
+      <svg viewBox="0 0 260 180" fill="none" aria-hidden="true" style={{ width: '240px', height: '170px' }}>
+        <rect x="44" y="20" width="172" height="140" rx="16" fill="#ffffeb" stroke="#1a1a1a" strokeWidth="2.5" />
+        <rect x="62" y="38" width="76" height="22" rx="11" fill="#034f46" />
+        <text x="100" y="53" textAnchor="middle" fill="#ffffeb" fontSize="10" fontWeight="800" fontFamily="Plus Jakarta Sans, sans-serif">DR: VERDICT</text>
+        <circle cx="178" cy="54" r="18" fill="#ffa946" stroke="#1a1a1a" strokeWidth="2" />
+        <path d="M62 84h136M62 104h104M62 124h88" stroke="#1a1a1a" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    )
+  }
+];
+
+const PIPELINE_STAGES = [
+  {
+    idx: 0,
+    color: '#F0D7FF',
+    annWho: 'Stage 01 · Input Guard',
+    annText: 'Non-retinal captures are blocked before entering neural inference.',
+    hi: 'Validate & Normalize',
+    title: 'STAGE 01',
+    pf: 'Gatekeeper · 16 Filters',
+    metaTitle: 'Retinal Gatekeeper & Enhancement',
+    desc: 'Verifies cosine similarity against the fundus centroid and applies 16 clinical contrast & green-channel filters.',
+    items: [
+      { k: 'Cosine >= 0.441', v: 'Centroid fundus check' },
+      { k: 'HTTP 422 Block', v: 'Rejects docs & photos' },
+      { k: 'ACE-ME Suite', v: '16 preprocessed maps' }
+    ]
+  },
+  {
+    idx: 1,
+    color: '#FFA946',
+    annWho: 'Stage 02 · Dual Inference',
+    annText: 'Attention U-Net + EfficientNetB0 & DenseNet121 run on validated inputs.',
+    hi: 'Segment & Classify',
+    title: 'STAGE 02',
+    pf: 'U-Net · 50/50 Ensemble',
+    metaTitle: 'Vessel Map & Severity Grading',
+    desc: 'Segments retinal vasculature with Attention U-Net while fusing two RGB classifiers across 5 ICDR classes.',
+    items: [
+      { k: '92.08% Pixel Acc', v: 'Attention U-Net mask' },
+      { k: '93.01% Test Acc', v: '50/50 RGB fusion' },
+      { k: 'Grad-CAM', v: 'Spatial lesion heatmap' }
+    ]
+  },
+  {
+    idx: 2,
+    color: '#0041CA',
+    darkAnn: true,
+    annWho: 'Stage 03 · Clinical Action',
+    annText: 'Outputs unambiguous DR YES / NO status and exportable reports.',
+    hi: 'Report & Monitor',
+    title: 'STAGE 03',
+    pf: 'Verdict · Batch · PDF',
+    metaTitle: 'Decision Support & Batch Ops',
+    desc: 'Delivers explicit DR presence, ICDR grade, cohort analytics, batch CSV screening, and Doctor/Patient PDF export.',
+    items: [
+      { k: 'DR: YES / NO', v: 'Clear binary triage' },
+      { k: 'Batch & CSV', v: 'Clinic cohort runner' },
+      { k: 'PDF Report', v: 'Doctor & patient view' }
+    ]
+  }
+];
+
+const FAQ_ITEMS = [
+  {
+    id: '01',
+    cat: 'ai',
+    q: 'What accuracy do the RetinaCore ensemble models achieve?',
+    a: 'On the held-out balanced multi-class test split (n=286 fundus images), EfficientNetB0-RGB achieves 93.01% accuracy (0.9349 QWK, 0.9809 Macro AUC, 92.68% Severe_DR recall) and DenseNet121-RGB achieves 91.96% accuracy. Their 50/50 RGB Ensemble maintains 93.01% accuracy with 0.9792 Macro AUC, 87.34% Mild_DR F1, and zero severe cases missed as No_DR.'
+  },
+  {
+    id: '02',
+    cat: 'ai',
+    q: 'How does the non-retinal gatekeeper prevent invalid uploads?',
+    a: 'Every image is embedded and compared against fundus_centroid.npz alongside structural fundus validation checks. Non-retinal photos, screenshots, paper documents, or blank captures failing the >= 0.441 cosine threshold are rejected cleanly with HTTP 422 before downstream filters or classification execute.'
+  },
+  {
+    id: '03',
+    cat: 'workflow',
+    q: 'What does Attention U-Net contribute alongside the classifier?',
+    a: 'Attention U-Net produces a binary retinal vasculature segmentation mask evaluated at 92.08% pixel accuracy, 69.32% Dice score, and 53.05% IoU on n=50 ground-truth vessel pairs, helping clinicians inspect vessel clarity alongside Grad-CAM heatmaps.'
+  },
+  {
+    id: '04',
+    cat: 'workflow',
+    q: 'Does the final report clearly show whether diabetic retinopathy is detected?',
+    a: 'Yes. Both Step 6 and the clinical PrescriptionSection display an explicit binary DR: YES / NO verdict banner alongside the 5-class ICDR stage (No_DR, Mild, Moderate, Severe, Proliferative_DR), per-class confidence breakdown, and printable PDF layout.'
+  },
+  {
+    id: '05',
+    cat: 'workflow',
+    q: 'Can clinics run batch screening or view population analytics?',
+    a: 'Yes. Inside the authenticated workspace, clinicians can switch between the Single-Image 6-Step Analysis Pipeline, multi-image Batch Screening with CSV export, Case Analytics with grade distribution charts, and the AI Clinical Assistant.'
+  },
+  {
+    id: '06',
+    cat: 'ai',
+    q: 'How do the 16 enhancement filters and ACE-ME work?',
+    a: 'After gatekeeper validation, the backend generates a 16-stage enhancement suite (including ACE-ME, CLAHE luminance normalization, green-channel contrast extraction, Ben Graham illumination balance, and edge/vessel representations) so low-contrast microaneurysms remain inspectable.'
+  },
+  {
+    id: '07',
+    cat: 'workflow',
+    q: 'Can I test the full platform immediately without setup?',
+    a: 'Click "Launch Demo Console" anywhere on this page to enter immediately as a Demo Clinician, or create/sign in to an account to save patient screenings to the workspace database.'
+  }
+];
+
+export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
+  const [scrolled, setScrolled] = useState(false);
+  const [activeChap, setActiveChap] = useState('tracks');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const [activeNode, setActiveNode] = useState(0);
+  const [radarManual, setRadarManual] = useState(false);
+  const [activeTrack, setActiveTrack] = useState(0);
+  const [activeStage, setActiveStage] = useState(1);
+
+  const [faqTab, setFaqTab] = useState('all');
+  const [openFaq, setOpenFaq] = useState('01');
+
+  const [passName, setPassName] = useState('Dr. A. Mehta');
+  const [passClinic, setPassClinic] = useState('Retina Triage Lab');
+  const [passFlipped, setPassFlipped] = useState(false);
+  const [showFloatingPill, setShowFloatingPill] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 540);
+      setShowFloatingPill(y > 680 && y < document.body.scrollHeight - window.innerHeight - 360);
+
+      const ids = ['tracks', 'pipeline', 'accuracy', 'faq'];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 240 && rect.bottom >= 200) {
+            setActiveChap(id);
+            break;
+          }
+        }
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (radarManual) return;
+    const timer = setInterval(() => {
+      setActiveNode((prev) => (prev + 1) % RADAR_NODES.length);
+    }, 3200);
+    return () => clearInterval(timer);
+  }, [radarManual]);
+
+  const scrollToSection = (id) => {
+    setMobileMenuOpen(false);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const filteredFaqs = FAQ_ITEMS.filter((item) => faqTab === 'all' || item.cat === faqTab);
+  const currentRadar = RADAR_NODES[activeNode];
+
+  const handleTrackEnter = (id) => setActiveTrack(id);
+
+  const stageProgressWidth = activeStage === 0 ? '33%' : activeStage === 1 ? '67%' : '100%';
+
+  return (
+    <div className="rc-landing">
+      {/* FIXED HEADER NAVBAR */}
+      <header className={`rc-nav ${scrolled ? 'rc-nav--scrolled' : 'rc-nav--dark'} ${mobileMenuOpen ? 'm-open' : ''}`}>
+        <div className="rc-wrap rc-nav-in">
+          <a href="#top" className="rc-lockup" aria-label="RetinaCore Clinical AI Home">
+            <span className="rc-lockup-mark">
+              <span className="rc-lockup-eye">
+                <EyeLogoIcon size={16} />
+              </span>
+              RetinaCore
+            </span>
+            <span className="rc-x" aria-hidden="true">&times;</span>
+            <span className="rc-lockup-sub">DR Suite</span>
+          </a>
+
+          <nav className="rc-chap" aria-label="Sections">
+            {[
+              { id: 'tracks', label: 'Capabilities' },
+              { id: 'pipeline', label: 'Pipeline' },
+              { id: 'accuracy', label: 'Benchmarks' },
+              { id: 'faq', label: 'FAQ' }
+            ].map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={activeChap === item.id ? 'on' : ''}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection(item.id);
+                }}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="rc-nav-act">
+            <button
+              type="button"
+              className="rc-nav-login"
+              onClick={() => onNavigateAuth('login')}
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              className="rc-btn rc-btn-blue sm"
+              onClick={onDemoLogin}
+            >
+              Try Live Demo
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="rc-nav-burger"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((v) => !v)}
+          >
+            <span />
+            <span />
+          </button>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="rc-m-menu">
+            <nav className="rc-m-links" aria-label="Mobile sections">
+              <a href="#tracks" onClick={(e) => { e.preventDefault(); scrollToSection('tracks'); }}>Capabilities</a>
+              <a href="#pipeline" onClick={(e) => { e.preventDefault(); scrollToSection('pipeline'); }}>Pipeline</a>
+              <a href="#accuracy" onClick={(e) => { e.preventDefault(); scrollToSection('accuracy'); }}>Benchmarks</a>
+              <a href="#faq" onClick={(e) => { e.preventDefault(); scrollToSection('faq'); }}>FAQ</a>
+            </nav>
+            <div className="rc-m-acts">
+              <button type="button" className="rc-btn rc-btn-line" onClick={() => onNavigateAuth('login')}>
+                Sign in
+              </button>
+              <button type="button" className="rc-btn rc-btn-blue" onClick={onDemoLogin}>
+                Try Live Demo <ArrowRight />
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      <main>
+        {/* SECTION 1: NIGHT HERO */}
+        <section className="rc-night" id="top" aria-label="RetinaCore multi-model diabetic retinopathy screening">
+          <div className="rc-hgrid">
+            <div className="rc-h-copy">
+              <span className="rc-hero-eyebrow">
+                <span className="rc-hero-dot" aria-hidden="true" />
+                RetinaCore &times; Dual-RGB Ensemble + Attention U-Net
+              </span>
+
+              <h1>
+                <span>Diabetic eyes carry early signals.</span>
+                <em>Screen them clearly.</em>
+              </h1>
+
+              <p className="rc-sub2">
+                An end-to-end clinical retina pipeline that rejects non-retinal photos, enhances lesions with 16 filters, maps vasculature via Attention U-Net, and grades 5 ICDR stages with 93.01% unseen test accuracy.
+              </p>
+
+              <div className="rc-ctas">
+                <button type="button" className="rc-btn rc-btn-lav" onClick={onDemoLogin}>
+                  Launch Demo Console <ArrowRight />
+                </button>
+                <button
+                  type="button"
+                  className="rc-btn rc-btn-night-line"
+                  onClick={() => onNavigateAuth('signup')}
+                >
+                  Create Account
+                </button>
+              </div>
+
+              <dl className="rc-facts">
+                <div>
+                  <span className="rc-ic" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                    </svg>
+                  </span>
+                  <dt>Test Accuracy</dt>
+                  <dd>
+                    <b>93.01%</b>
+                    <em>n=286 split</em>
+                  </dd>
+                </div>
+                <div>
+                  <span className="rc-ic" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 3" />
+                    </svg>
+                  </span>
+                  <dt>Macro AUC / Kappa</dt>
+                  <dd>
+                    <b>0.9809</b>
+                    <em>QWK 0.9349</em>
+                  </dd>
+                </div>
+                <div>
+                  <span className="rc-ic" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                  </span>
+                  <dt>Severe Missed</dt>
+                  <dd>
+                    <b>0 cases</b>
+                    <em>92.68% recall</em>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="rc-night-r">
+              <figure className="rc-glow" aria-label="Interactive retinal fundus telemetry radar">
+                <div className="rc-glow-box">
+                  <div
+                    className="rc-radar-chip"
+                    style={{ left: `${currentRadar.x}%`, top: `${currentRadar.y}%` }}
+                  >
+                    <b>{currentRadar.label}</b>
+                    <small>{currentRadar.stat}</small>
+                  </div>
+
+                  <svg viewBox="0 0 600 560" fill="none">
+                    <defs>
+                      <radialGradient id="rcFundusGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stopColor="#034f46" stopOpacity="0.65" />
+                        <stop offset="68%" stopColor="#034f46" stopOpacity="0.18" />
+                        <stop offset="100%" stopColor="#121211" stopOpacity="0" />
+                      </radialGradient>
+                      <pattern id="rcDotMatrix" width="14" height="14" patternUnits="userSpaceOnUse">
+                        <circle cx="3" cy="3" r="1.4" fill="#ffffeb" fillOpacity="0.16" />
+                      </pattern>
+                    </defs>
+
+                    <circle cx="300" cy="285" r="235" fill="url(#rcFundusGlow)" />
+                    <circle cx="300" cy="285" r="218" fill="url(#rcDotMatrix)" stroke="#ffffeb" strokeOpacity="0.22" strokeWidth="1.5" />
+                    <circle cx="300" cy="285" r="145" stroke="#ffffeb" strokeOpacity="0.12" strokeWidth="1.2" strokeDasharray="6 6" />
+                    <circle cx="405" cy="245" r="36" fill="#ffa946" fillOpacity="0.16" stroke="#ffa946" strokeOpacity="0.6" strokeWidth="1.5" />
+
+                    {/* Stylized Retinal Vasculature */}
+                    <path
+                      d="M405 245C360 175 270 155 190 190M405 245C348 218 282 222 224 252M405 245C358 318 266 346 184 316M405 245C428 292 430 342 394 388"
+                      stroke="#34d399"
+                      strokeOpacity="0.72"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M270 185c-28-24-56-30-86-22M242 292c-32 24-62 34-94 28M340 165c10-28 24-46 44-62"
+                      stroke="#f0d7ff"
+                      strokeOpacity="0.58"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+
+                    {RADAR_NODES.map((node) => {
+                      const cx = (node.x / 100) * 600;
+                      const cy = (node.y / 100) * 560;
+                      const isOn = activeNode === node.id;
+                      return (
+                        <g
+                          key={node.id}
+                          className="rc-lt"
+                          onClick={() => {
+                            setRadarManual(true);
+                            setActiveNode(node.id);
+                          }}
+                        >
+                          <circle cx={cx} cy={cy} r="10" className={`rc-rg ${isOn ? 'on' : ''}`} />
+                          <circle
+                            cx={cx}
+                            cy={cy}
+                            r={isOn ? 11 : 7}
+                            fill={isOn ? '#ffa946' : '#f0d7ff'}
+                            stroke="#121211"
+                            strokeWidth="2.5"
+                          />
+                        </g>
+                      );
+                    })}
+                  </svg>
+                </div>
+                <figcaption>
+                  Active telemetry focus: <b>{currentRadar.meta}</b> &middot; click any beacon to inspect
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div className="rc-people">
+            <div className="rc-people-h">Six-Stage Clinical Screening Architecture</div>
+            <ul aria-label="RetinaCore model stages">
+              {PIPELINE_ROLES.map((item) => (
+                <li key={item.num}>
+                  <span className="rc-people-av" style={{ background: item.bg }}>
+                    {item.num}
+                  </span>
+                  <div>
+                    <b>{item.name}</b>
+                    <span>{item.role}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* SECTION 2: 5-PANEL INTERACTIVE TRACKS GALLERY */}
+        <section className="rc-ts" id="tracks" aria-label="Core Capabilities">
+          <div className="rc-wrap">
+            <div className="rc-sec-head">
+              <span className="rc-eb">Capabilities</span>
+              <h2 className="rc-say">
+                Built for <em>explainable</em> retinal triage.
+              </h2>
+              <p className="rc-th-sub">
+                From strict non-retinal input validation to dual-backbone fusion and clinical PDF reports, click any module below to inspect its role.
+              </p>
+            </div>
+
+            <div className="rc-tg-wrap">
+              <ol className="rc-tg" aria-label="Platform Capabilities">
+                {CLINICAL_TRACKS.map((track) => {
+                  const isOn = activeTrack === track.id;
+                  return (
+                    <li
+                      key={track.id}
+                      className={`rc-tg-c ${isOn ? 'on' : ''}`}
+                      style={{ '--tk': track.color }}
+                      tabIndex={0}
+                      onClick={() => handleTrackEnter(track.id)}
+                      onMouseEnter={() => handleTrackEnter(track.id)}
+                      onFocus={() => handleTrackEnter(track.id)}
+                    >
+                      <span className="rc-tg-dots" aria-hidden="true" />
+                      <div className="rc-tg-art">{track.art}</div>
+                      <span className="rc-tg-n">{track.num}</span>
+                      <span className="rc-tg-v" aria-hidden="true">{track.title}</span>
+                      <div className="rc-tg-cap">
+                        <h4>{track.title}</h4>
+                        <p className="rc-tg-eg">
+                          <span>Spec:</span> {track.eg}
+                        </p>
+                        <div className="rc-tg-u">
+                          <b>Clinical Unlock</b>
+                          {track.unlocks}
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 3: SIGNBOARD PIPELINE STAGES */}
+        <section className="rc-pipeline-sec" id="pipeline" aria-label="Screening Pipeline">
+          <div className="rc-wrap">
+            <div className="rc-sec-head">
+              <span className="rc-eb">End-to-End Flow</span>
+              <h2 className="rc-say">
+                Three clinical rounds, <em>fundus</em> upload to signed PDF.
+              </h2>
+              <p className="rc-th-sub">
+                Click any station signboard below to inspect how RetinaCore processes an incoming fundus photograph.
+              </p>
+            </div>
+
+            <div className="rc-rs-grid">
+              {PIPELINE_STAGES.map((stage) => {
+                const isOn = activeStage === stage.idx;
+                return (
+                  <article
+                    key={stage.idx}
+                    className={`rc-rs-card ${isOn ? 'on' : ''}`}
+                    style={{ '--rc-c': stage.color }}
+                    tabIndex={0}
+                    onClick={() => setActiveStage(stage.idx)}
+                    onMouseEnter={() => setActiveStage(stage.idx)}
+                  >
+                    <div className="rc-rs-vis" aria-hidden="true">
+                      <div className={`rc-rs-ann ${stage.darkAnn ? 'dark-pill' : ''}`}>
+                        <EyeLogoIcon size={18} />
+                        <span>
+                          <i>{stage.annWho}</i>
+                          {stage.annText}
+                        </span>
+                      </div>
+
+                      <div className="rc-rs-board">
+                        <span className="rc-rs-hi">{stage.hi}</span>
+                        <b className="rc-rs-en">{stage.title}</b>
+                        <span className="rc-rs-pf">{stage.pf}</span>
+                      </div>
+
+                      <span className="rc-rs-post l" />
+                      <span className="rc-rs-post r" />
+                      <span className="rc-rs-plat" />
                     </div>
-                    <span>
-                        RETINACORE <span className="fw-light opacity-50">CLINICAL</span>
-                    </span>
+
+                    <div className="rc-rs-meta">
+                      <h4>{stage.metaTitle}</h4>
+                      <p className="rc-rs-d">{stage.desc}</p>
+                      <div className="rc-rs-when">
+                        <span>Stage Highlights</span>
+                        <ol>
+                          {stage.items.map((it) => (
+                            <li key={it.k}>
+                              <b>{it.k}</b>
+                              <span>{it.v}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div className="rc-gx-prog" aria-hidden="true">
+              <span>Stage 0{activeStage + 1}</span>
+              <div className="rc-gx-track">
+                <div className="rc-gx-fill" style={{ width: stageProgressWidth }} />
+              </div>
+              <span>Stage 03</span>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 4: CROSSED DIAGONAL RIBBONS */}
+        <section className="rc-why" aria-label="RetinaCore Highlights">
+          <div className="rc-why-stage" aria-hidden="true">
+            <div className="rc-why-rb rb1">
+              <div className="rc-why-tr">
+                <span>93.01% Unseen Test Accuracy</span><i />
+                <span>Zero Severe Missed as No_DR</span><i />
+                <span>Attention U-Net 92.08% Pixel Acc</span><i />
+                <span>16 Enhancement Filters</span><i />
+                <span>Gatekeeper Cosine 0.441</span><i />
+                <span>93.01% Unseen Test Accuracy</span><i />
+                <span>Zero Severe Missed as No_DR</span><i />
+                <span>Attention U-Net 92.08% Pixel Acc</span><i />
+                <span>16 Enhancement Filters</span><i />
+                <span>Gatekeeper Cosine 0.441</span><i />
+              </div>
+            </div>
+            <div className="rc-why-rb rb2">
+              <div className="rc-why-tr">
+                <span>EfficientNetB0 0.9809 Macro AUC</span><i />
+                <span>DenseNet121 0.9152 Kappa</span><i />
+                <span>Grad-CAM Explainability</span><i />
+                <span>Doctor &amp; Patient PDF Report</span><i />
+                <span>Batch CSV Screening</span><i />
+                <span>EfficientNetB0 0.9809 Macro AUC</span><i />
+                <span>DenseNet121 0.9152 Kappa</span><i />
+                <span>Grad-CAM Explainability</span><i />
+                <span>Doctor &amp; Patient PDF Report</span><i />
+                <span>Batch CSV Screening</span><i />
+              </div>
+            </div>
+
+            <div className="rc-why-badge">
+              <svg viewBox="0 0 120 120">
+                <defs>
+                  <path id="rcSealPath" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+                </defs>
+                <text fontSize="9.5" fontWeight="800" letterSpacing="2.3" fill="#1a1a1a">
+                  <textPath href="#rcSealPath">RETINACORE &bull; MULTI-MODEL AI &bull; </textPath>
+                </text>
+              </svg>
+              <span className="rc-wf">
+                <i /><i /><i /><i /><i />
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 5: BENCHMARKS & ACCURACY CARDS */}
+        <section className="rc-ts" id="accuracy" aria-label="Model Benchmarks">
+          <div className="rc-wrap">
+            <div className="rc-sec-head">
+              <span className="rc-eb">Validation Metrics</span>
+              <h2 className="rc-say">
+                Verified on held-out <em>retinal</em> imagery.
+              </h2>
+            </div>
+
+            <div className="rc-pr">
+              <div className="rc-pr-total">
+                <b>93.01%</b>
+                <span>unseen test accuracy</span>
+              </div>
+              <p className="rc-pr-sub">
+                Evaluated on the balanced unseen 5-class split (n=286 fundus images) plus n=50 ground-truth vessel segmentation pairs.
+              </p>
+
+              <div className="rc-pr-grid">
+                <div className="rc-pr-card first">
+                  <span className="rc-pr-place">Primary Classifier</span>
+                  <div className="rc-pr-amt">93.01%</div>
+                  <div className="rc-pr-model-title">EfficientNetB0-RGB</div>
+                  <ul>
+                    <li>Macro AUC: <b>0.9809</b></li>
+                    <li>Quadratic Weighted Kappa: <b>0.9349</b></li>
+                    <li>Severe DR Recall: <b>92.68%</b></li>
+                  </ul>
+                  <p className="rc-pr-how">Best single-model grading precision</p>
                 </div>
 
-                <nav className="d-none d-lg-flex align-items-center gap-4">
-                    <a href="#pipeline" className="text-decoration-none small fw-bold text-muted">
-                        AI Pipeline
-                    </a>
-                    <a href="#accuracy" className="text-decoration-none small fw-bold text-muted">
-                        Benchmarks
-                    </a>
-                    <a href="#suite" className="text-decoration-none small fw-bold text-muted">
-                        Clinic Suite
-                    </a>
-                    <a href="#compliance" className="text-decoration-none small fw-bold text-muted">
-                        Compliance
-                    </a>
+                <div className="rc-pr-card">
+                  <span className="rc-pr-place">Dual-Backbone Fusion</span>
+                  <div className="rc-pr-amt">0.9792</div>
+                  <div className="rc-pr-model-title">50/50 RGB Ensemble</div>
+                  <ul>
+                    <li>Unseen Test Accuracy: <b>93.01%</b></li>
+                    <li>Mild DR F1 Score: <b>87.34%</b></li>
+                    <li>Severe Missed as No_DR: <b>0 cases</b></li>
+                  </ul>
+                  <p className="rc-pr-how">Safety-calibrated clinical ensemble</p>
+                </div>
+
+                <div className="rc-pr-card">
+                  <span className="rc-pr-place">Vessel Segmentation</span>
+                  <div className="rc-pr-amt">92.08%</div>
+                  <div className="rc-pr-model-title">Attention U-Net</div>
+                  <ul>
+                    <li>Vessel Dice Score: <b>69.32%</b></li>
+                    <li>Vessel IoU (n=50 pairs): <b>53.05%</b></li>
+                    <li>Paired Optic Arcade Mask</li>
+                  </ul>
+                  <p className="rc-pr-how">Pixel-level vasculature mapping</p>
+                </div>
+              </div>
+
+              <div className="rc-pr-rest">
+                <div className="rc-pr-rest-ic" aria-hidden="true">
+                  <EyeLogoIcon size={20} />
+                </div>
+                <div className="rc-pr-rest-txt">
+                  <b>Companion Backbone: DenseNet121-RGB</b>
+                  <span>Provides architectural diversity inside the 50/50 ensemble fusion</span>
+                </div>
+                <div className="rc-pr-rest-pills">
+                  <span>91.96% Test Acc</span>
+                  <span>0.9152 QWK</span>
+                  <span>0.9701 AUC</span>
+                </div>
+              </div>
+
+              <div className="rc-pr-all">
+                <span className="rc-pr-all-h">Plus</span>
+                <div>
+                  <b>Fundus Gatekeeper</b>
+                  <span>Cosine &ge; 0.441 blocks paper &amp; everyday photos</span>
+                </div>
+                <div>
+                  <b>16-Filter Enhancement</b>
+                  <span>ACE-ME, CLAHE L-channel &amp; green isolation</span>
+                </div>
+                <div>
+                  <b>Grad-CAM &amp; AI Assistant</b>
+                  <span>Spatial attribution + clinical Q&amp;A companion</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 6: FILTERABLE FAQ ACCORDION */}
+        <section className="rc-ts" id="faq" aria-label="Frequently Asked Questions">
+          <div className="rc-wrap">
+            <div className="rc-sec-head">
+              <span className="rc-eb">FAQ</span>
+              <h2 className="rc-say">
+                A few answers, <em>before</em> you screen.
+              </h2>
+            </div>
+
+            <div className="rc-fq-wrap">
+              <aside className="rc-fq-side">
+                <div className="rc-fq-tabs" role="tablist" aria-label="Filter FAQ categories">
+                  <button
+                    type="button"
+                    className={`rc-fq-tab ${faqTab === 'all' ? 'on' : ''}`}
+                    onClick={() => setFaqTab('all')}
+                  >
+                    <span>All questions</span>
+                    <b>{FAQ_ITEMS.length}</b>
+                  </button>
+                  <button
+                    type="button"
+                    className={`rc-fq-tab ${faqTab === 'ai' ? 'on' : ''}`}
+                    onClick={() => setFaqTab('ai')}
+                  >
+                    <span>Models &amp; Gatekeeper</span>
+                    <b>{FAQ_ITEMS.filter((i) => i.cat === 'ai').length}</b>
+                  </button>
+                  <button
+                    type="button"
+                    className={`rc-fq-tab ${faqTab === 'workflow' ? 'on' : ''}`}
+                    onClick={() => setFaqTab('workflow')}
+                  >
+                    <span>Workflow &amp; Reports</span>
+                    <b>{FAQ_ITEMS.filter((i) => i.cat === 'workflow').length}</b>
+                  </button>
+                </div>
+
+                <div className="rc-fq-ask">
+                  <h4>Inspect it live?</h4>
+                  <p>
+                    Jump straight into the 6-step RetinaCore workspace with zero setup using the instant Demo Clinician mode.
+                  </p>
+                  <div style={{ marginTop: '14px' }}>
+                    <button type="button" className="rc-btn rc-btn-blue sm" onClick={onDemoLogin}>
+                      Launch Console <ArrowRight />
+                    </button>
+                  </div>
+                </div>
+              </aside>
+
+              <div className="rc-fq-list">
+                {filteredFaqs.map((item) => {
+                  const isOpen = openFaq === item.id;
+                  return (
+                    <div key={item.id} className={`rc-fq-i ${isOpen ? 'open' : ''}`}>
+                      <button
+                        type="button"
+                        className="rc-fq-q"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenFaq(isOpen ? '' : item.id)}
+                      >
+                        <span className="rc-fq-n">{item.id}</span>
+                        <span className="rc-fq-t">{item.q}</span>
+                        <span className="rc-fq-ic" aria-hidden="true" />
+                      </button>
+                      <div className="rc-fq-a">
+                        <div>
+                          <p>{item.a}</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 7: DARK INTERACTIVE SESSION PASS + FOOTER */}
+        <section className="rc-final" id="launch" aria-label="Start Screening">
+          <div className="rc-wrap rc-fin-in">
+            <div className="rc-pq">
+              <div>
+                <span className="rc-pq-eb">Clinical Workspace</span>
+                <h2 className="rc-ps-h">
+                  Ready when your <em>clinic</em> is.
+                </h2>
+                <p className="rc-pq-sub">
+                  Personalize a quick clinician session badge or jump straight into the <b>RetinaCore Ensemble Console</b>.
+                </p>
+
+                <div className="rc-pq-form">
+                  <label className="rc-pq-f">
+                    <span>Clinician Name</span>
+                    <span className="rc-pq-in">
+                      <input
+                        maxLength={24}
+                        value={passName}
+                        onChange={(e) => setPassName(e.target.value)}
+                        placeholder="Dr. Name"
+                      />
+                    </span>
+                  </label>
+                  <label className="rc-pq-f">
+                    <span>Clinic / Department</span>
+                    <span className="rc-pq-in">
+                      <input
+                        maxLength={28}
+                        value={passClinic}
+                        onChange={(e) => setPassClinic(e.target.value)}
+                        placeholder="Ophthalmology Unit"
+                      />
+                    </span>
+                  </label>
+                </div>
+
+                <div className="rc-pq-cta">
+                  <button type="button" className="rc-btn rc-btn-blue" onClick={onDemoLogin}>
+                    Enter Live Workspace <ArrowRight />
+                  </button>
+                  <button
+                    type="button"
+                    className="rc-btn rc-btn-night-line"
+                    onClick={() => onNavigateAuth('login')}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    className="rc-pq-flip-btn"
+                    onClick={() => setPassFlipped((f) => !f)}
+                  >
+                    {passFlipped ? 'Show Pass Front' : 'Inspect Pipeline Back'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="rc-pq-r">
+                <div className="rc-pw-stage">
+                  <div className="rc-pw-strap">
+                    <span>RETINACORE &times; AI</span>
+                  </div>
+                  <div className="rc-pw-clip" />
+                  <div
+                    className={`rc-pw-card ${passFlipped ? 'flip' : ''}`}
+                    onClick={() => setPassFlipped((f) => !f)}
+                    title="Click to flip badge"
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') setPassFlipped((f) => !f);
+                    }}
+                  >
+                    <div className="rc-pw-face rc-pw-front">
+                      <div className="rc-pw-pat">
+                        <span className="rc-mono" style={{ color: '#34d399', fontSize: '10px' }}>
+                          ACTIVE ENSEMBLE
+                        </span>
+                        <div style={{ fontFamily: 'DM Serif Display, Georgia, serif', fontSize: '28px', lineHeight: 1.05, color: '#ffffeb' }}>
+                          93.01% <em>Acc</em>
+                        </div>
+                        <div style={{ fontSize: '11.5px', color: 'rgba(255,255,235,0.7)' }}>
+                          0.9809 AUC &middot; Gatekeeper 0.441
+                        </div>
+                      </div>
+                      <div className="rc-pw-txt">
+                        <div className="rc-pw-name">{passName.trim() || 'Demo Clinician'}</div>
+                        <div className="rc-pw-title">{passClinic.trim() || 'Retinal Screening Unit'}</div>
+                        <div className="rc-pw-foot">
+                          <span>
+                            <i /> ICDR 0&ndash;4 Ready
+                          </span>
+                          <span>CLICK TO FLIP</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rc-pw-face rc-pw-back">
+                      <span className="rc-pw-bk-k">Verification Pass</span>
+                      <b className="rc-pw-bk-no">#RC-286</b>
+                      <ul>
+                        <li><span>Guard</span>Cosine &ge; 0.441</li>
+                        <li><span>Seg</span>U-Net 92.08%</li>
+                        <li><span>Fuse</span>50/50 RGB Ensemble</li>
+                        <li><span>Out</span>DR YES/NO + PDF</li>
+                      </ul>
+                      <div className="rc-pw-bk-bc" aria-hidden="true">
+                        {[2, 1, 3, 1, 2, 1, 3, 2, 1, 2, 3, 1, 1, 2, 3, 1, 2, 1, 3, 2].map((w, i) => (
+                          <i key={i} style={{ width: `${w * 2}px`, flex: 1 }} />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <svg className="rc-wave-svg" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              d="M0,48 C240,108 480,0 720,56 C960,112 1200,18 1440,64"
+              fill="none"
+              stroke="#f0d7ff"
+              strokeOpacity="0.32"
+              strokeWidth="2.5"
+            />
+            <path
+              d="M0,78 C320,18 640,116 960,44 C1180,0 1320,74 1440,52"
+              fill="none"
+              stroke="#34d399"
+              strokeOpacity="0.28"
+              strokeWidth="2"
+            />
+          </svg>
+
+          <div className="rc-wrap">
+            <footer className="rc-foot">
+              <div className="rc-ft-grid">
+                <div className="rc-ft-brand">
+                  <span className="rc-lockup" style={{ color: '#fff' }}>
+                    <span className="rc-lockup-mark">
+                      <span className="rc-lockup-eye" style={{ borderColor: '#fff' }}>
+                        <EyeLogoIcon size={16} />
+                      </span>
+                      RetinaCore
+                    </span>
+                    <span className="rc-x" aria-hidden="true">&times;</span>
+                    <span className="rc-lockup-sub">Clinical AI</span>
+                  </span>
+                  <p>
+                    Multi-model diabetic retinopathy screening platform combining fundus gatekeeping, 16-filter contrast enhancement, Attention U-Net vessel segmentation, and dual-backbone ICDR staging.
+                  </p>
+                  <span className="rc-ft-chip">Built for Retinal Triage</span>
+                </div>
+
+                <nav className="rc-ft-col" aria-label="Footer Sections">
+                  <b>Sections</b>
+                  <a href="#tracks" onClick={(e) => { e.preventDefault(); scrollToSection('tracks'); }}>Capabilities</a>
+                  <a href="#pipeline" onClick={(e) => { e.preventDefault(); scrollToSection('pipeline'); }}>Pipeline</a>
+                  <a href="#accuracy" onClick={(e) => { e.preventDefault(); scrollToSection('accuracy'); }}>Benchmarks</a>
+                  <a href="#faq" onClick={(e) => { e.preventDefault(); scrollToSection('faq'); }}>FAQ</a>
                 </nav>
 
-                <div className="d-flex align-items-center gap-2">
-                    <button
-                        type="button"
-                        className="btn-med btn-med-outline py-2 px-3 small"
-                        onClick={() => onNavigateAuth('login')}
-                    >
-                        Clinician Sign In
-                    </button>
-                    <button
-                        type="button"
-                        className="btn-med btn-med-primary py-2 px-3 small shadow-sm"
-                        onClick={onDemoLogin}
-                    >
-                        Launch Demo <FiArrowRight size={15} />
-                    </button>
+                <div className="rc-ft-col">
+                  <b>Model Stack</b>
+                  <p>EfficientNetB0-RGB (93.01% acc)</p>
+                  <p>DenseNet121-RGB (91.96% acc)</p>
+                  <p>Attention U-Net (69.32% Dice)</p>
+                  <p>Fundus Centroid Gatekeeper</p>
                 </div>
-            </header>
 
-            {/* Hero Section */}
-            <section className="py-5 px-3 px-md-5" style={{ background: 'linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)' }}>
-                <div className="container" style={{ maxWidth: '1200px' }}>
-                    <div className="row align-items-center g-5 py-3">
-                        <div className="col-lg-6">
-                            <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-                                <span className="med-badge badge-blue mb-3 d-inline-flex align-items-center gap-2 px-3 py-2">
-                                    <FiShield size={14} /> MULTI-MODEL OPHTHALMIC SCREENING PLATFORM
-                                </span>
-                                <h1 className="display-5 fw-bold text-main mb-3" style={{ lineHeight: 1.15 }}>
-                                    Precision Diabetic Retinopathy Screening in Seconds.
-                                </h1>
-                                <p className="text-muted fs-6 mb-4" style={{ lineHeight: 1.7 }}>
-                                    RetinaCore unifies an automated fundus quality gatekeeper, 16-algorithm enhancement,{' '}
-                                    <strong>Attention U-Net</strong> vessel segmentation, and a{' '}
-                                    <strong>3-model RGB classification ensemble</strong> with Grad-CAM heatmaps — turning raw fundus photos into clear{' '}
-                                    <strong>DR: YES / NO</strong> clinical reports.
-                                </p>
-
-                                <div className="d-flex flex-wrap gap-3 mb-4">
-                                    <button
-                                        type="button"
-                                        className="btn-med btn-med-primary py-3 px-4 shadow-sm"
-                                        onClick={onDemoLogin}
-                                    >
-                                        Start Free Clinical Demo <FiArrowRight size={18} />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="btn-med btn-med-outline py-3 px-4 bg-white"
-                                        onClick={() => onNavigateAuth('signup')}
-                                    >
-                                        Create Clinic Account
-                                    </button>
-                                </div>
-
-                                <div className="row g-3 pt-2">
-                                    <div className="col-6 col-sm-3">
-                                        <div className="p-3 bg-white rounded-3 border shadow-sm text-center">
-                                            <div className="h4 fw-bold text-primary mb-0">93.01%</div>
-                                            <div className="smaller text-muted fw-bold" style={{ fontSize: '10px' }}>UNSEEN TEST ACC</div>
-                                        </div>
-                                    </div>
-                                    <div className="col-6 col-sm-3">
-                                        <div className="p-3 bg-white rounded-3 border shadow-sm text-center">
-                                            <div className="h4 fw-bold text-primary mb-0">0.9809</div>
-                                            <div className="smaller text-muted fw-bold" style={{ fontSize: '10px' }}>MACRO ROC-AUC</div>
-                                        </div>
-                                    </div>
-                                    <div className="col-6 col-sm-3">
-                                        <div className="p-3 bg-white rounded-3 border shadow-sm text-center">
-                                            <div className="h4 fw-bold text-main mb-0">92.68%</div>
-                                            <div className="smaller text-muted fw-bold" style={{ fontSize: '10px' }}>SEVERE DR RECALL</div>
-                                        </div>
-                                    </div>
-                                    <div className="col-6 col-sm-3">
-                                        <div className="p-3 bg-white rounded-3 border shadow-sm text-center">
-                                            <div className="h4 fw-bold text-main mb-0">5 Models</div>
-                                            <div className="smaller text-muted fw-bold" style={{ fontSize: '10px' }}>ACTIVE PIPELINE</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </div>
-
-                        {/* Interactive Clinical Preview Card */}
-                        <div className="col-lg-6">
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.97 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.5 }}
-                                className="med-card med-card-blue p-4 shadow-lg border-0"
-                                style={{ borderRadius: 'var(--radius-lg)' }}
-                            >
-                                <div className="d-flex justify-content-between align-items-center mb-3">
-                                    <span className="small fw-bold text-muted">LIVE CLINICAL OUTPUT PREVIEW</span>
-                                    <div className="d-flex gap-1 bg-white p-1 rounded-pill border">
-                                        {[
-                                            { id: 'ensemble', label: 'Verdict' },
-                                            { id: 'vessels', label: 'Vessels' },
-                                            { id: 'gate', label: 'Gatekeeper' },
-                                        ].map((t) => (
-                                            <button
-                                                key={t.id}
-                                                type="button"
-                                                onClick={() => setPreviewTab(t.id)}
-                                                className={`btn btn-sm rounded-pill px-3 py-1 fw-bold ${previewTab === t.id ? 'btn-primary' : 'text-muted'}`}
-                                                style={{ fontSize: '11px' }}
-                                            >
-                                                {t.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {previewTab === 'ensemble' && (
-                                    <div className="bg-white rounded-4 p-4 border shadow-sm">
-                                        <div className="d-flex justify-content-between align-items-center mb-3">
-                                            <div>
-                                                <div className="smaller text-muted fw-bold">BINARY SCREENING VERDICT</div>
-                                                <div className="h5 fw-bold text-danger mb-0">DR: YES — Severe / PDR Stage</div>
-                                            </div>
-                                            <span className="badge bg-danger rounded-pill px-3 py-2">99.4% Conf</span>
-                                        </div>
-                                        <div className="d-flex flex-column gap-2 mb-3">
-                                            {[
-                                                { name: 'EfficientNetB0-RGB (w=0.45)', vote: 'Severe DR', conf: '99.8%' },
-                                                { name: 'DenseNet121-RGB (w=0.45)', vote: 'Severe DR', conf: '99.5%' },
-                                                { name: 'Legacy-CNN-Gray (w=0.10)', vote: 'Severe DR', conf: '98.0%' },
-                                            ].map((m, idx) => (
-                                                <div key={idx} className="d-flex justify-content-between align-items-center p-2 bg-light rounded-3 border small">
-                                                    <span className="fw-bold text-main">{m.name}</span>
-                                                    <span className="text-primary fw-bold">{m.vote} ({m.conf})</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        <div className="d-flex justify-content-between align-items-center pt-2 border-top smaller text-muted">
-                                            <span>Consensus: <strong className="text-success">Unanimous (3/3)</strong></span>
-                                            <span>Grad-CAM Overlay: <strong className="text-primary">Active</strong></span>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {previewTab === 'vessels' && (
-                                    <div className="bg-white rounded-4 p-4 border shadow-sm">
-                                        <div className="d-flex justify-content-between align-items-center mb-3">
-                                            <div>
-                                                <div className="smaller text-muted fw-bold">ATTENTION U-NET SEGMENTATION</div>
-                                                <div className="h5 fw-bold text-primary mb-0">Vascular Tree Extracted</div>
-                                            </div>
-                                            <span className="med-badge badge-blue">32.4M PARAMS</span>
-                                        </div>
-                                        <div className="row g-2 mb-3">
-                                            <div className="col-6">
-                                                <div className="p-3 bg-light rounded-3 border text-center">
-                                                    <div className="h4 fw-bold text-primary mb-0">15.97%</div>
-                                                    <div className="smaller text-muted fw-bold">VESSEL DENSITY</div>
-                                                </div>
-                                            </div>
-                                            <div className="col-6">
-                                                <div className="p-3 bg-light rounded-3 border text-center">
-                                                    <div className="h4 fw-bold text-main mb-0">84.9%</div>
-                                                    <div className="smaller text-muted fw-bold">MEAN CONFIDENCE</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <p className="smaller text-muted mb-0">
-                                            Includes binary mask, cyan-green overlay visualization, and automatic fallback resilience.
-                                        </p>
-                                    </div>
-                                )}
-
-                                {previewTab === 'gate' && (
-                                    <div className="bg-white rounded-4 p-4 border shadow-sm">
-                                        <div className="d-flex justify-content-between align-items-center mb-3">
-                                            <div>
-                                                <div className="smaller text-muted fw-bold">AUTOMATED QUALITY GATEKEEPER</div>
-                                                <div className="h5 fw-bold text-success mb-0">Non-Retinal Inputs Blocked</div>
-                                            </div>
-                                            <span className="med-badge badge-pink">HTTP 422 GUARD</span>
-                                        </div>
-                                        <div className="d-flex flex-column gap-2 small">
-                                            <div className="d-flex justify-content-between p-2 rounded-3 bg-success bg-opacity-10 border border-success">
-                                                <span className="fw-bold text-success">Real Retinal Fundus Scan</span>
-                                                <span className="fw-bold text-success">PASS (0.88 match)</span>
-                                            </div>
-                                            <div className="d-flex justify-content-between p-2 rounded-3 bg-danger bg-opacity-10 border border-danger">
-                                                <span className="fw-bold text-danger">Paper / Text Document Photo</span>
-                                                <span className="fw-bold text-danger">BLOCKED (-0.004)</span>
-                                            </div>
-                                            <div className="d-flex justify-content-between p-2 rounded-3 bg-danger bg-opacity-10 border border-danger">
-                                                <span className="fw-bold text-danger">External Eye / Random Photo</span>
-                                                <span className="fw-bold text-danger">BLOCKED (0.19)</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                            </motion.div>
-                        </div>
-                    </div>
+                <div className="rc-ft-col">
+                  <b>Workspace Access</b>
+                  <button type="button" onClick={onDemoLogin}>Launch Demo Console &rarr;</button>
+                  <button type="button" onClick={() => onNavigateAuth('login')}>Clinician Sign In &rarr;</button>
+                  <button type="button" onClick={() => onNavigateAuth('signup')}>Create Account &rarr;</button>
                 </div>
-            </section>
+              </div>
 
-            {/* 6-Stage AI Pipeline */}
-            <section id="pipeline" className="py-5 px-3 px-md-5">
-                <div className="container" style={{ maxWidth: '1200px' }}>
-                    <div className="text-center mb-5">
-                        <span className="med-badge badge-pink mb-2">END-TO-END DIAGNOSTIC CHAIN</span>
-                        <h2 className="fw-bold h2 mb-2">Six Synchronized Clinical AI Stages</h2>
-                        <p className="text-muted small mx-auto" style={{ maxWidth: '640px' }}>
-                            Every retinal scan passes through automated input validation, contrast enhancement, deep vascular mapping, and multi-architecture consensus grading.
-                        </p>
-                    </div>
+              <p className="rc-ft-mark">
+                See <em>clearly.</em>
+              </p>
 
-                    <div className="row g-4">
-                        {pipelineStages.map((s) => (
-                            <div key={s.num} className="col-md-6 col-lg-4">
-                                <div className="med-card h-100 p-4 border-0 shadow-sm">
-                                    <div className="d-flex justify-content-between align-items-center mb-3">
-                                        <div
-                                            className={`p-3 rounded-3 ${s.accent === 'primary' ? 'bg-primary bg-opacity-10 text-primary' : 'bg-danger bg-opacity-10 text-pink'}`}
-                                        >
-                                            {s.icon}
-                                        </div>
-                                        <span className="fw-bold text-muted opacity-50">{s.num}</span>
-                                    </div>
-                                    <h5 className="fw-bold mb-2">{s.title}</h5>
-                                    <p className="text-muted small mb-0" style={{ lineHeight: 1.6 }}>
-                                        {s.desc}
-                                    </p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* Verified Model Benchmarks */}
-            <section id="accuracy" className="py-5 px-3 px-md-5 bg-white border-top border-bottom">
-                <div className="container" style={{ maxWidth: '1100px' }}>
-                    <div className="text-center mb-4">
-                        <span className="med-badge badge-blue mb-2">HELD-OUT EVALUATION (N = 286 TEST IMAGES)</span>
-                        <h2 className="fw-bold h2 mb-2">Transparent Clinical Model Benchmarks</h2>
-                        <p className="text-muted small">
-                            Measured on strictly unseen stratified test splits with balanced class weights and LAB-CLAHE RGB preprocessing.
-                        </p>
-                    </div>
-
-                    <div className="med-card p-4 border shadow-sm">
-                        <div className="table-responsive">
-                            <table className="table table-hover align-middle mb-0">
-                                <thead className="bg-light">
-                                    <tr>
-                                        <th className="border-0 small fw-bold text-muted py-3">MODEL ARCHITECTURE</th>
-                                        <th className="border-0 small fw-bold text-muted py-3 text-center">ACCURACY</th>
-                                        <th className="border-0 small fw-bold text-muted py-3 text-center">KAPPA / DICE</th>
-                                        <th className="border-0 small fw-bold text-muted py-3 text-center">MACRO AUC / IOU</th>
-                                        <th className="border-0 small fw-bold text-muted py-3 text-center">SEVERE RECALL</th>
-                                        <th className="border-0 small fw-bold text-muted py-3 text-end">HIGHLIGHT</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {benchmarks.map((b, i) => (
-                                        <tr key={i}>
-                                            <td className="fw-bold small text-main py-3">{b.model}</td>
-                                            <td className="text-center fw-bold text-primary small">{b.acc}</td>
-                                            <td className="text-center small text-main">{b.kappa}</td>
-                                            <td className="text-center small text-main">{b.auc}</td>
-                                            <td className="text-center fw-bold text-success small">{b.severeRecall}</td>
-                                            <td className="text-end smaller text-muted">{b.note}</td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Clinic Suite */}
-            <section id="suite" className="py-5 px-3 px-md-5">
-                <div className="container" style={{ maxWidth: '1200px' }}>
-                    <div className="text-center mb-5">
-                        <span className="med-badge badge-blue mb-2">BUILT FOR CLINICS &amp; SCREENING CAMPS</span>
-                        <h2 className="fw-bold h2 mb-2">Production Workflow &amp; Analytics</h2>
-                    </div>
-                    <div className="row g-4">
-                        <div className="col-md-4">
-                            <div className="med-card med-card-blue h-100 p-4 border-0 shadow-sm">
-                                <FiUploadCloud size={26} className="text-primary mb-3" />
-                                <h5 className="fw-bold mb-2">Batch Camp Screening</h5>
-                                <p className="text-muted small mb-0">
-                                    Upload multiple retinal fundus photos together, auto-reject invalid files, persist valid cases, and export one-click CSV screening sheets.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="col-md-4">
-                            <div className="med-card med-card-pink h-100 p-4 border-0 shadow-sm">
-                                <FiBarChart2 size={26} className="text-pink mb-3" />
-                                <h5 className="fw-bold mb-2">Clinic Analytics &amp; History</h5>
-                                <p className="text-muted small mb-0">
-                                    Search patient records by name, ID, eye side (`OD`/`OS`), or DR stage, monitor urgent referrals, and track vascular density KPIs.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="col-md-4">
-                            <div className="med-card med-card-blue h-100 p-4 border-0 shadow-sm">
-                                <FiDatabase size={26} className="text-primary mb-3" />
-                                <h5 className="fw-bold mb-2">Doctor &amp; Patient PDF Reports</h5>
-                                <p className="text-muted small mb-0">
-                                    Generate print-ready clinical reports containing patient demographics, vessel overlays, Grad-CAM maps, clinician notes, and a grounded AI assistant.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="med-card p-5 mt-5 text-center border-0 shadow-lg bg-white">
-                        <h3 className="fw-bold h3 mb-2">Ready to Screen a Retinal Scan?</h3>
-                        <p className="text-muted small mb-4">
-                            Open the full RetinaCore clinical dashboard immediately with Demo Clinician access or sign in to your clinic account.
-                        </p>
-                        <div className="d-flex justify-content-center gap-3 flex-wrap">
-                            <button type="button" className="btn-med btn-med-primary px-4 py-3" onClick={onDemoLogin}>
-                                <FiUsers size={17} /> Launch Demo Dashboard
-                            </button>
-                            <button type="button" className="btn-med btn-med-outline px-4 py-3" onClick={() => onNavigateAuth('login')}>
-                                <FiCheckCircle size={17} /> Clinician Sign In
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Compliance Banner & Footer */}
-            <footer id="compliance" className="py-4 px-3 px-md-5 bg-white border-top mt-auto">
-                <div className="container" style={{ maxWidth: '1200px' }}>
-                    <div className="p-3 rounded-3 bg-light border mb-3 small text-muted">
-                        <strong className="text-danger">Clinical Decision Support Notice:</strong> RetinaCore is an AI-assisted retinal screening and decision-support platform designed to assist qualified eye-care professionals. It is not a standalone substitute for formal ophthalmologist examination or clinical diagnosis.
-                    </div>
-                    <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 small text-muted">
-                        <span>&copy; 2026 RETINACORE CLINICAL SYSTEMS</span>
-                        <span>Multi-Model DR Screening &middot; Attention U-Net &middot; Grad-CAM</span>
-                    </div>
-                </div>
+              <div className="rc-ft-bar">
+                <span>RetinaCore Clinical Decision Support &middot; Diabetic Retinopathy AI</span>
+                <nav aria-label="Page top">
+                  <a
+                    href="#top"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToSection('top');
+                    }}
+                  >
+                    Back to top &uarr;
+                  </a>
+                </nav>
+              </div>
             </footer>
-        </div>
-    );
-};
+          </div>
+        </section>
+      </main>
 
-export default LandingPage;
+      {/* FLOATING BOTTOM STATUS PILL */}
+      <div className={`rc-pill ${showFloatingPill ? '' : 'hide'}`}>
+        <span className="rc-wv" aria-hidden="true">
+          <i /><i /><i /><i /><i />
+        </span>
+        <div className="rc-pill-cap">
+          <span className="pc-l">Dual-RGB Ensemble Ready</span>
+          <span className="pc-t">93.01% Test Acc &middot; 6-Step Flow</span>
+        </div>
+        <button type="button" className="go" onClick={onDemoLogin}>
+          Try Live Demo &rarr;
+        </button>
+      </div>
+    </div>
+  );
+}
