@@ -1,21 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './LandingPage.css';
-
-const FundusEmblem = ({ size = 30 }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true">
-    <defs>
-      <radialGradient id="rcNavOrb" cx="45%" cy="45%" r="55%">
-        <stop offset="0%" stopColor="#fde68a" />
-        <stop offset="48%" stopColor="#f97316" />
-        <stop offset="88%" stopColor="#9a3412" />
-        <stop offset="100%" stopColor="#1e3a8a" />
-      </radialGradient>
-    </defs>
-    <circle cx="20" cy="20" r="18" fill="url(#rcNavOrb)" stroke="#38bdf8" strokeWidth="2.4" />
-    <circle cx="23" cy="18" r="4.5" fill="#fff7ed" fillOpacity="0.9" />
-    <path d="M23 18C18 14 14 14 9 17M23 18C18 22 14 25 10 27M23 18C26 23 28 27 25 32" stroke="#7c2d12" strokeWidth="1.3" strokeLinecap="round" opacity="0.72" />
-  </svg>
-);
+import retinacoreLogo from '../assets/retinacore_logo.png';
+import retinacoreEye from '../assets/retinacore_eye.png';
 
 const EyeLogoIcon = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -332,13 +318,8 @@ export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
       {/* FIXED HEADER NAVBAR */}
       <header className={`rc-nav ${scrolled ? 'rc-nav--scrolled' : 'rc-nav--dark'} ${mobileMenuOpen ? 'm-open' : ''}`}>
         <div className="rc-wrap rc-nav-in">
-          <a href="#top" className="rc-lockup" aria-label="RetinaCore Clinical AI Home">
-            <span className="rc-lockup-mark">
-              <FundusEmblem size={32} />
-              RetinaCore
-            </span>
-            <span className="rc-x" aria-hidden="true">&times;</span>
-            <span className="rc-lockup-sub">DR Suite</span>
+          <a href="#top" className="rc-logo-pill" aria-label="RetinaCore Home">
+            <img src={retinacoreLogo} alt="RetinaCore - Smart Screening. Healthier Tomorrow." />
           </a>
 
           <nav className="rc-chap" aria-label="Sections">
@@ -485,85 +466,51 @@ export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
             </div>
 
             <div className="rc-night-r">
-              <figure className="rc-glow" aria-label="Interactive retinal fundus telemetry radar">
-                <div className="rc-glow-box">
-                  <div
-                    className="rc-radar-chip"
-                    style={{ left: `${currentRadar.x}%`, top: `${currentRadar.y}%` }}
-                  >
-                    <b>{currentRadar.label}</b>
-                    <small>{currentRadar.stat}</small>
-                  </div>
+              <figure className="rc-glow" aria-label="Animated RetinaCore retinal eye scanner">
+                <div className="rc-eye-stage">
+                  <div className="rc-eye-aura" aria-hidden="true" />
 
-                  <svg viewBox="0 0 600 560" fill="none">
+                  {/* Animated Orbital Telemetry & Sweep Graphics Around the Eye */}
+                  <svg className="rc-eye-rings-svg" viewBox="0 0 500 500" fill="none" aria-hidden="true">
                     <defs>
-                      <radialGradient id="rcFundusGlow" cx="50%" cy="50%" r="50%">
+                      <linearGradient id="rcHeroSweepArc" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.34" />
-                        <stop offset="55%" stopColor="#0041ca" stopOpacity="0.28" />
-                        <stop offset="100%" stopColor="#050f29" stopOpacity="0" />
-                      </radialGradient>
-                      <radialGradient id="rcHeroOrbCore" cx="44%" cy="46%" r="50%">
-                        <stop offset="0%" stopColor="#fef3c7" stopOpacity="0.28" />
-                        <stop offset="38%" stopColor="#fb923c" stopOpacity="0.22" />
-                        <stop offset="72%" stopColor="#f43f5e" stopOpacity="0.16" />
-                        <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.08" />
-                      </radialGradient>
-                      <pattern id="rcDotMatrix" width="14" height="14" patternUnits="userSpaceOnUse">
-                        <circle cx="3" cy="3" r="1.4" fill="#93c5fd" fillOpacity="0.22" />
-                      </pattern>
+                        <stop offset="100%" stopColor="#0041ca" stopOpacity="0" />
+                      </linearGradient>
                     </defs>
 
-                    <circle cx="300" cy="285" r="245" fill="url(#rcFundusGlow)" />
-                    <circle cx="300" cy="285" r="218" fill="url(#rcDotMatrix)" stroke="#93c5fd" strokeOpacity="0.34" strokeWidth="1.5" />
-                    <circle cx="300" cy="285" r="176" fill="url(#rcHeroOrbCore)" stroke="#38bdf8" strokeOpacity="0.4" strokeWidth="1.5" strokeDasharray="10 8" />
-                    <circle cx="300" cy="285" r="126" stroke="#f0d7ff" strokeOpacity="0.28" strokeWidth="1.2" strokeDasharray="6 6" />
-                    <circle cx="405" cy="245" r="36" fill="#fde68a" fillOpacity="0.22" stroke="#ffa946" strokeOpacity="0.72" strokeWidth="1.8" />
+                    <g className="rc-ring-cw">
+                      <circle cx="250" cy="250" r="236" stroke="#38bdf8" strokeOpacity="0.42" strokeWidth="1.5" strokeDasharray="12 10 3 10" />
+                      <circle cx="486" cy="250" r="4.5" fill="#38bdf8" />
+                      <circle cx="14" cy="250" r="4.5" fill="#e9d5ff" />
+                    </g>
 
-                    {/* Stylized Retinal Vasculature */}
-                    <path
-                      d="M405 245C360 175 270 155 190 190M405 245C348 218 282 222 224 252M405 245C358 318 266 346 184 316M405 245C428 292 430 342 394 388"
-                      stroke="#38bdf8"
-                      strokeOpacity="0.82"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M270 185c-28-24-56-30-86-22M242 292c-32 24-62 34-94 28M340 165c10-28 24-46 44-62"
-                      stroke="#f0d7ff"
-                      strokeOpacity="0.72"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                    />
+                    <g className="rc-ring-ccw">
+                      <circle cx="250" cy="250" r="214" stroke="#93c5fd" strokeOpacity="0.58" strokeWidth="2.2" strokeDasharray="52 24 14 24" />
+                      <circle cx="250" cy="36" r="4" fill="#ffffff" stroke="#0041ca" strokeWidth="1.8" />
+                      <circle cx="250" cy="464" r="4" fill="#ffffff" stroke="#0041ca" strokeWidth="1.8" />
+                    </g>
 
-                    {RADAR_NODES.map((node) => {
-                      const cx = (node.x / 100) * 600;
-                      const cy = (node.y / 100) * 560;
-                      const isOn = activeNode === node.id;
-                      return (
-                        <g
-                          key={node.id}
-                          className="rc-lt"
-                          onClick={() => {
-                            setRadarManual(true);
-                            setActiveNode(node.id);
-                          }}
-                        >
-                          <circle cx={cx} cy={cy} r="10" className={`rc-rg ${isOn ? 'on' : ''}`} />
-                          <circle
-                            cx={cx}
-                            cy={cy}
-                            r={isOn ? 11 : 7}
-                            fill={isOn ? '#ffa946' : '#f0d7ff'}
-                            stroke="#050f29"
-                            strokeWidth="2.5"
-                          />
-                        </g>
-                      );
-                    })}
+                    <g className="rc-eye-sweep-wedge">
+                      <path d="M250 250 L250 40 A210 210 0 0 1 432 145 Z" fill="url(#rcHeroSweepArc)" />
+                    </g>
                   </svg>
+
+                  {/* Official RetinaCore Eye Core + Laser Scan Motion Overlay */}
+                  <div className="rc-eye-core-wrap">
+                    <img
+                      src={retinacoreEye}
+                      alt="RetinaCore Optical Retinal Fundus Eye"
+                      className="rc-eye-core-img"
+                    />
+                    <div className="rc-eye-scan-mask" aria-hidden="true">
+                      <div className="rc-eye-scan-line" />
+                    </div>
+                  </div>
                 </div>
+
                 <figcaption>
-                  Active telemetry focus: <b>{currentRadar.meta}</b> &middot; click any beacon to inspect
+                  <b>{currentRadar.label}</b> &middot; {currentRadar.stat} ({currentRadar.meta})
                 </figcaption>
               </figure>
             </div>
@@ -1071,15 +1018,8 @@ export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
             <footer className="rc-foot">
               <div className="rc-ft-grid">
                 <div className="rc-ft-brand">
-                  <span className="rc-lockup" style={{ color: '#fff' }}>
-                    <span className="rc-lockup-mark">
-                      <span className="rc-lockup-eye" style={{ borderColor: '#fff' }}>
-                        <EyeLogoIcon size={16} />
-                      </span>
-                      RetinaCore
-                    </span>
-                    <span className="rc-x" aria-hidden="true">&times;</span>
-                    <span className="rc-lockup-sub">Clinical AI</span>
+                  <span className="rc-logo-pill" style={{ background: 'rgba(255,255,255,0.96)', marginBottom: '4px' }}>
+                    <img src={retinacoreLogo} alt="RetinaCore" style={{ height: '38px' }} />
                   </span>
                   <p>
                     Multi-model diabetic retinopathy screening platform combining fundus gatekeeping, 16-filter contrast enhancement, Attention U-Net vessel segmentation, and dual-backbone ICDR staging.

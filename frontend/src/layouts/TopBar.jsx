@@ -1,4 +1,5 @@
 import React from 'react';
+import retinacoreLogo from '../assets/retinacore_logo.png';
 
 const TopBar = ({ currentStep, activeTab, onChangeTab, onLogout, onNavigate, user }) => {
     const steps = [
@@ -12,26 +13,13 @@ const TopBar = ({ currentStep, activeTab, onChangeTab, onLogout, onNavigate, use
     return (
         <header className="med-navbar no-print">
             <div className="d-flex align-items-center gap-3">
-                {/* Circular Retina Fundus Brand Orb + Lockup */}
+                {/* Official RetinaCore Logo */}
                 <div className="navbar-brand" style={{ cursor: 'pointer' }} onClick={() => onChangeTab('scan')}>
-                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                        <defs>
-                            <radialGradient id="navFundusGrad" cx="45%" cy="45%" r="55%">
-                                <stop offset="0%" stopColor="#fde68a" />
-                                <stop offset="48%" stopColor="#f97316" />
-                                <stop offset="88%" stopColor="#9a3412" />
-                                <stop offset="100%" stopColor="#1e3a8a" />
-                            </radialGradient>
-                        </defs>
-                        <circle cx="20" cy="20" r="18" fill="url(#navFundusGrad)" stroke="#38bdf8" strokeWidth="2.5" />
-                        <circle cx="23" cy="18" r="4.5" fill="#fff7ed" fillOpacity="0.9" />
-                        <path d="M23 18C18 14 14 14 9 17M23 18C18 22 14 25 10 27M23 18C26 23 28 27 25 32" stroke="#7c2d12" strokeWidth="1.3" strokeLinecap="round" opacity="0.7" />
-                    </svg>
-                    <span>RetinaCore</span>
-                    <span className="text-muted fw-normal" style={{ fontSize: '1.1rem', opacity: 0.35 }}>|</span>
-                    <span style={{ fontFamily: 'var(--font-serif-italic)', fontStyle: 'italic', fontWeight: 400, fontSize: '1.05rem', color: '#475569' }}>
-                        DR Suite
-                    </span>
+                    <img
+                        src={retinacoreLogo}
+                        alt="RetinaCore - Smart Screening. Healthier Tomorrow."
+                        style={{ height: '42px', width: 'auto', display: 'block' }}
+                    />
                 </div>
 
                 {/* Frosted Mode Switcher Pills */}

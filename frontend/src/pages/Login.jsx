@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../api/axiosConfig';
 import RetinalMotionBackground from '../components/background/RetinalMotionBackground';
+import retinacoreLogo from '../assets/retinacore_logo.png';
 
 const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
     const [mode, setMode] = useState(initialMode); // 'login' or 'signup'
@@ -85,39 +86,28 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
                     background: 'rgba(255, 255, 255, 0.96)'
                 }}
             >
-                {/* Top Sapphire Banner Strip */}
+                {/* Top Official Brand Banner Strip */}
                 <div
                     className="d-flex justify-content-between align-items-center px-4 py-3"
                     style={{
-                        background: 'linear-gradient(135deg, #091d4d 0%, #0041ca 100%)',
-                        color: '#ffffff',
+                        background: '#ffffff',
                         borderBottom: '2px solid #0f172a'
                     }}
                 >
-                    <span className="d-inline-flex align-items-center gap-2 fw-bold" style={{ fontFamily: 'var(--font-display)', fontSize: '1rem' }}>
-                        <span
-                            className="d-inline-flex align-items-center justify-content-center"
-                            style={{
-                                width: '26px',
-                                height: '26px',
-                                borderRadius: '7px',
-                                background: '#0041ca',
-                                border: '1.5px solid #ffffeb'
-                            }}
-                        >
-                            <i className="bi bi-eye text-white" style={{ fontSize: '13px' }}></i>
-                        </span>
-                        RetinaCore
-                    </span>
+                    <img
+                        src={retinacoreLogo}
+                        alt="RetinaCore - Smart Screening. Healthier Tomorrow."
+                        style={{ height: '38px', width: 'auto', display: 'block' }}
+                    />
                     {onBackToHome && (
                         <button
                             type="button"
                             onClick={onBackToHome}
                             className="btn btn-sm rounded-pill px-3 fw-bold"
                             style={{
-                                background: 'rgba(255, 255, 235, 0.12)',
-                                color: '#ffffeb',
-                                border: '1px solid rgba(255, 255, 235, 0.35)',
+                                background: '#ebf1ff',
+                                color: '#0041ca',
+                                border: '1.5px solid #0f172a',
                                 fontSize: '12px'
                             }}
                         >
@@ -128,8 +118,8 @@ const Login = ({ onLogin, initialMode = 'login', onBackToHome }) => {
 
                 <div className="p-4 p-sm-5">
                     <div className="text-center mb-4">
-                        <span className="med-badge badge-pink mb-3">
-                            <span className="rounded-circle d-inline-block" style={{ width: '7px', height: '7px', background: '#034f46' }}></span>
+                        <span className="med-badge badge-blue mb-3">
+                            <span className="rounded-circle d-inline-block" style={{ width: '7px', height: '7px', background: '#0041ca' }}></span>
                             CLINICAL WORKSPACE ACCESS
                         </span>
                         <h1 className="h2 mb-1 rc-editorial-title">

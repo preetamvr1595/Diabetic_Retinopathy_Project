@@ -172,56 +172,29 @@
   font-size: 14.5px;
 }
 
-/* Lockup */
-.rc-lockup {
-  align-items: center;
-  gap: 10px;
-  display: inline-flex;
-}
-
-.rc-lockup-mark {
+/* Official Logo Pill (Adapts cleanly to dark sapphire hero and frosted scrolled bar) */
+.rc-logo-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--rc-serif);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  border-radius: 999px;
+  padding: 4px 14px 4px 8px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(191, 219, 254, 0.55);
+  box-shadow: 0 4px 18px rgba(56, 189, 248, 0.25);
+  transition: transform 0.25s var(--rc-ease), background 0.3s, box-shadow 0.3s;
 }
 
-.rc-lockup-eye {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: var(--rc-blue);
-  color: #fff;
-  border: 1.5px solid var(--rc-ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.rc-nav--scrolled .rc-logo-pill {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 2px 4px;
 }
 
-.rc-nav--dark .rc-lockup-eye {
-  border-color: rgba(255, 255, 235, 0.35);
-}
-
-.rc-lockup .rc-x {
-  font-family: var(--rc-serif);
-  color: var(--rc-mute);
-  font-size: 19px;
-  line-height: 1;
-}
-
-.rc-nav--dark .rc-lockup .rc-x {
-  color: rgba(255, 255, 235, 0.45);
-}
-
-.rc-lockup-sub {
-  font-family: var(--rc-it);
-  font-style: italic;
-  font-size: 18px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+.rc-logo-pill img {
+  height: 36px;
+  width: auto;
+  display: block;
 }
 
 /* Fixed Header Navbar */
@@ -559,7 +532,7 @@
   margin-top: 2px;
 }
 
-/* Right Hero Interactive Retinal Fundus Radar Box */
+/* Right Hero Official Eye with Live Motion Graphics */
 .rc-night-r {
   display: flex;
   flex-direction: column;
@@ -568,108 +541,146 @@
 
 .rc-glow {
   width: 100%;
-  max-width: 480px;
+  max-width: 470px;
   position: relative;
 }
 
-.rc-glow-box {
-  aspect-ratio: 600 / 560;
-  position: relative;
-}
-
-.rc-glow svg {
+.rc-eye-stage {
+  aspect-ratio: 1 / 1;
   width: 100%;
-  height: 100%;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.rc-eye-aura {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(0, 65, 202, 0.25) 52%, transparent 72%);
+  filter: blur(18px);
+  animation: rcEyeAuraPulse 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes rcEyeAuraPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.rc-eye-rings-svg {
   position: absolute;
   inset: 0;
-  overflow: visible;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
 }
 
-.rc-glow .rc-lt {
-  transition: transform 0.3s ease, opacity 0.3s ease;
-  cursor: pointer;
-}
-
-.rc-glow .rc-rg {
-  fill: none;
-  stroke: var(--rc-lav);
-  stroke-width: 1.8px;
-  opacity: 0;
+.rc-ring-cw {
   transform-box: fill-box;
   transform-origin: center;
+  animation: rcRotCW 30s linear infinite;
 }
 
-.rc-glow .rc-rg.on {
-  animation: rcIrRing 2s var(--rc-ease) infinite;
+.rc-ring-ccw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rcRotCCW 20s linear infinite;
 }
 
-@keyframes rcIrRing {
-  0% {
-    opacity: 0.9;
-    transform: scale(1);
+.rc-eye-sweep-wedge {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rcRotCW 8s linear infinite;
+}
+
+@keyframes rcRotCW {
+  to {
+    transform: rotate(360deg);
   }
-  100% {
-    opacity: 0;
-    transform: scale(4.2);
+}
+
+@keyframes rcRotCCW {
+  to {
+    transform: rotate(-360deg);
   }
 }
 
-.rc-radar-chip {
+.rc-eye-core-wrap {
+  position: relative;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: rcEyeFloat 7s ease-in-out infinite;
+}
+
+@keyframes rcEyeFloat {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) scale(1.015);
+  }
+}
+
+.rc-eye-core-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.45));
+}
+
+.rc-eye-scan-mask {
   position: absolute;
-  transform: translate(-50%, calc(-100% - 14px));
-  background: var(--rc-cream);
-  color: var(--rc-ink);
-  border: 1.5px solid var(--rc-ink);
-  box-shadow: 3px 3px 0 var(--rc-ink);
-  border-radius: 12px;
-  padding: 7px 14px;
-  text-align: center;
-  white-space: nowrap;
-  z-index: 4;
-  transition: left 0.45s var(--rc-ease), top 0.45s var(--rc-ease);
+  inset: 14%;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.rc-radar-chip::after {
-  content: "";
-  width: 10px;
-  height: 10px;
-  background: var(--rc-cream);
-  border-right: 1.5px solid var(--rc-ink);
-  border-bottom: 1.5px solid var(--rc-ink);
+.rc-eye-scan-line {
   position: absolute;
-  bottom: -6px;
-  left: 50%;
-  transform: translateX(-50%) rotate(45deg);
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, #38bdf8 25%, #ffffff 50%, #38bdf8 75%, transparent 100%);
+  box-shadow: 0 0 14px 2px rgba(56, 189, 248, 0.8);
+  animation: rcEyeLaserScan 3.6s ease-in-out infinite;
 }
 
-.rc-radar-chip b {
-  display: block;
-  font-family: var(--rc-serif);
-  font-size: 14.5px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.rc-radar-chip small {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--rc-blue);
-  margin-top: 2px;
+@keyframes rcEyeLaserScan {
+  0%, 100% {
+    top: 12%;
+    opacity: 0.25;
+  }
+  50% {
+    top: 86%;
+    opacity: 0.92;
+  }
 }
 
 .rc-glow figcaption {
-  color: rgba(255, 255, 235, 0.65);
+  color: rgba(226, 232, 240, 0.78);
   text-align: center;
   font-size: 13px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .rc-glow figcaption b {
-  color: var(--rc-cream);
-  font-weight: 600;
+  color: #ffffff;
+  font-weight: 700;
 }
 
 /* Bottom Hero Model Badges Bar (.wf-people) */
@@ -2466,6 +2477,13 @@
 }
 
 @media (max-width: 760px) {
+  .rc-logo-pill img {
+    height: 28px;
+  }
+  .rc-eye-stage {
+    max-width: 340px;
+    margin: 0 auto;
+  }
   .rc-nav-act {
     display: none;
   }
