@@ -405,6 +405,121 @@ h6 {
   box-shadow: 0 0 0 3px rgba(0, 65, 202, 0.16);
 }
 
+/* Custom Tactile 3D Sapphire Dropdown */
+.rc-select-wrap {
+  position: relative;
+  width: 100%;
+  z-index: 20;
+}
+
+.rc-select-wrap.is-open {
+  z-index: 1200;
+}
+
+.rc-select-trigger {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--med-ink);
+  background: #ffffff;
+  color: var(--med-ink);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s, border-color 0.18s, background 0.18s;
+}
+
+.rc-select-trigger.rc-select-sm {
+  padding: 0.5rem 0.82rem;
+  font-size: 0.84rem;
+}
+
+.rc-select-trigger:hover,
+.rc-select-wrap.is-open .rc-select-trigger {
+  background: #f8fbff;
+  border-color: var(--med-primary);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--med-ink);
+}
+
+.rc-select-val {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-select-chev {
+  font-size: 0.78rem;
+  color: var(--med-primary);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+}
+
+.rc-select-chev.open {
+  transform: rotate(180deg);
+}
+
+.rc-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  width: max-content;
+  background: rgba(255, 255, 255, 0.98);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 2px solid var(--med-ink);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--med-ink);
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 1250;
+}
+
+.rc-select-opt {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--med-ink);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 0.5rem 0.72rem;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  white-space: nowrap;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+
+.rc-select-opt:hover {
+  background: #e0ecff;
+  color: var(--med-primary);
+  transform: translateX(2px);
+}
+
+.rc-select-opt.selected {
+  background: var(--med-primary);
+  color: #ffffff;
+}
+
+.rc-select-opt.selected:hover {
+  background: var(--med-primary-dark);
+  color: #ffffff;
+}
+
 /* Tactile 3D Pills / Badges */
 .med-badge {
   padding: 0.34rem 0.85rem;

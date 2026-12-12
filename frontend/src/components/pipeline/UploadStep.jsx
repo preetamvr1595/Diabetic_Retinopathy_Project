@@ -2,6 +2,7 @@ import React, { useState, useCallback, useRef } from 'react';
 import api from '../../api/axiosConfig';
 import { useDropzone } from 'react-dropzone';
 import { motion } from 'framer-motion';
+import TactileSelect from '../common/TactileSelect';
 
 const UploadStep = ({ onUpload, initialPatient }) => {
     const [isUploading, setIsUploading] = useState(false);
@@ -241,7 +242,7 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                         Patient &amp; Laterality Intake (Optional)
                     </div>
                     <div className="row g-2">
-                        <div className="col-md-5">
+                        <div className="col-md-4">
                             <input
                                 type="text"
                                 name="patient_name"
@@ -273,18 +274,18 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                                 max="120"
                             />
                         </div>
-                        <div className="col-md-2">
-                            <select
+                        <div className="col-md-3">
+                            <TactileSelect
                                 name="eye_side"
                                 value={patient.eye_side}
                                 onChange={handlePatientChange}
-                                className="med-input py-2 small fw-bold"
-                                aria-label="Eye Side"
-                            >
-                                <option value="OD">OD (R)</option>
-                                <option value="OS">OS (L)</option>
-                                <option value="OU">OU (Both)</option>
-                            </select>
+                                ariaLabel="Eye Side"
+                                options={[
+                                    { value: 'OD', label: 'OD (Right)' },
+                                    { value: 'OS', label: 'OS (Left)' },
+                                    { value: 'OU', label: 'OU (Both)' }
+                                ]}
+                            />
                         </div>
                     </div>
                 </div>

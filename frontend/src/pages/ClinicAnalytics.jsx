@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import api from '../api/axiosConfig';
 import { downloadSavedCaseReport } from '../utils/reportExport';
+import TactileSelect from '../components/common/TactileSelect';
 
 const ClinicAnalytics = () => {
     const [analytics, setAnalytics] = useState(null);
@@ -261,18 +262,20 @@ const ClinicAnalytics = () => {
                         />
                     </div>
                     <div className="col-md-4">
-                        <select
-                            className="med-input py-2 small"
+                        <TactileSelect
+                            name="stageFilter"
                             value={stageFilter}
                             onChange={(e) => setStageFilter(e.target.value)}
-                        >
-                            <option value="ALL">All DR Stages</option>
-                            <option value="No_DR">No DR</option>
-                            <option value="Mild_DR">Mild DR</option>
-                            <option value="Moderate_DR">Moderate DR</option>
-                            <option value="Severe_DR">Severe DR</option>
-                            <option value="Proliferative_DR">Proliferative DR</option>
-                        </select>
+                            ariaLabel="Filter by DR Stage"
+                            options={[
+                                { value: 'ALL', label: 'All DR Stages' },
+                                { value: 'No_DR', label: 'No DR' },
+                                { value: 'Mild_DR', label: 'Mild DR' },
+                                { value: 'Moderate_DR', label: 'Moderate DR' },
+                                { value: 'Severe_DR', label: 'Severe DR' },
+                                { value: 'Proliferative_DR', label: 'Proliferative DR' }
+                            ]}
+                        />
                     </div>
                     <div className="col-md-2">
                         <button type="submit" className="btn-med btn-med-primary w-100 justify-content-center" style={{ height: '42px' }}>

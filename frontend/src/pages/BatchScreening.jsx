@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import api from '../api/axiosConfig';
+import TactileSelect from '../components/common/TactileSelect';
 
 const BatchScreening = ({ user }) => {
     const [files, setFiles] = useState([]);
@@ -93,11 +94,17 @@ const BatchScreening = ({ user }) => {
                 <div className="row g-3 align-items-center mb-3">
                     <div className="col-md-4">
                         <label className="small fw-bold text-muted d-block mb-1" style={{ fontSize: '11px', letterSpacing: '0.08em' }}>EYE LATERALITY</label>
-                        <select className="med-input py-2 small" value={eyeSide} onChange={(e) => setEyeSide(e.target.value)}>
-                            <option value="OU">OU (Mixed / Both Eyes)</option>
-                            <option value="OD">OD (Right Eye)</option>
-                            <option value="OS">OS (Left Eye)</option>
-                        </select>
+                        <TactileSelect
+                            name="eye_side"
+                            value={eyeSide}
+                            onChange={(e) => setEyeSide(e.target.value)}
+                            ariaLabel="Eye Laterality"
+                            options={[
+                                { value: 'OU', label: 'OU (Mixed / Both Eyes)' },
+                                { value: 'OD', label: 'OD (Right Eye)' },
+                                { value: 'OS', label: 'OS (Left Eye)' }
+                            ]}
+                        />
                     </div>
                     <div className="col-md-4">
                         <label className="small fw-bold text-muted d-block mb-1" style={{ fontSize: '11px', letterSpacing: '0.08em' }}>CLINIC PERSISTENCE</label>
