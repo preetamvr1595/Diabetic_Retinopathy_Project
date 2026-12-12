@@ -595,12 +595,6 @@
   animation: rcRotCCW 20s linear infinite;
 }
 
-.rc-eye-sweep-wedge {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rcRotCW 8s linear infinite;
-}
-
 @keyframes rcRotCW {
   to {
     transform: rotate(360deg);

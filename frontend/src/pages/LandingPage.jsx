@@ -470,29 +470,32 @@ export default function LandingPage({ onNavigateAuth, onDemoLogin }) {
                 <div className="rc-eye-stage">
                   <div className="rc-eye-aura" aria-hidden="true" />
 
-                  {/* Animated Orbital Telemetry & Sweep Graphics Around the Eye */}
+                  {/* Animated Orbital Telemetry Ring Graphics Around the Eye (No Triangle Wedge) */}
                   <svg className="rc-eye-rings-svg" viewBox="0 0 500 500" fill="none" aria-hidden="true">
                     <defs>
-                      <linearGradient id="rcHeroSweepArc" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.34" />
-                        <stop offset="100%" stopColor="#0041ca" stopOpacity="0" />
+                      <linearGradient id="rcHeroOrbitGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#38bdf8" stopOpacity="0" />
+                        <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.88" />
+                        <stop offset="100%" stopColor="#e0f2fe" stopOpacity="0" />
                       </linearGradient>
                     </defs>
 
                     <g className="rc-ring-cw">
-                      <circle cx="250" cy="250" r="236" stroke="#38bdf8" strokeOpacity="0.42" strokeWidth="1.5" strokeDasharray="12 10 3 10" />
+                      <circle cx="250" cy="250" r="236" stroke="#38bdf8" strokeOpacity="0.38" strokeWidth="1.5" strokeDasharray="12 10 3 10" />
+                      <path
+                        d="M 250 14 A 236 236 0 0 1 454.4 132"
+                        stroke="url(#rcHeroOrbitGlow)"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                      />
                       <circle cx="486" cy="250" r="4.5" fill="#38bdf8" />
                       <circle cx="14" cy="250" r="4.5" fill="#e9d5ff" />
                     </g>
 
                     <g className="rc-ring-ccw">
-                      <circle cx="250" cy="250" r="214" stroke="#93c5fd" strokeOpacity="0.58" strokeWidth="2.2" strokeDasharray="52 24 14 24" />
+                      <circle cx="250" cy="250" r="214" stroke="#93c5fd" strokeOpacity="0.54" strokeWidth="2.2" strokeDasharray="52 24 14 24" />
                       <circle cx="250" cy="36" r="4" fill="#ffffff" stroke="#0041ca" strokeWidth="1.8" />
                       <circle cx="250" cy="464" r="4" fill="#ffffff" stroke="#0041ca" strokeWidth="1.8" />
-                    </g>
-
-                    <g className="rc-eye-sweep-wedge">
-                      <path d="M250 250 L250 40 A210 210 0 0 1 432 145 Z" fill="url(#rcHeroSweepArc)" />
                     </g>
                   </svg>
 
