@@ -16,4 +16,19 @@ const api = axios.create({
     timeout: 120000,
 });
 
+export const getWithRestore = async (path, imageId, imageBase64) => {
+    try {
+        return await api.get(path);
+    } catch (err) {
+        if (err?.response?.status === 404 && imageId && imageBase64) {
+            await api.post('/api/session/restore', {
+                image_id: imageId,
+                image_base64: imageBase64,
+            });
+            return await api.get(path);
+        }
+        throw err;
+    }
+};
+
 export default api;

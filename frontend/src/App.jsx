@@ -23,6 +23,7 @@ function App() {
     const [activeTab, setActiveTab] = useState('scan'); // 'scan' | 'batch' | 'analytics'
     const [step, setStep] = useState(1);
     const [imageId, setImageId] = useState(null);
+    const [imageBase64, setImageBase64] = useState(null);
     const [reportNotes, setReportNotes] = useState('');
     const [reportView, setReportView] = useState('doctor'); // 'doctor' | 'patient'
     const [downloadingFmt, setDownloadingFmt] = useState(null);
@@ -43,6 +44,7 @@ function App() {
     const reset = () => {
         setStep(1);
         setImageId(null);
+        setImageBase64(null);
         setReportNotes('');
         setReportView('doctor');
         setExportError('');
@@ -126,8 +128,9 @@ function App() {
                 return (
                     <UploadStep
                         initialPatient={analysisData.patient}
-                        onUpload={(id, quality, patientData) => {
+                        onUpload={(id, quality, patientData, uploadedB64) => {
                             setImageId(id);
+                            setImageBase64(uploadedB64 || null);
                             setAnalysisData(prev => ({
                                 ...prev,
                                 quality: quality || null,
@@ -139,13 +142,13 @@ function App() {
                     />
                 );
             case 2:
-                return <FilterStep imageId={imageId} onNext={(data) => { updateAnalysis('filters', data); nextStep(); }} />;
+                return <FilterStep imageId={imageId} imageBase64={imageBase64} onReset={reset} onNext={(data) => { updateAnalysis('filters', data); nextStep(); }} />;
             case 3:
-                return <SegmentationStep imageId={imageId} onNext={(data) => { updateAnalysis('segmentation', data); nextStep(); }} />;
+                return <SegmentationStep imageId={imageId} imageBase64={imageBase64} onReset={reset} onNext={(data) => { updateAnalysis('segmentation', data); nextStep(); }} />;
             case 4:
-                return <DiagnosisStep imageId={imageId} onNext={(data) => { updateAnalysis('diagnosis', data); nextStep(); }} />;
+                return <DiagnosisStep imageId={imageId} imageBase64={imageBase64} onReset={reset} onNext={(data) => { updateAnalysis('diagnosis', data); nextStep(); }} />;
             case 5:
-                return <ClassificationStep imageId={imageId} onNext={handleCommitClassification} />;
+                return <ClassificationStep imageId={imageId} imageBase64={imageBase64} onReset={reset} onNext={handleCommitClassification} />;
             case 6: {
                 const cls = analysisData.classification;
                 const isDR = cls?.is_diabetic_retinopathy ?? (cls?.label !== 'No_DR');

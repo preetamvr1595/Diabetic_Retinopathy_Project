@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import api from '../../api/axiosConfig';
+import { getWithRestore } from '../../api/axiosConfig';
 
-const SegmentationStep = ({ imageId, onNext = () => { } }) => {
+const SegmentationStep = ({ imageId, imageBase64, onReset, onNext = () => { } }) => {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [errorMsg, setErrorMsg] = useState('');
@@ -13,7 +13,7 @@ const SegmentationStep = ({ imageId, onNext = () => { } }) => {
             setLoading(true);
             setErrorMsg('');
             try {
-                const res = await api.get(`/api/segment/${imageId}`);
+                const res = await getWithRestore(`/api/segment/${imageId}`, imageId, imageBase64);
                 if (res.data && !res.data.error) {
                     setData(res.data);
                     setLoading(false);
@@ -55,10 +55,18 @@ const SegmentationStep = ({ imageId, onNext = () => { } }) => {
                 <p className="text-muted small mb-4">
                     {errorMsg || 'The AI engine was unable to process the vascular tree. This may be due to a server timeout or invalid image data.'}
                 </p>
-                <button className="btn-med btn-med-outline w-100" onClick={handleRetry}>
-                    <i className="bi bi-arrow-clockwise me-2"></i>
-                    RETRY PROCESS
-                </button>
+                <div className="d-flex flex-column gap-2">
+                    <button className="btn-med btn-med-outline w-100" onClick={handleRetry}>
+                        <i className="bi bi-arrow-clockwise me-2"></i>
+                        RETRY PROCESS
+                    </button>
+                    {onReset && (
+                        <button className="btn-med btn-med-primary w-100" onClick={onReset}>
+                            <i className="bi bi-cloud-arrow-up me-2"></i>
+                            UPLOAD NEW SCAN
+                        </button>
+                    )}
+                </div>
             </div>
         </div>
     );

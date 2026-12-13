@@ -58,7 +58,7 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                     });
                     setIsUploading(false);
                 } else {
-                    onUpload(response.data.id, quality, patientData);
+                    onUpload(response.data.id, quality, patientData, response.data.base64);
                 }
             } else {
                 throw new Error("Server did not return Image ID. Received unexpected response format.");
@@ -199,7 +199,7 @@ const UploadStep = ({ onUpload, initialPatient }) => {
                         </button>
                         <button
                             className="btn-med btn-med-primary flex-grow-1 justify-content-center"
-                            onClick={() => onUpload(id, quality, patientData)}
+                            onClick={() => onUpload(id, quality, patientData, base64)}
                         >
                             PROCEED TO ANALYSIS
                             <i className="bi bi-chevron-right"></i>

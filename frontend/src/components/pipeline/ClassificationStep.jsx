@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import api from '../../api/axiosConfig';
+import { getWithRestore } from '../../api/axiosConfig';
 
-const ClassificationStep = ({ imageId, onNext = () => { } }) => {
+const ClassificationStep = ({ imageId, imageBase64, onReset, onNext = () => { } }) => {
     const [result, setResult] = useState(null);
     const [loading, setLoading] = useState(true);
     const [errorMsg, setErrorMsg] = useState('');
@@ -12,7 +12,7 @@ const ClassificationStep = ({ imageId, onNext = () => { } }) => {
             setLoading(true);
             setErrorMsg('');
             try {
-                const res = await api.get(`/api/classify/${imageId}`);
+                const res = await getWithRestore(`/api/classify/${imageId}`, imageId, imageBase64);
                 if (res.data && !res.data.error) {
                     setResult(res.data);
                     setLoading(false);
@@ -71,10 +71,18 @@ const ClassificationStep = ({ imageId, onNext = () => { } }) => {
                 <p className="text-muted small mb-4">
                     {errorMsg || 'Final severity index calculation could not be completed.'}
                 </p>
-                <button className="btn-med btn-med-outline w-100" onClick={handleRetry}>
-                    <i className="bi bi-arrow-clockwise me-2"></i>
-                    RETRY CLASSIFICATION
-                </button>
+                <div className="d-flex flex-column gap-2">
+                    <button className="btn-med btn-med-outline w-100" onClick={handleRetry}>
+                        <i className="bi bi-arrow-clockwise me-2"></i>
+                        RETRY CLASSIFICATION
+                    </button>
+                    {onReset && (
+                        <button className="btn-med btn-med-primary w-100" onClick={onReset}>
+                            <i className="bi bi-cloud-arrow-up me-2"></i>
+                            UPLOAD NEW SCAN
+                        </button>
+                    )}
+                </div>
             </div>
         </div>
     );

@@ -2,6 +2,7 @@ from flask import Flask, request, jsonify, send_from_directory, send_file
 from flask_cors import CORS
 import io
 import os
+import re
 import sys
 import cv2
 import base64
@@ -142,6 +143,48 @@ def upload_image():
         "base64": encode_image(filepath),
         "quality": quality,
     })
+
+
+@app.route("/api/session/restore", methods=["POST"])
+def restore_session_image():
+    """Re-hydrate an ephemeral upload on disk from client base64 after container restarts."""
+    data = request.get_json(silent=True) or {}
+    raw_id = str(data.get("image_id") or "").strip()
+    b64 = str(data.get("image_base64") or "").strip()
+
+    if (
+        not raw_id
+        or "/" in raw_id
+        or "\\" in raw_id
+        or ".." in raw_id
+        or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", raw_id)
+    ):
+        return jsonify({"error": "Invalid image identifier"}), 400
+    safe_id = raw_id
+    if not b64:
+        return jsonify({"error": "Image payload is required"}), 400
+
+    if "," in b64 and b64.startswith("data:"):
+        b64 = b64.split(",", 1)[1]
+
+    filepath = os.path.join(UPLOAD_FOLDER, safe_id)
+    if not os.path.exists(filepath):
+        try:
+            raw_bytes = base64.b64decode(b64, validate=True)
+        except Exception:
+            return jsonify({"error": "Corrupt base64 image payload"}), 400
+        with open(filepath, "wb") as f:
+            f.write(raw_bytes)
+
+    _, reject_resp = _guard_valid_fundus(filepath)
+    if reject_resp is not None:
+        try:
+            os.remove(filepath)
+        except OSError:
+            pass
+        return reject_resp
+
+    return jsonify({"restored": True, "id": safe_id}), 200
 
 
 @app.route("/api/filters/<image_id>", methods=["GET"])

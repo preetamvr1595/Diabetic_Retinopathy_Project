@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import api from '../../api/axiosConfig';
+import { getWithRestore } from '../../api/axiosConfig';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const FilterStep = ({ imageId, onNext }) => {
+const FilterStep = ({ imageId, imageBase64, onReset, onNext }) => {
     const [filters, setFilters] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedFilter, setSelectedFilter] = useState("ACE_ME_Novel");
@@ -14,7 +14,7 @@ const FilterStep = ({ imageId, onNext }) => {
             setLoading(true);
             setErrorMsg('');
             try {
-                const res = await api.get(`/api/filters/${imageId}`);
+                const res = await getWithRestore(`/api/filters/${imageId}`, imageId, imageBase64);
                 const data = Array.isArray(res.data) ? res.data : [];
                 setFilters(data);
 
@@ -59,10 +59,18 @@ const FilterStep = ({ imageId, onNext }) => {
                 <p className="text-muted small mb-4">
                     {errorMsg || 'The clinical preprocessing filters failed to initialize. Please verify the backend connection and image integrity.'}
                 </p>
-                <button className="btn-med btn-med-outline w-100" onClick={handleRetry}>
-                    <i className="bi bi-arrow-clockwise me-2"></i>
-                    RETRY PIPELINE
-                </button>
+                <div className="d-flex flex-column gap-2">
+                    <button className="btn-med btn-med-outline w-100" onClick={handleRetry}>
+                        <i className="bi bi-arrow-clockwise me-2"></i>
+                        RETRY PIPELINE
+                    </button>
+                    {onReset && (
+                        <button className="btn-med btn-med-primary w-100" onClick={onReset}>
+                            <i className="bi bi-cloud-arrow-up me-2"></i>
+                            UPLOAD NEW SCAN
+                        </button>
+                    )}
+                </div>
             </div>
         </div>
     );
