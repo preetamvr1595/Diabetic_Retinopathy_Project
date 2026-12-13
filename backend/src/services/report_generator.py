@@ -33,6 +33,7 @@ from docx.shared import Inches, Mm, Pt, RGBColor
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PROJECT_ROOT = os.path.dirname(BASE_DIR)
 LOGO_CANDIDATES = [
+    os.path.join(BASE_DIR, "src", "assets", "retinacore_logo.png"),
     os.path.join(PROJECT_ROOT, "frontend", "src", "assets", "retinacore_logo.png"),
     os.path.join(PROJECT_ROOT, "frontend", "public", "retinacore-eye.png"),
 ]
