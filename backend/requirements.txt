@@ -5,7 +5,8 @@ SQLAlchemy
 requests
 opencv-python-headless
 numpy
-tensorflow
+ai-edge-litert==2.4.1
+tensorflow; sys_platform != "linux"
 scikit-image
 scikit-learn
 PyWavelets
