@@ -4,6 +4,7 @@ import cv2
 import numpy as np
 
 from src.core.config import MODELS_DIR
+from src.core.runtime import is_low_ram_environment, configure_tf_runtime
 
 CENTROID_PATH = os.path.join(MODELS_DIR, "fundus_centroid.npz")
 
@@ -20,7 +21,7 @@ def _get_gatekeeper():
         if _extractor is not None and _centroid is not None:
             return _extractor, _centroid, _sim_threshold
 
-        if os.environ.get("LOW_RAM_MODE", "false").lower() == "true":
+        if is_low_ram_environment():
             return None, None, _sim_threshold
 
         if not os.path.exists(CENTROID_PATH):
@@ -28,6 +29,7 @@ def _get_gatekeeper():
 
         try:
             import tensorflow as tf
+            configure_tf_runtime(tf)
             data = np.load(CENTROID_PATH)
             _centroid = data["centroid"].astype(np.float32)
             _sim_threshold = float(max(0.42, float(data["threshold"][0])))
@@ -48,11 +50,12 @@ def _compute_fundus_similarity(img_bgr):
     if extractor is None or centroid is None:
         return None, threshold
     try:
+        import tensorflow as tf
         resized = cv2.resize(img_bgr, (224, 224), interpolation=cv2.INTER_AREA)
         rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB).astype(np.float32)
-        batch = np.expand_dims(rgb, axis=0)
+        batch = tf.constant(np.expand_dims(rgb, axis=0), dtype=tf.float32)
         with _gate_lock:
-            feat = extractor.predict(batch, verbose=0)[0]
+            feat = extractor(batch, training=False).numpy()[0]
         feat_norm = feat / (np.linalg.norm(feat) + 1e-8)
         sim = float(np.dot(feat_norm, centroid))
         return sim, threshold

@@ -5,22 +5,27 @@ import { motion } from 'framer-motion';
 const DiagnosisStep = ({ imageId, onNext }) => {
     const [diagnosis, setDiagnosis] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [errorMsg, setErrorMsg] = useState('');
     const [retryCount, setRetryCount] = useState(0);
 
     useEffect(() => {
         const fetchDiagnosis = async () => {
             setLoading(true);
+            setErrorMsg('');
             try {
                 const res = await api.get(`/api/diagnose/${imageId}`);
                 if (res.data && !res.data.error) {
                     setDiagnosis(res.data);
                     setLoading(false);
                 } else {
+                    setErrorMsg(res.data?.error || '');
                     setDiagnosis(null);
                     setLoading(false);
                 }
             } catch (err) {
                 console.error(err);
+                const msg = err.response?.data?.error || (err.response?.status === 404 ? 'Uploaded scan session expired on the server. Please re-upload your retinal image.' : err.message);
+                setErrorMsg(msg || '');
                 setDiagnosis(null);
                 setLoading(false);
             }
@@ -47,7 +52,9 @@ const DiagnosisStep = ({ imageId, onNext }) => {
             <div className="med-card p-5 shadow-lg border-0 bg-danger bg-opacity-10" style={{ maxWidth: '400px' }}>
                 <i className="bi bi-activity text-danger display-4 mb-3"></i>
                 <h4 className="fw-bold h5 text-danger">DIAGNOSIS INTERRUPTED</h4>
-                <p className="text-muted small mb-4">The diagnostic engine returned an empty result. Please retry.</p>
+                <p className="text-muted small mb-4">
+                    {errorMsg || 'The diagnostic engine returned an empty result. Please retry.'}
+                </p>
                 <button className="btn-med btn-med-outline w-100" onClick={handleRetry}>
                     <i className="bi bi-arrow-clockwise me-2"></i>
                     RETRY DIAGNOSIS

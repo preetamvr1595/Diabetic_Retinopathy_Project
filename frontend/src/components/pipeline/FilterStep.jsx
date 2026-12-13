@@ -6,11 +6,13 @@ const FilterStep = ({ imageId, onNext }) => {
     const [filters, setFilters] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedFilter, setSelectedFilter] = useState("ACE_ME_Novel");
+    const [errorMsg, setErrorMsg] = useState('');
     const [retryCount, setRetryCount] = useState(0);
 
     useEffect(() => {
         const fetchFilters = async () => {
             setLoading(true);
+            setErrorMsg('');
             try {
                 const res = await api.get(`/api/filters/${imageId}`);
                 const data = Array.isArray(res.data) ? res.data : [];
@@ -24,6 +26,8 @@ const FilterStep = ({ imageId, onNext }) => {
                 setLoading(false);
             } catch (err) {
                 console.error(err);
+                const msg = err.response?.data?.error || (err.response?.status === 404 ? 'Uploaded scan session expired on the server. Please re-upload your retinal image.' : err.message);
+                setErrorMsg(msg || '');
                 setFilters([]);
                 setLoading(false);
             }
@@ -52,7 +56,9 @@ const FilterStep = ({ imageId, onNext }) => {
             <div className="med-card p-5 shadow-lg border-0 bg-danger bg-opacity-10" style={{ maxWidth: '400px' }}>
                 <i className="bi bi-cpu text-danger display-4 mb-3"></i>
                 <h4 className="fw-bold h5 text-danger">ENHANCEMENT FAILED</h4>
-                <p className="text-muted small mb-4">The clinical preprocessing filters failed to initialize. Please verify the backend connection and image integrity.</p>
+                <p className="text-muted small mb-4">
+                    {errorMsg || 'The clinical preprocessing filters failed to initialize. Please verify the backend connection and image integrity.'}
+                </p>
                 <button className="btn-med btn-med-outline w-100" onClick={handleRetry}>
                     <i className="bi bi-arrow-clockwise me-2"></i>
                     RETRY PIPELINE

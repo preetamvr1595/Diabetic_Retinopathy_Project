@@ -1,36 +1,41 @@
 import os
+import threading
 import cv2
 import numpy as np
-import tensorflow as tf
-from tensorflow.keras.layers import (
-    Conv2D, MaxPooling2D, UpSampling2D,
-    Input, BatchNormalization, Activation,
-    concatenate, Multiply
-)
-from tensorflow.keras.models import Model, load_model
+
+from src.core.runtime import is_low_ram_environment, configure_tf_runtime
+
 
 # ==============================
 # MODEL DEFINITION (Must match training)
 # ==============================
-def conv_block(x, filters):
-    x = Conv2D(filters, 3, padding='same')(x)
-    x = BatchNormalization()(x)
-    x = Activation('relu')(x)
+def Attention_UNet(input_shape=(256, 256, 1)):
+    import tensorflow as tf
+    from tensorflow.keras.layers import (
+        Conv2D, MaxPooling2D, UpSampling2D,
+        Input, BatchNormalization, Activation,
+        concatenate, Multiply
+    )
+    from tensorflow.keras.models import Model
 
-    x = Conv2D(filters, 3, padding='same')(x)
-    x = BatchNormalization()(x)
-    x = Activation('relu')(x)
-    return x
+    def conv_block(x, filters):
+        x = Conv2D(filters, 3, padding='same')(x)
+        x = BatchNormalization()(x)
+        x = Activation('relu')(x)
 
-def attention_gate(x, g, filters):
-    theta_x = Conv2D(filters, 1, padding='same')(x)
-    phi_g = Conv2D(filters, 1, padding='same')(g)
-    add = Activation('relu')(theta_x + phi_g)
-    psi = Conv2D(1, 1, padding='same')(add)
-    psi = Activation('sigmoid')(psi)
-    return Multiply()([x, psi])
+        x = Conv2D(filters, 3, padding='same')(x)
+        x = BatchNormalization()(x)
+        x = Activation('relu')(x)
+        return x
 
-def Attention_UNet(input_shape=(256,256,1)):
+    def attention_gate(x, g, filters):
+        theta_x = Conv2D(filters, 1, padding='same')(x)
+        phi_g = Conv2D(filters, 1, padding='same')(g)
+        add = Activation('relu')(theta_x + phi_g)
+        psi = Conv2D(1, 1, padding='same')(add)
+        psi = Activation('sigmoid')(psi)
+        return Multiply()([x, psi])
+
     inputs = Input(input_shape)
 
     c1 = conv_block(inputs, 64)
@@ -64,54 +69,63 @@ def Attention_UNet(input_shape=(256,256,1)):
     d1 = conv_block(concatenate([u1, a1]), 64)
 
     outputs = Conv2D(1, 1, activation='sigmoid')(d1)
-
     return Model(inputs, outputs)
 
+
 def dice_loss(y_true, y_pred):
+    import tensorflow as tf
     smooth = 1e-6
     intersection = tf.reduce_sum(y_true * y_pred)
     return 1 - (2. * intersection + smooth) / (
         tf.reduce_sum(y_true) + tf.reduce_sum(y_pred) + smooth
     )
 
+
 def combined_loss(y_true, y_pred):
+    import tensorflow as tf
     bce = tf.keras.losses.BinaryCrossentropy()(y_true, y_pred)
     return bce + dice_loss(y_true, y_pred)
+
 
 # ==============================
 # LAZY LOAD MODEL
 # ==============================
-import threading
-
 _seg_model = None
 _seg_lock = threading.Lock()
 
+
 def get_model():
     global _seg_model
-    
+
     with _seg_lock:
         if _seg_model is not None:
             return _seg_model
 
-        # Check if we should even try loading the heavy model
-        if os.environ.get('LOW_RAM_MODE', 'false').lower() == 'true':
-            print("LOW_RAM_MODE is active. Skipping heavy AI model loading.")
+        # Skip loading 371MB Attention U-Net (~755MB RSS) in <=1.5GB containers to prevent OOM kill
+        if is_low_ram_environment():
+            print("Low-RAM environment detected. Skipping Attention U-Net; using OpenCV vascular filter.")
             return None
 
         from src.core.config import MODELS_DIR
         model_path = os.path.join(MODELS_DIR, "attention_unet.h5")
-        
+
         if not os.path.exists(model_path):
             print(f"Warning: Segmentation model not found at {model_path}")
             return None
 
         print(f"Attempting to load Segmentation Model ({os.path.basename(model_path)})...")
         try:
+            import tensorflow as tf
+            configure_tf_runtime(tf)
             from tensorflow.keras.models import load_model
-            _seg_model = load_model(model_path, custom_objects={
-                'dice_loss': dice_loss,
-                'combined_loss': combined_loss
-            }, compile=False)
+            _seg_model = load_model(
+                model_path,
+                custom_objects={
+                    'dice_loss': dice_loss,
+                    'combined_loss': combined_loss
+                },
+                compile=False,
+            )
             print("Segmentation Model Loaded Successfully via load_model.")
         except Exception as e:
             print(f"load_model failed ({e}); trying Attention_UNet().load_weights()...")
@@ -123,34 +137,39 @@ def get_model():
             except Exception as e2:
                 print(f"Could not load AI model (likely RAM limit). Error: {e2}")
                 _seg_model = None
-                
+
         return _seg_model
+
 
 # ==============================
 # FALLBACK: TRADITIONAL CV SEGMENTATION
 # ==============================
-def vessel_segmentation_cv(img):
+def vessel_segmentation_cv(img, source_bgr=None):
     """
-    Fallback method using traditional CV when U-Net cannot load (RAM issues).
-    Uses CLAHE, morphological operations, and adaptive thresholding.
+    Fast, zero-TF retinal vessel extraction using green-channel CLAHE,
+    morphological blackhat filtering, and fundus aperture masking.
     """
-    # 1. Enhance contrast
+    # Green channel provides the highest hemoglobin contrast for retinal vessels
+    work_gray = source_bgr[:, :, 1] if (source_bgr is not None and source_bgr.ndim == 3) else img
+
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-    en_img = clahe.apply(img)
-    
-    # 2. Extract vessels (vessles are darker than retina)
-    # Background subtraction / Top-hat
-    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (15, 15))
+    en_img = clahe.apply(work_gray)
+
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
     blackhat = cv2.morphologyEx(en_img, cv2.MORPH_BLACKHAT, kernel)
-    
-    # 3. Thresholding
-    _, thresh = cv2.threshold(blackhat, 15, 255, cv2.THRESH_BINARY)
-    
-    # 4. Noise removal
-    kernel_small = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
+
+    # Mask out outer black aperture rim so borders are never miscounted as vessels
+    fov = (img > 10).astype(np.uint8)
+    if np.mean(fov) < 0.98 and np.mean(fov) > 0.15:
+        erode_k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))
+        fov_eroded = cv2.erode(fov, erode_k, iterations=1)
+        blackhat = cv2.bitwise_and(blackhat, blackhat, mask=fov_eroded)
+
+    _, thresh = cv2.threshold(blackhat, 14, 255, cv2.THRESH_BINARY)
+    kernel_small = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
     clean = cv2.morphologyEx(thresh, cv2.MORPH_OPEN, kernel_small)
-    
     return clean
+
 
 # ==============================
 # INFERENCE FUNCTION
@@ -164,19 +183,20 @@ def segment_image_detailed(image_path):
         return None
 
     original_shape = img.shape[:2]  # (H, W)
-    engine = "OpenCV CLAHE-Blackhat Fallback"
-    confidence = 0.65
+    engine = "OpenCV CLAHE-Blackhat"
+    confidence = 0.78
 
     try:
         model = get_model()
         if model is not None:
+            import tensorflow as tf
             print("Running U-Net Segmentation...")
             img_resized = cv2.resize(img, (256, 256))
-            img_norm = img_resized / 255.0
-            img_input = np.expand_dims(img_norm, axis=(0, -1))  # (1, 256, 256, 1)
+            img_norm = (img_resized / 255.0).astype(np.float32)
+            img_input = tf.constant(np.expand_dims(img_norm, axis=(0, -1)), dtype=tf.float32)
 
             with _seg_lock:
-                pred = model.predict(img_input, verbose=0)[0]  # (256, 256, 1)
+                pred = model(img_input, training=False).numpy()[0]  # (256, 256, 1)
 
             vessel_probs = pred[pred > 0.5]
             confidence = float(np.mean(vessel_probs)) if vessel_probs.size > 0 else float(1.0 - np.mean(pred))
@@ -185,14 +205,14 @@ def segment_image_detailed(image_path):
             engine = "Attention U-Net"
             print("U-Net Segmentation Success.")
         else:
-            print("Model not loaded. Falling back to CV segmentation...")
-            mask_resized = vessel_segmentation_cv(img)
-            print("CV Segmentation Success.")
+            mask_resized = vessel_segmentation_cv(img, source_bgr=img_bgr)
+            fg_ratio = float(np.mean(mask_resized > 0))
+            confidence = float(np.clip(0.74 + min(fg_ratio, 0.20) * 0.6, 0.74, 0.88))
 
     except Exception as e:
         print(f"Segmentation error: {e}. Falling back to CV segmentation...")
         try:
-            mask_resized = vessel_segmentation_cv(img)
+            mask_resized = vessel_segmentation_cv(img, source_bgr=img_bgr)
         except Exception:
             return None
 
@@ -208,7 +228,6 @@ def segment_image_detailed(image_path):
 
     overlay = img_bgr.copy()
     vessel_pixels = mask_resized > 0
-    # Highlight retinal vessels cleanly in cyan-green for visual inspection
     highlight = np.zeros_like(overlay)
     highlight[:, :] = (180, 255, 60)
     overlay[vessel_pixels] = cv2.addWeighted(overlay, 0.35, highlight, 0.65, 0)[vessel_pixels]

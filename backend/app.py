@@ -13,6 +13,10 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
+from src.core.runtime import configure_tf_env, is_low_ram_environment, get_container_memory_limit_mb
+
+configure_tf_env()
+
 from src.core.config import UPLOAD_FOLDER
 from src.core.database import db, init_db, User, PatientCase
 from src.services.chat_service import generate_chat_reply
@@ -538,9 +542,11 @@ def models_status():
     cls_status = get_models_status()
     seg_loaded = get_seg_model() is not None
     return jsonify({
+        "low_ram_mode": is_low_ram_environment(),
+        "memory_limit_mb": get_container_memory_limit_mb(),
         "classification": cls_status,
         "segmentation": {
-            "name": "Attention-UNet",
+            "name": "Attention-UNet" if seg_loaded else "OpenCV CLAHE-Blackhat",
             "loaded": seg_loaded,
             "fallback": "OpenCV CLAHE-Blackhat",
         },

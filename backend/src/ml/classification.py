@@ -2,9 +2,17 @@ import os
 import json
 import base64
 import threading
+from collections import OrderedDict
 import cv2
 import numpy as np
+
+from src.core.runtime import configure_tf_env, configure_tf_runtime, is_low_ram_environment
+
+configure_tf_env()
+
 import tensorflow as tf
+
+configure_tf_runtime(tf)
 
 from src.core.config import MODELS_DIR
 from src.ml.preprocessing import preprocess_fundus_rgb
@@ -15,6 +23,8 @@ _models_lock = threading.Lock()
 _loaded_models = None
 _gradcam_models = {}
 _benchmark_metrics = None
+_result_cache = OrderedDict()
+_MAX_CACHE_ENTRIES = 8
 
 
 def _load_benchmark_metrics():
@@ -44,8 +54,9 @@ def get_models(force_reload=False):
         models = {}
         _gradcam_models = {}
 
-        if os.environ.get("LOW_RAM_MODE", "false").lower() == "true":
-            print("LOW_RAM_MODE is active. Loading lightweight EfficientNet only if available.")
+        low_ram = is_low_ram_environment()
+        if low_ram:
+            print("Low-RAM mode active. Loading lightweight EfficientNetB0-RGB classifier only.")
 
         # 1. Primary RGB Transfer-Learning Model: EfficientNetB0
         eff_path = os.path.join(MODELS_DIR, "dr_efficientnet_rgb.keras")
@@ -62,7 +73,7 @@ def get_models(force_reload=False):
                 print(f"Error loading EfficientNetB0-RGB: {e}")
 
         # 2. Secondary RGB Transfer-Learning Model: DenseNet121
-        if os.environ.get("LOW_RAM_MODE", "false").lower() != "true":
+        if not low_ram:
             dense_path = os.path.join(MODELS_DIR, "dr_densenet_rgb.keras")
             if os.path.exists(dense_path):
                 try:
@@ -78,7 +89,7 @@ def get_models(force_reload=False):
 
         # 3. Legacy Grayscale CNN Model: dr_classifier.h5
         if (
-            os.environ.get("LOW_RAM_MODE", "false").lower() != "true"
+            not low_ram
             and os.environ.get("DISABLE_LEGACY_CNN", "false").lower() != "true"
         ):
             legacy_path = os.path.join(MODELS_DIR, "dr_classifier.h5")
@@ -93,6 +104,11 @@ def get_models(force_reload=False):
                     print("Loaded Legacy-CNN-Gray classifier.")
                 except Exception as e:
                     print(f"Error loading Legacy-CNN-Gray: {e}")
+
+        total_w = sum(info["weight"] for info in models.values())
+        if total_w > 0:
+            for info in models.values():
+                info["weight"] = round(info["weight"] / total_w, 4)
 
         _loaded_models = models
         return _loaded_models
@@ -214,6 +230,14 @@ def _map_probs_to_clinical_stage(probs):
 
 def classify_image_detailed(image_path, include_gradcam=True):
     """Run all loaded models on the retinal image and return ensemble + per-model breakdown."""
+    try:
+        cache_key = (os.path.abspath(image_path), os.stat(image_path).st_mtime_ns, bool(include_gradcam))
+    except OSError:
+        cache_key = None
+
+    if cache_key and cache_key in _result_cache:
+        return dict(_result_cache[cache_key])
+
     gray_img = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
     rgb_img = preprocess_fundus_rgb(image_path, target_size=(224, 224))
     if gray_img is None or rgb_img is None:
@@ -273,7 +297,8 @@ def classify_image_detailed(image_path, include_gradcam=True):
         for name, info in models.items():
             model_obj = info["model"]
             inp = rgb_batch if info["type"] == "rgb" else gray_batch
-            preds = model_obj.predict(inp, verbose=0)[0].astype(np.float64)
+            inp_tensor = tf.constant(inp, dtype=tf.float32)
+            preds = model_obj(inp_tensor, training=False).numpy()[0].astype(np.float64)
             # Normalize defensively
             s = float(np.sum(preds))
             if s > 0:
@@ -328,7 +353,7 @@ def classify_image_detailed(image_path, include_gradcam=True):
     else:
         consensus = "Split"
 
-    return {
+    result_payload = {
         "label": label,
         "verdict": verdict,
         "is_diabetic_retinopathy": is_dr,
@@ -341,6 +366,11 @@ def classify_image_detailed(image_path, include_gradcam=True):
         "gradcam_base64": gradcam_b64,
         "benchmark_metrics": _load_benchmark_metrics(),
     }
+    if cache_key is not None:
+        _result_cache[cache_key] = result_payload
+        if len(_result_cache) > _MAX_CACHE_ENTRIES:
+            _result_cache.popitem(last=False)
+    return dict(result_payload)
 
 
 def classify_image(image_path):

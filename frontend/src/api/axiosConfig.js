@@ -13,6 +13,7 @@ console.log('RetinaCore API Init:', API_BASE_URL);
 
 const api = axios.create({
     baseURL: API_BASE_URL,
+    timeout: 120000,
 });
 
 export default api;

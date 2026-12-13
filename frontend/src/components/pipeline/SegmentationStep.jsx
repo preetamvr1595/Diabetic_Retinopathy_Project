@@ -4,23 +4,28 @@ import api from '../../api/axiosConfig';
 const SegmentationStep = ({ imageId, onNext = () => { } }) => {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [errorMsg, setErrorMsg] = useState('');
     const [showOverlay, setShowOverlay] = useState(true);
     const [retryCount, setRetryCount] = useState(0);
 
     useEffect(() => {
         const fetchSegmentation = async () => {
             setLoading(true);
+            setErrorMsg('');
             try {
                 const res = await api.get(`/api/segment/${imageId}`);
                 if (res.data && !res.data.error) {
                     setData(res.data);
                     setLoading(false);
                 } else {
+                    setErrorMsg(res.data?.error || '');
                     setData(null);
                     setLoading(false);
                 }
             } catch (err) {
                 console.error("Segmentation API Error:", err);
+                const msg = err.response?.data?.error || (err.response?.status === 404 ? 'Uploaded scan session expired on the server. Please re-upload your retinal image.' : err.message);
+                setErrorMsg(msg || '');
                 setData(null);
                 setLoading(false);
             }
@@ -47,7 +52,9 @@ const SegmentationStep = ({ imageId, onNext = () => { } }) => {
             <div className="med-card p-5 shadow-lg border-0 bg-danger bg-opacity-10" style={{ maxWidth: '400px' }}>
                 <i className="bi bi-exclamation-octagon text-danger display-4 mb-3"></i>
                 <h4 className="fw-bold h5 text-danger">SEGMENTATION FAILED</h4>
-                <p className="text-muted small mb-4">The AI engine was unable to process the vascular tree. This may be due to a server timeout or invalid image data.</p>
+                <p className="text-muted small mb-4">
+                    {errorMsg || 'The AI engine was unable to process the vascular tree. This may be due to a server timeout or invalid image data.'}
+                </p>
                 <button className="btn-med btn-med-outline w-100" onClick={handleRetry}>
                     <i className="bi bi-arrow-clockwise me-2"></i>
                     RETRY PROCESS

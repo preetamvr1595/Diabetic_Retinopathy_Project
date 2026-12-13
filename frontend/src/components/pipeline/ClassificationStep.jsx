@@ -4,22 +4,27 @@ import api from '../../api/axiosConfig';
 const ClassificationStep = ({ imageId, onNext = () => { } }) => {
     const [result, setResult] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [errorMsg, setErrorMsg] = useState('');
     const [retryCount, setRetryCount] = useState(0);
 
     useEffect(() => {
         const fetchClassification = async () => {
             setLoading(true);
+            setErrorMsg('');
             try {
                 const res = await api.get(`/api/classify/${imageId}`);
                 if (res.data && !res.data.error) {
                     setResult(res.data);
                     setLoading(false);
                 } else {
+                    setErrorMsg(res.data?.error || '');
                     setResult(null);
                     setLoading(false);
                 }
             } catch (err) {
                 console.error(err);
+                const msg = err.response?.data?.error || (err.response?.status === 404 ? 'Uploaded scan session expired on the server. Please re-upload your retinal image.' : err.message);
+                setErrorMsg(msg || '');
                 setResult(null);
                 setLoading(false);
             }
@@ -63,7 +68,9 @@ const ClassificationStep = ({ imageId, onNext = () => { } }) => {
             <div className="med-card p-5 shadow-lg border-0 bg-danger bg-opacity-10" style={{ maxWidth: '400px' }}>
                 <i className="bi bi-bar-chart-steps text-danger display-4 mb-3"></i>
                 <h4 className="fw-bold h5 text-danger">CLASSIFICATION FAILED</h4>
-                <p className="text-muted small mb-4">Final severity index calculation could not be completed.</p>
+                <p className="text-muted small mb-4">
+                    {errorMsg || 'Final severity index calculation could not be completed.'}
+                </p>
                 <button className="btn-med btn-med-outline w-100" onClick={handleRetry}>
                     <i className="bi bi-arrow-clockwise me-2"></i>
                     RETRY CLASSIFICATION
